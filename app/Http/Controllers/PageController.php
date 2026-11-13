@@ -146,6 +146,7 @@ class PageController extends Controller
         // Only include years from services that started at least 3 hours ago
         $availableYears = Service::join('agenda_items', 'services.agenda_item_id', '=', 'agenda_items.id')
             ->whereRaw('DATE_ADD(agenda_items.start_date, INTERVAL 3 HOUR) <= ?', [now()])
+            ->hasYoutubeUrl()
             ->selectRaw('YEAR(agenda_items.start_date) as year')
             ->distinct()
             ->orderBy('year', 'desc')
@@ -163,6 +164,7 @@ class PageController extends Controller
             ->join('agenda_items', 'services.agenda_item_id', '=', 'agenda_items.id')
             ->select('services.*')
             ->whereRaw('DATE_ADD(agenda_items.start_date, INTERVAL 3 HOUR) <= ?', [now()])
+            ->hasYoutubeUrl()
             ->orderBy('agenda_items.start_date', 'desc');
 
         // Apply year filter if provided
@@ -210,6 +212,7 @@ class PageController extends Controller
         // Filter by year if year filter is applied
         $pastorsQuery = Service::join('agenda_items', 'services.agenda_item_id', '=', 'agenda_items.id')
             ->whereRaw('DATE_ADD(agenda_items.start_date, INTERVAL 3 HOUR) <= ?', [now()])
+            ->hasYoutubeUrl()
             ->whereNotNull('services.pastor');
 
         if ($yearFilter) {

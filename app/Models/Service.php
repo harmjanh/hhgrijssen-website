@@ -28,6 +28,14 @@ class Service extends Model
         return $this->belongsTo(YouTubeVideo::class);
     }
 
+    /**
+     * Only services that have a linked YouTube video with a URL.
+     */
+    public function scopeHasYoutubeUrl($query)
+    {
+        return $query->whereHas('youtubeVideo', fn ($query) => $query->whereNotNull('url')->where('url', '!=', ''));
+    }
+
     public function files()
     {
         return $this->hasMany(ServiceFile::class)->orderBy('sort_order');
