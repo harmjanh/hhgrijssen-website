@@ -2,10 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Agenda;
-use App\Models\AgendaItem;
 use App\Models\PickupMoment;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Carbon\Carbon;
 use App\Observers\PickupMomentObserver;
@@ -13,26 +10,30 @@ use App\Observers\PickupMomentObserver;
 class PickupMomentSeeder extends Seeder
 {
     /**
+     * Saturdays skipped because of the construction holiday (bouwvak, region Noord) or Christmas.
+     */
+    private const SKIPPED_DATES = [
+        '2027-07-24',
+        '2027-08-07',
+        '2027-12-25',
+        '2028-07-22',
+        '2028-08-05',
+        '2028-08-19',
+    ];
+
+    /**
      * Run the database seeds.
      */
     public function run(): void
     {
         $observer = app(PickupMomentObserver::class);
 
-        // Get or create the "Collectemunten" agenda
-        $agenda = Agenda::firstOrCreate([
-            'title' => 'Collectemunten',
-        ]);
-
-        // Start from Saturday, January 10, 2026
-        $startDate = Carbon::create(2026, 1, 10);
-        $endDate = Carbon::create(2026, 12, 31);
-
-        $currentDate = $startDate->copy();
+        // Start from Saturday, January 9, 2027, every two weeks through 2028
+        $currentDate = Carbon::create(2027, 1, 9);
+        $endDate = Carbon::create(2028, 12, 31);
 
         while ($currentDate->lte($endDate)) {
-            // Only create pickup moments on Saturdays
-            if ($currentDate->isSaturday()) {
+            if (! in_array($currentDate->toDateString(), self::SKIPPED_DATES, true)) {
                 $pickupMoment = PickupMoment::firstOrCreate([
                     'date' => $currentDate->toDateString()
                 ], [
@@ -42,7 +43,6 @@ class PickupMomentSeeder extends Seeder
                 $observer->created($pickupMoment);
             }
 
-            // Move to next Saturday (add 2 weeks = 14 days)
             $currentDate->addDays(14);
         }
     }
