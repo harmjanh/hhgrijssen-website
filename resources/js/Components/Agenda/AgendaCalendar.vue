@@ -311,17 +311,27 @@ function toggleView() {
     localStorage.setItem('agendaViewMode', viewMode.value);
 }
 
+// Format as YYYY-MM-DD in local time (toISOString() converts to UTC and shifts the day)
+function toLocalDateString(date) {
+    const y = date.getFullYear()
+    const m = String(date.getMonth() + 1).padStart(2, '0')
+    const d = String(date.getDate()).padStart(2, '0')
+    return `${y}-${m}-${d}`
+}
+
 async function fetchAgendaItems() {
     const year = currentDate.value.getFullYear()
     const month = currentDate.value.getMonth()
-    const firstDay = new Date(year, month, 1)
-    const lastDay = new Date(year, month + 1, 0)
+    // Fetch the whole visible grid (6 weeks, incl. days of adjacent months)
+    const firstDayOfWeek = new Date(year, month, 1).getDay()
+    const gridStart = new Date(year, month, 1 - firstDayOfWeek)
+    const gridEnd = new Date(year, month, 1 - firstDayOfWeek + 41)
 
     try {
         const response = await axios.get('/api/agenda/items', {
             params: {
-                start_date: firstDay.toISOString().split('T')[0],
-                end_date: lastDay.toISOString().split('T')[0]
+                start_date: toLocalDateString(gridStart),
+                end_date: toLocalDateString(gridEnd)
             }
         })
         agendaItems.value = response.data
