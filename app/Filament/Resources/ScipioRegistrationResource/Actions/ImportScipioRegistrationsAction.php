@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ScipioRegistrationResource\Actions;
 
+use Exception;
 use App\Models\ScipioRegistration;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
@@ -23,7 +24,7 @@ class ImportScipioRegistrationsAction extends Action
 
         $this->label('Excel Importeren')
             ->icon('heroicon-o-arrow-up-tray')
-            ->form([
+            ->schema([
                 FileUpload::make('file')
                     ->label('Excel Bestand')
                     ->required()
@@ -196,7 +197,7 @@ class ImportScipioRegistrationsAction extends Action
                         ->send();
                 }
 
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 DB::rollBack();
 
                 Notification::make()
@@ -206,7 +207,7 @@ class ImportScipioRegistrationsAction extends Action
                     ->send();
             }
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Notification::make()
                 ->title('Fout')
                 ->body('Er is een onverwachte fout opgetreden: ' . $e->getMessage())

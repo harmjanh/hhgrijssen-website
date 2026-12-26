@@ -2,11 +2,16 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
 use App\Filament\Resources\RoomReservationResource\Pages;
 use App\Filament\Resources\RoomReservationResource\RelationManagers;
 use App\Models\RoomReservation;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -18,7 +23,7 @@ class RoomReservationResource extends Resource
 {
     protected static ?string $model = RoomReservation::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-calendar-days';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-calendar-days';
     protected static ?string $navigationLabel = 'Zaalreserveringen';
     protected static ?string $modelLabel = 'Zaalreservering';
     protected static ?string $pluralModelLabel = 'Zaalreserveringen';
@@ -33,10 +38,10 @@ class RoomReservationResource extends Resource
         return $user && in_array($user->role, ['admin', 'koster']);
     }
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Forms\Components\Select::make('user_id')
                     ->label('Gebruiker')
                     ->relationship('user', 'name')
@@ -71,7 +76,7 @@ class RoomReservationResource extends Resource
                     ->native(false)
                     ->displayFormat('D d-m-Y H:i')
                     ->seconds(false),
-                Forms\Components\Section::make('Extra opties')
+                Section::make('Extra opties')
                     ->schema([
                         Forms\Components\Toggle::make('coffee_needed')
                             ->label('Koffie geregeld')
@@ -168,13 +173,13 @@ class RoomReservationResource extends Resource
                             );
                     }),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }

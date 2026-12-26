@@ -2,11 +2,19 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
 use App\Filament\Resources\UserResource\Pages;
 use App\Filament\Resources\UserResource\RelationManagers;
 use App\Models\User;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -18,7 +26,7 @@ class UserResource extends Resource
 {
     protected static ?string $model = User::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-users';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-users';
     protected static ?string $navigationLabel = 'Gebruikers';
     protected static ?string $modelLabel = 'Gebruiker';
     protected static ?string $pluralModelLabel = 'Gebruikers';
@@ -33,11 +41,11 @@ class UserResource extends Resource
         return $user && $user->role === 'admin';
     }
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Section::make('Basisinformatie')
+        return $schema
+            ->components([
+                Section::make('Basisinformatie')
                     ->schema([
                         Forms\Components\TextInput::make('name')
                             ->label('Naam')
@@ -72,7 +80,7 @@ class UserResource extends Resource
                             ->label('Account blokkeren')
                             ->helperText('Als dit is ingeschakeld, kan de gebruiker niet meer inloggen.')
                             ->dehydrated(false)
-                            ->afterStateUpdated(function ($state, Forms\Set $set, $get) {
+                            ->afterStateUpdated(function ($state, Set $set, $get) {
                                 if ($state) {
                                     $set('blocked_at', now());
                                 } else {
@@ -98,7 +106,7 @@ class UserResource extends Resource
                             ->helperText('Laat leeg bij bewerken om het huidige wachtwoord te behouden.'),
                     ])
                     ->columns(2),
-                Forms\Components\Section::make('Adresgegevens')
+                Section::make('Adresgegevens')
                     ->schema([
                         Forms\Components\TextInput::make('street')
                             ->label('Straat')
@@ -114,7 +122,7 @@ class UserResource extends Resource
                             ->maxLength(255),
                     ])
                     ->columns(2),
-                Forms\Components\Section::make('Contactgegevens')
+                Section::make('Contactgegevens')
                     ->schema([
                         Forms\Components\TextInput::make('phonenumber')
                             ->label('Telefoonnummer')
@@ -212,8 +220,8 @@ class UserResource extends Resource
                     )
                     ->native(false),
             ])
-            ->actions([
-                Tables\Actions\Action::make('toggle_block')
+            ->recordActions([
+                Action::make('toggle_block')
                     ->label(fn (User $record) => $record->isBlocked() ? 'Deblokkeren' : 'Blokkeren')
                     ->icon(fn (User $record) => $record->isBlocked() ? 'heroicon-o-shield-check' : 'heroicon-o-shield-exclamation')
                     ->color(fn (User $record) => $record->isBlocked() ? 'success' : 'danger')
@@ -225,24 +233,24 @@ class UserResource extends Resource
                     ->action(function (User $record) {
                         if ($record->isBlocked()) {
                             $record->update(['blocked_at' => null]);
-                            \Filament\Notifications\Notification::make()
+                            Notification::make()
                                 ->title('Account gedeblokkeerd')
                                 ->success()
                                 ->send();
                         } else {
                             $record->update(['blocked_at' => now()]);
-                            \Filament\Notifications\Notification::make()
+                            Notification::make()
                                 ->title('Account geblokkeerd')
                                 ->warning()
                                 ->send();
                         }
                     }),
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                EditAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ])
             ->defaultSort('created_at', 'desc');

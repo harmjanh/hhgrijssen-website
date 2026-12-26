@@ -2,19 +2,19 @@
 
 namespace App\Filament\Resources\TreatOrderResource\Pages;
 
+use Filament\Schemas\Schema;
 use App\Filament\Resources\TreatOrderResource;
 use Filament\Infolists\Components\TextEntry;
-use Filament\Infolists\Infolist;
 use Filament\Resources\Pages\ViewRecord;
 
 class ViewTreatOrder extends ViewRecord
 {
     protected static string $resource = TreatOrderResource::class;
 
-    public function infolist(Infolist $infolist): Infolist
+    public function infolist(Schema $schema): Schema
     {
-        return $infolist
-            ->schema([
+        return $schema
+            ->components([
                 TextEntry::make('name')->label('Naam'),
                 TextEntry::make('email')->label('E-mail'),
                 TextEntry::make('phone')->label('Telefoon'),

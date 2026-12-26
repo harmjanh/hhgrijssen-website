@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\RoomReservationResource\Actions;
 
+use Exception;
 use App\Models\Agenda;
 use App\Models\AgendaItem;
 use App\Models\Room;
@@ -30,7 +31,7 @@ class ImportRoomReservationsAction extends Action
 
         $this->label('CSV Importeren')
             ->icon('heroicon-o-arrow-up-tray')
-            ->form([
+            ->schema([
                 FileUpload::make('file')
                     ->label('CSV Bestand')
                     ->required()
@@ -201,7 +202,7 @@ class ImportRoomReservationsAction extends Action
                                 $startDateTime = Carbon::createFromFormat($dateFormat . ' ' . $timeFormat, $date . ' ' . $startTime);
                                 $endDateTime = Carbon::createFromFormat($dateFormat . ' ' . $timeFormat, $date . ' ' . $endTime);
                                 break 2; // Break out of both loops
-                            } catch (\Exception $e) {
+                            } catch (Exception $e) {
                                 continue;
                             }
                         }
@@ -212,7 +213,7 @@ class ImportRoomReservationsAction extends Action
                         try {
                             $startDateTime = Carbon::parse($date . ' ' . $startTime);
                             $endDateTime = Carbon::parse($date . ' ' . $endTime);
-                        } catch (\Exception $e) {
+                        } catch (Exception $e) {
                             $errors[] = "Regel {$rowNumber}: Ongeldige datum/tijd format (datum: {$date}, start: {$startTime}, eind: {$endTime})";
                             continue;
                         }
@@ -296,7 +297,7 @@ class ImportRoomReservationsAction extends Action
                         ->send();
                 }
 
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 DB::rollBack();
                 fclose($handle);
 
@@ -306,7 +307,7 @@ class ImportRoomReservationsAction extends Action
                     ->danger()
                     ->send();
             }
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             Notification::make()
                 ->title('Fout')
                 ->body('Er is een onverwachte fout opgetreden: ' . $e->getMessage())

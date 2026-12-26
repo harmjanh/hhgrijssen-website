@@ -22,7 +22,7 @@ class ListCatechesisRegistrations extends ListRecords
             Actions\Action::make('export')
                 ->label('Export naar Excel')
                 ->icon('heroicon-o-arrow-down-tray')
-                ->form([
+                ->schema([
                     Forms\Components\Select::make('season_id')
                         ->label('Seizoen')
                         ->options(fn () => CatechesisSeason::query()->orderByDesc('name')->pluck('name', 'id'))

@@ -2,9 +2,10 @@
 
 namespace App\Filament\Resources\PickupMomentResource\RelationManagers;
 
+use Filament\Actions\Action;
+use Filament\Actions\BulkActionGroup;
 use App\Exports\CoinOrdersExport;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -85,7 +86,7 @@ class CoinOrdersRelationManager extends RelationManager
                     ]),
             ])
             ->headerActions([
-                Tables\Actions\Action::make('export')
+                Action::make('export')
                     ->label('Export naar Excel')
                     ->icon('heroicon-o-arrow-down-tray')
                     ->action(function () {
@@ -97,11 +98,11 @@ class CoinOrdersRelationManager extends RelationManager
                     })
                     ->requiresConfirmation(false),
             ])
-            ->actions([
+            ->recordActions([
                 // Geen acties nodig - alleen weergave
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
+            ->toolbarActions([
+                BulkActionGroup::make([
                     // Tables\Actions\DeleteBulkAction::make(),
                 ]),
             ])

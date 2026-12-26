@@ -2,17 +2,22 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
 use App\Filament\Resources\PageResource\Pages;
 use App\Models\Page;
 use App\Models\PageType;
 use Exception;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use FilamentTiptapEditor\TiptapEditor;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -22,7 +27,7 @@ class PageResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'title';
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-rectangle-stack';
 
     /**
      * Check if the user can view any records.
@@ -35,13 +40,13 @@ class PageResource extends Resource
         return $user && $user->role === 'admin';
     }
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Tabs::make('Page Details')
+        return $schema
+            ->components([
+                Tabs::make('Page Details')
                     ->tabs([
-                        Forms\Components\Tabs\Tab::make('General')
+                        Tab::make('General')
                             ->schema([
                                 Forms\Components\TextInput::make('title')
                                     ->required()
@@ -109,38 +114,23 @@ class PageResource extends Resource
                                     ->helperText('Als deze optie is aangevinkt, is deze pagina alleen toegankelijk voor ingelogde gebruikers en wordt getoond in de ingelogde omgeving.')
                                     ->default(false),
                             ]),
-                        Forms\Components\Tabs\Tab::make('Content')
+                        Tab::make('Content')
                             ->schema([
-                                TiptapEditor::make('content')
+                                Forms\Components\RichEditor::make('content')
                                     ->nullable()
                                     ->columnSpanFull()
-                                    ->profile('default')
-                                    ->tools([
-                                        'heading',
-                                        'bullet-list',
-                                        'ordered-list',
-                                        'checked-list',
-                                        'blockquote',
-                                        'code-block',
-                                        'table',
-                                        'link',
-                                        'media',
-                                        'oembed',
-                                        'hr',
-                                        'strike',
-                                        'underline',
-                                        'italic',
-                                        'bold',
-                                        'align-left',
-                                        'align-center',
-                                        'align-right',
-                                        'source',
-                                        'undo',
-                                        'redo',
+                                    ->toolbarButtons([
+                                        ['h2', 'h3', 'h4'],
+                                        ['bold', 'italic', 'underline', 'strike', 'link'],
+                                        ['alignStart', 'alignCenter', 'alignEnd'],
+                                        ['bulletList', 'orderedList', 'blockquote', 'codeBlock', 'horizontalRule'],
+                                        ['table', 'attachFiles'],
+                                        ['undo', 'redo'],
                                     ])
+                                    ->fileAttachmentsDirectory('images')
                                     ->visible(fn ($livewire) => $livewire instanceof EditRecord),
                             ])->visible(fn ($livewire) => $livewire instanceof EditRecord),
-                        Forms\Components\Tabs\Tab::make('Bestanden')
+                        Tab::make('Bestanden')
                             ->schema([
                                 Forms\Components\Repeater::make('files')
                                     ->relationship()
@@ -207,13 +197,13 @@ class PageResource extends Resource
                     ->searchable()
                     ->preload(),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ])
             ->defaultSort('sort_order', 'asc');
