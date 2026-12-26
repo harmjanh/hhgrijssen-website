@@ -22,7 +22,7 @@ use App\Http\Controllers\VoluntaryContributionController;
 use App\Http\Controllers\ZaaierAuthorizationController;
 use App\Models\News;
 use App\Services\YouTubeService;
-use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 
 $redirects = [
@@ -92,7 +92,7 @@ Route::get('catechisatie', [CatechesisRegistrationController::class, 'create'])-
 Route::post('catechisatie', [CatechesisRegistrationController::class, 'store'])->middleware('throttle:5,1')->name('catechesis-registrations.store');
 Route::post('bestellen/webhook', [TreatOrderController::class, 'webhook'])
     ->name('treat-orders.webhook')
-    ->withoutMiddleware([ValidateCsrfToken::class]);
+    ->withoutMiddleware([PreventRequestForgery::class]);
 
 // YouTube OAuth callback route
 Route::get('youtube/oauth/callback', function () {
