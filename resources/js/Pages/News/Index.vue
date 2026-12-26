@@ -54,7 +54,7 @@ defineProps<{
                     <p v-if="item.description" class="mt-3 text-[19px]/relaxed">{{ item.description }}</p>
                 </div>
                 <img v-if="item.image" :src="'/storage/' + item.image" alt=""
-                    class="aspect-[3/2] w-full rounded-md bg-primary-100 object-cover sm:w-72 sm:shrink-0" />
+                    class="aspect-3/2 w-full rounded-md bg-primary-100 object-cover sm:w-72 sm:shrink-0" />
             </article>
 
             <nav v-if="news.links.length > 3" class="flex flex-wrap gap-2 border-t border-gray-300 pt-8"

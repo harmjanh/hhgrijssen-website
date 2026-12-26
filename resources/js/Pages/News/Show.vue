@@ -78,7 +78,7 @@ const submit = () => {
 
             <form v-show="!page.props.flash?.success" @submit.prevent="submit" class="space-y-5">
                 <!-- Honeypot -->
-                <div class="absolute -left-[9999px] top-0 opacity-0 pointer-events-none" aria-hidden="true">
+                <div class="absolute left-[-9999px] top-0 opacity-0 pointer-events-none" aria-hidden="true">
                     <label for="cf_website">Website</label>
                     <input id="cf_website" type="text" name="website" v-model="form.website" tabindex="-1" autocomplete="off" />
                 </div>

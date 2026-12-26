@@ -26,7 +26,7 @@ const BR = '(?:<br\\s*/?>|&nbsp;|\\s)*';
 // In de beheeromgeving worden koppen vaak als vetgedrukte eerste regel van een
 // alinea getypt: <p><strong>Kop</strong><br>Tekst</p>.
 const BOLD_HEADING = new RegExp(
-    `<p[^>]*>${BR}(?:<a\\s[^>]*?\\bid="([^"]+)"[^>]*>)?<strong>${BR}([^<]{2,80}?)(${BR})</strong>(?:</a>)?(${BR})(</p>)?`,
+    `<p[^>]*>${BR}(?:<a\\s[^>]*?\\b(?:id="|href="#)([^"]+)"[^>]*>)?<strong>${BR}([^<]{2,80}?)(${BR})</strong>(?:</a>)?(${BR})(</p>)?`,
     'gi',
 );
 

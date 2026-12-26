@@ -14,11 +14,11 @@
             </div>
 
             <div class="flex flex-wrap gap-2.5">
-                <select v-model="selectedMonth" aria-label="Maand" class="field min-h-12 py-2 !text-[17px]"
+                <select v-model="selectedMonth" aria-label="Maand" class="field min-h-12 py-2 text-[17px]!"
                     @change="goToSelectedDate">
                     <option v-for="month in months" :key="month.value" :value="month.value">{{ month.label }}</option>
                 </select>
-                <select v-model="selectedYear" aria-label="Jaar" class="field min-h-12 py-2 !text-[17px]"
+                <select v-model="selectedYear" aria-label="Jaar" class="field min-h-12 py-2 text-[17px]!"
                     @change="goToSelectedDate">
                     <option v-for="year in years" :key="year" :value="year">{{ year }}</option>
                 </select>
@@ -53,7 +53,7 @@
                         <span v-if="day.isToday" class="sr-only">(vandaag)</span>
                     </span>
                     <div v-for="item in day.agendaItems" :key="item.id"
-                        class="break-words rounded px-2 py-1.5 text-[15px]/snug [hyphens:auto]" :class="itemClass(item)">
+                        class="wrap-break-word rounded px-2 py-1.5 text-[15px]/snug [hyphens:auto]" :class="itemClass(item)">
                         <strong v-if="!isAllDay(item)">{{ formatTime(item.start_date) }}</strong>
                         {{ capitalizeFirst(shortTitle(item)) }}
                     </div>

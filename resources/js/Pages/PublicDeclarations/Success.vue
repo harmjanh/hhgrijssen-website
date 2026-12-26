@@ -21,7 +21,7 @@ defineProps<{
         <div class="site-container pb-20 pt-12 lg:pb-24 lg:pt-16">
             <div class="max-w-[720px]">
                 <h2 class="text-[26px] font-semibold leading-tight text-primary-600">Wat gebeurt er nu?</h2>
-            <ul class="mt-4 space-y-2 !ml-0 !list-none text-lg">
+            <ul class="mt-4 space-y-2 ml-0! list-none! text-lg">
                 <li class="flex items-center">
                     <svg class="h-5 w-5 mr-3 shrink-0 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />

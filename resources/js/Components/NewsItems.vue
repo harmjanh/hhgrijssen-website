@@ -24,7 +24,7 @@ defineProps<{
                 <h2 class="site-heading">Laatste berichten</h2>
                 <a href="/nieuws" class="site-link text-lg">Alle berichten</a>
             </div>
-            <div class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))]">
+            <div class="grid gap-5 grid-cols-[repeat(auto-fit,minmax(min(230px,100%),1fr))]">
                 <a v-for="news in newsItems" :key="news.id" :href="'/nieuws/' + news.slug"
                     class="group flex flex-col gap-1.5 bg-white p-6">
                     <time :datetime="news.updated_at" class="text-base text-gray-500">

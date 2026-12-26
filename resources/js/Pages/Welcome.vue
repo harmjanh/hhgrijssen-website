@@ -98,7 +98,7 @@ const communityLinks = [
                         <Link href="/agenda" class="site-link">Bekijk volledige agenda</Link>
                     </div>
                 </div>
-                <div class="grid gap-10 [grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))]">
+                <div class="grid gap-10 grid-cols-[repeat(auto-fit,minmax(min(280px,100%),1fr))]">
                     <div v-for="day in serviceDays" :key="day.date"
                         class="flex flex-col gap-3 border-t-2 border-primary-600 pt-5">
                         <h3 class="text-xl font-semibold">{{ formatServiceDate(day.date) }}</h3>
@@ -129,7 +129,7 @@ const communityLinks = [
 
         <section class="site-container pb-20 lg:pb-[104px]">
             <h2 class="site-heading mb-8">Onze gemeente</h2>
-            <div class="grid gap-x-12 gap-y-4 [grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))]">
+            <div class="grid gap-x-12 gap-y-4 grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))]">
                 <a v-for="link in communityLinks" :key="link.title" :href="link.href"
                     class="group flex flex-col gap-1.5 border-t-2 border-primary-600 py-6">
                     <span class="text-[23px] font-semibold leading-snug text-primary-600 group-hover:underline">{{

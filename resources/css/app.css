@@ -1,6 +1,108 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@plugin '@tailwindcss/forms';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-sans:
+        Asap, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --breakpoint-nav: 1280px;
+
+    --container-site: 1440px;
+
+    --radius: 3px;
+    --radius-md: 4px;
+    --radius-lg: 4px;
+    --radius-xl: 4px;
+    --radius-2xl: 4px;
+
+    --shadow-sm: 0 0 #0000;
+    --shadow: 0 0 0 1px #c9d5d7;
+    --shadow-md: 0 0 0 1px #c9d5d7;
+    --shadow-lg: 0 8px 24px rgb(29 43 47 / 0.12);
+
+    --color-primary-50: #f6f8f8;
+    --color-primary-100: #edf3f3;
+    --color-primary-200: #d3e0e1;
+    --color-primary-300: #a9c2c6;
+    --color-primary-400: #5f8e98;
+    --color-primary-500: #164e5a;
+    --color-primary-600: #164e5a;
+    --color-primary-700: #0d343d;
+    --color-primary-800: #0d343d;
+    --color-primary-900: #08252c;
+
+    --color-gray-50: #f6f8f8;
+    --color-gray-100: #edf3f3;
+    --color-gray-200: #dde6e7;
+    --color-gray-300: #c9d5d7;
+    --color-gray-400: #6f8287;
+    --color-gray-500: #52636a;
+    --color-gray-600: #45565c;
+    --color-gray-700: #33444a;
+    --color-gray-800: #26363b;
+    --color-gray-900: #1d2b2f;
+}
+
+/* Tailwind 4 gebruikt standaard de tekstkleur voor randen; het ontwerp gaat uit van lichtgrijs */
+@layer base {
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentcolor);
+    }
+}
+
+@utility site-container {
+    @apply max-w-site mx-auto w-full;
+    padding-left: clamp(20px, 5vw, 80px);
+    padding-right: clamp(20px, 5vw, 80px);
+}
+
+@utility site-heading {
+    @apply text-primary-600 text-[30px] leading-tight font-semibold sm:text-[38px];
+}
+
+@utility site-link {
+    @apply text-primary-600 hover:text-primary-700 font-semibold underline underline-offset-4;
+}
+
+@utility btn {
+    @apply inline-flex items-center justify-center rounded-md border-2 px-6 py-3 text-lg leading-snug font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@utility btn-sm {
+    @apply px-4 py-2 text-base;
+}
+
+@utility btn-primary {
+    @apply border-primary-600 bg-primary-600 hover:border-primary-700 hover:bg-primary-700 text-white;
+}
+
+@utility btn-outline {
+    @apply border-primary-600 text-primary-600 hover:bg-primary-100 bg-white;
+}
+
+@utility btn-white {
+    @apply text-primary-600 hover:border-primary-100 hover:bg-primary-100 border-white bg-white focus-visible:outline-white;
+}
+
+@utility field {
+    @apply focus:border-primary-600 focus:ring-primary-600 rounded-md border-gray-400 px-3.5 py-3 text-lg leading-snug text-gray-900;
+
+    /* Ruimte voor het pijltje van @tailwindcss/forms */
+    &:is(select) {
+        @apply pr-10;
+    }
+}
 
 @layer base {
     html {
@@ -17,185 +119,151 @@
         @apply bg-white text-gray-900;
     }
 
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
+
     :focus-visible {
-        @apply outline outline-2 outline-offset-2 outline-primary-600;
+        @apply outline-primary-600 outline-2 outline-offset-2 outline-solid;
+    }
+}
+
+@layer base {
+    strong {
+        color: inherit;
+        font-weight: 600;
+    }
+
+    /* List styling to restore visual appearance after Tailwind Preflight */
+    /* Exclude footer navigation lists from global styling */
+    ul:not(footer ul) {
+        list-style-type: disc;
+        list-style-position: outside;
+        margin-left: 1.5rem;
+        margin-top: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    ol:not(footer ol) {
+        list-style-type: decimal;
+        list-style-position: outside;
+        margin-left: 1.5rem;
+        margin-top: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    li:not(footer li) {
+        margin-bottom: 0.25rem;
+        line-height: 1.6;
+    }
+
+    /* Nested lists */
+    ul:not(footer ul) ul {
+        list-style-type: circle;
+        margin-top: 0.25rem;
+        margin-bottom: 0.25rem;
+    }
+
+    ul:not(footer ul) ul ul {
+        list-style-type: square;
+    }
+
+    ol:not(footer ol) ol {
+        list-style-type: lower-alpha;
+        margin-top: 0.25rem;
+        margin-bottom: 0.25rem;
+    }
+
+    ol:not(footer ol) ol ol {
+        list-style-type: lower-roman;
     }
 }
 
 @layer components {
-    .site-container {
-        @apply mx-auto w-full max-w-site;
-        padding-left: clamp(20px, 5vw, 80px);
-        padding-right: clamp(20px, 5vw, 80px);
+    /* Heading styles within rich text content */
+    .prose h2 {
+        font-size: 1.875rem;
+        font-weight: 600;
+        color: #164e5a;
+        margin-top: 3rem;
+        margin-bottom: 0.75rem;
+        line-height: 1.25;
+        scroll-margin-top: 1.5rem;
     }
 
-    .site-heading {
-        @apply text-[30px] font-semibold leading-tight text-primary-600 sm:text-[38px];
+    .prose h3 {
+        font-size: 1.375rem;
+        font-weight: 600;
+        color: #164e5a;
+        margin-top: 2rem;
+        margin-bottom: 0.5rem;
+        line-height: 1.35;
     }
 
-    .site-link {
-        @apply font-semibold text-primary-600 underline underline-offset-4 hover:text-primary-700;
+    .prose h4 {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: #1d2b2f;
+        margin-top: 1.5rem;
+        margin-bottom: 0.375rem;
+        line-height: 1.4;
     }
 
-    .btn {
-        @apply inline-flex items-center justify-center rounded-md border-2 px-6 py-3 text-lg font-semibold leading-snug transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+    .prose > :first-child {
+        margin-top: 0;
     }
 
-    .btn-sm {
-        @apply px-4 py-2 text-base;
+    .prose a {
+        color: #164e5a;
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+        overflow-wrap: break-word;
     }
 
-    .btn-primary {
-        @apply border-primary-600 bg-primary-600 text-white hover:border-primary-700 hover:bg-primary-700;
+    .prose a:hover {
+        color: #0d343d;
     }
 
-    .btn-outline {
-        @apply border-primary-600 bg-white text-primary-600 hover:bg-primary-100;
+    .prose table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
     }
 
-    .btn-white {
-        @apply border-white bg-white text-primary-600 hover:border-primary-100 hover:bg-primary-100 focus-visible:outline-white;
+    .prose img {
+        height: auto;
+        border-radius: 4px;
     }
 
-    .field {
-        @apply rounded-md border-gray-400 px-3.5 py-3 text-lg leading-snug text-gray-900 focus:border-primary-600 focus:ring-primary-600;
+    .prose p {
+        margin-bottom: 1rem;
     }
 
-    /* Ruimte voor het pijltje van @tailwindcss/forms */
-    select.field {
-        @apply pr-10;
+    /* Lists within prose content */
+    .prose ul:not(footer ul),
+    .prose ol:not(footer ol) {
+        margin-left: 1.5rem;
+        margin-top: 0.75rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .prose li:not(footer li) {
+        margin-bottom: 0.375rem;
     }
 }
 
-strong {
-    color: inherit;
-    font-weight: 600;
-}
+@layer base {
+    /* Compact lists for tight spacing */
+    ul.compact:not(footer ul),
+    ol.compact:not(footer ol) {
+        margin-left: 1rem;
+        margin-top: 0.25rem;
+        margin-bottom: 0.25rem;
+    }
 
-/* List styling to restore visual appearance after Tailwind Preflight */
-/* Exclude footer navigation lists from global styling */
-ul:not(footer ul) {
-    list-style-type: disc;
-    list-style-position: outside;
-    margin-left: 1.5rem;
-    margin-top: 0.5rem;
-    margin-bottom: 0.5rem;
-}
-
-ol:not(footer ol) {
-    list-style-type: decimal;
-    list-style-position: outside;
-    margin-left: 1.5rem;
-    margin-top: 0.5rem;
-    margin-bottom: 0.5rem;
-}
-
-li:not(footer li) {
-    margin-bottom: 0.25rem;
-    line-height: 1.6;
-}
-
-/* Nested lists */
-ul:not(footer ul) ul {
-    list-style-type: circle;
-    margin-top: 0.25rem;
-    margin-bottom: 0.25rem;
-}
-
-ul:not(footer ul) ul ul {
-    list-style-type: square;
-}
-
-ol:not(footer ol) ol {
-    list-style-type: lower-alpha;
-    margin-top: 0.25rem;
-    margin-bottom: 0.25rem;
-}
-
-ol:not(footer ol) ol ol {
-    list-style-type: lower-roman;
-}
-
-/* Heading styles within rich text content */
-.prose h2 {
-    font-size: 1.875rem;
-    font-weight: 600;
-    color: #164e5a;
-    margin-top: 3rem;
-    margin-bottom: 0.75rem;
-    line-height: 1.25;
-    scroll-margin-top: 1.5rem;
-}
-
-.prose h3 {
-    font-size: 1.375rem;
-    font-weight: 600;
-    color: #164e5a;
-    margin-top: 2rem;
-    margin-bottom: 0.5rem;
-    line-height: 1.35;
-}
-
-.prose h4 {
-    font-size: 1.125rem;
-    font-weight: 600;
-    color: #1d2b2f;
-    margin-top: 1.5rem;
-    margin-bottom: 0.375rem;
-    line-height: 1.4;
-}
-
-.prose > :first-child {
-    margin-top: 0;
-}
-
-.prose a {
-    color: #164e5a;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-    overflow-wrap: break-word;
-}
-
-.prose a:hover {
-    color: #0d343d;
-}
-
-.prose table {
-    display: block;
-    max-width: 100%;
-    overflow-x: auto;
-}
-
-.prose img {
-    height: auto;
-    border-radius: 4px;
-}
-
-.prose p {
-    margin-bottom: 1rem;
-}
-
-/* Lists within prose content */
-.prose ul:not(footer ul),
-.prose ol:not(footer ol) {
-    margin-left: 1.5rem;
-    margin-top: 0.75rem;
-    margin-bottom: 0.75rem;
-}
-
-.prose li:not(footer li) {
-    margin-bottom: 0.375rem;
-}
-
-/* Compact lists for tight spacing */
-ul.compact:not(footer ul),
-ol.compact:not(footer ol) {
-    margin-left: 1rem;
-    margin-top: 0.25rem;
-    margin-bottom: 0.25rem;
-}
-
-ul.compact:not(footer ul) li,
-ol.compact:not(footer ol) li {
-    margin-bottom: 0.125rem;
+    ul.compact:not(footer ul) li,
+    ol.compact:not(footer ol) li {
+        margin-bottom: 0.125rem;
+    }
 }

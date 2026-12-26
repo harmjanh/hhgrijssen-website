@@ -84,7 +84,7 @@ const submit = () => {
                     </div>
 
                     <!-- Honeypot: verborgen voor bezoekers, zichtbaar voor bots -->
-                    <div class="absolute -left-[9999px] top-0 opacity-0 pointer-events-none" aria-hidden="true">
+                    <div class="absolute left-[-9999px] top-0 opacity-0 pointer-events-none" aria-hidden="true">
                         <label for="website">Website</label>
                         <input id="website" type="text" name="website" v-model="form.website" tabindex="-1" autocomplete="off" />
                     </div>

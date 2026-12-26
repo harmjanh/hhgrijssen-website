@@ -42,7 +42,7 @@ const visitFacts = [
 
         <div class="site-container flex flex-col gap-14 pb-20 pt-12 lg:gap-[72px] lg:pb-24 lg:pt-16">
             <dl v-if="isVisitPage"
-                class="grid gap-x-12 gap-y-8 [grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))]">
+                class="grid gap-x-12 gap-y-8 grid-cols-[repeat(auto-fit,minmax(min(280px,100%),1fr))]">
                 <div v-for="fact in visitFacts" :key="fact.label" class="border-t-2 border-primary-600 pt-4">
                     <dt class="text-[17px] text-gray-500">{{ fact.label }}</dt>
                     <dd class="text-[27px] font-semibold leading-snug text-primary-600">{{ fact.value }}</dd>

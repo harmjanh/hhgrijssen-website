@@ -53,13 +53,13 @@ const adminNavigation = user?.role === 'admin' || user?.role === 'muntenuitgifte
     <div class="min-h-screen bg-gray-100">
         <div class="flex h-screen">
             <!-- Sidebar -->
-            <div class="hidden md:flex md:flex-shrink-0">
+            <div class="hidden md:flex md:shrink-0">
                 <div class="flex flex-col w-72">
-                    <div class="flex flex-col flex-grow pt-5 pb-4 overflow-y-auto bg-white border-r">
-                        <div class="flex items-center flex-shrink-0 px-4">
+                    <div class="flex flex-col grow pt-5 pb-4 overflow-y-auto bg-white border-r">
+                        <div class="flex items-center shrink-0 px-4">
                             <ApplicationLogo class="block" />
                         </div>
-                        <div class="mt-5 flex-grow flex flex-col">
+                        <div class="mt-5 grow flex flex-col">
                             <nav class="flex-1 px-2 space-y-1">
                                 <a v-for="item in navigation" :key="item.name" :href="item.href" :class="[
                                     route().current(item.href)
@@ -249,7 +249,7 @@ const adminNavigation = user?.role === 'admin' || user?.role === 'muntenuitgifte
                         <!-- Profile section -->
                         <div class="border-t border-gray-200 p-4">
                             <div class="flex items-center justify-between">
-                                <div class="flex-shrink-0 min-w-0 flex-1">
+                                <div class="shrink-0 min-w-0 flex-1">
                                     <p class="text-sm font-medium text-gray-900 truncate">{{ user.name }}</p>
                                     <p class="text-sm text-gray-500 truncate">{{ user.email }}</p>
                                 </div>
@@ -289,7 +289,7 @@ const adminNavigation = user?.role === 'admin' || user?.role === 'muntenuitgifte
                     <div class="relative flex-1 flex flex-col max-w-xs w-full bg-white">
                         <div class="absolute top-0 right-0 -mr-12 pt-2">
                             <button type="button"
-                                class="ml-1 flex items-center justify-center h-10 w-10 rounded-full focus:outline-none focus:ring-2 focus:ring-inset focus:ring-white"
+                                class="ml-1 flex items-center justify-center h-10 w-10 rounded-full focus:outline-hidden focus:ring-2 focus:ring-inset focus:ring-white"
                                 @click="showingNavigationDropdown = false">
                                 <span class="sr-only">Close sidebar</span>
                                 <svg class="h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none"
@@ -300,7 +300,7 @@ const adminNavigation = user?.role === 'admin' || user?.role === 'muntenuitgifte
                             </button>
                         </div>
                         <div class="flex-1 h-0 pt-5 pb-4 overflow-y-auto">
-                            <div class="flex-shrink-0 flex items-center px-4">
+                            <div class="shrink-0 flex items-center px-4">
                                 <ApplicationLogo class="block" />
                             </div>
                             <nav class="mt-5 px-2 space-y-1">
@@ -489,7 +489,7 @@ const adminNavigation = user?.role === 'admin' || user?.role === 'muntenuitgifte
                             </nav>
                         </div>
                         <!-- Mobile profile section -->
-                        <div class="flex-shrink-0 flex border-t border-gray-200 p-4">
+                        <div class="shrink-0 flex border-t border-gray-200 p-4">
                             <div class="flex items-center justify-between w-full">
                                 <div class="min-w-0 flex-1 mr-2">
                                     <p class="text-base font-medium text-gray-700 truncate">{{ user.name }}</p>
@@ -526,7 +526,7 @@ const adminNavigation = user?.role === 'admin' || user?.role === 'muntenuitgifte
                 <!-- Mobile menu button -->
                 <div class="md:hidden">
                     <button type="button"
-                        class="px-4 py-2 text-gray-500 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500"
+                        class="px-4 py-2 text-gray-500 focus:outline-hidden focus:ring-2 focus:ring-inset focus:ring-primary-500"
                         @click="showingNavigationDropdown = !showingNavigationDropdown">
                         <span class="sr-only">Open sidebar</span>
                         <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
@@ -538,7 +538,7 @@ const adminNavigation = user?.role === 'admin' || user?.role === 'muntenuitgifte
                 </div>
 
                 <!-- Page content -->
-                <main class="flex-1 relative overflow-y-auto focus:outline-none">
+                <main class="flex-1 relative overflow-y-auto focus:outline-hidden">
                     <slot name="header" />
                     <div class="py-6">
                         <slot />

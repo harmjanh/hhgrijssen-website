@@ -34,12 +34,12 @@ const widthClass = computed(() => {
 const alignmentClasses = computed(() => {
     if (props.align === 'left') {
         return props.direction === 'up' 
-            ? 'ltr:origin-bottom-left rtl:origin-bottom-right start-0'
-            : 'ltr:origin-top-left rtl:origin-top-right start-0';
+            ? 'ltr:origin-bottom-left rtl:origin-bottom-right inset-s-0'
+            : 'ltr:origin-top-left rtl:origin-top-right inset-s-0';
     } else if (props.align === 'right') {
         return props.direction === 'up'
-            ? 'ltr:origin-bottom-right rtl:origin-bottom-left end-0'
-            : 'ltr:origin-top-right rtl:origin-top-left end-0';
+            ? 'ltr:origin-bottom-right rtl:origin-bottom-left inset-e-0'
+            : 'ltr:origin-top-right rtl:origin-top-left inset-e-0';
     } else {
         return props.direction === 'up' ? 'origin-bottom' : 'origin-top';
     }

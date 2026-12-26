@@ -7,7 +7,7 @@
                         <!-- Logo -->
                         <div class="shrink-0 flex items-center">
                             <Link :href="route('dashboard')">
-                            <ApplicationLogo class="block !h-12" />
+                            <ApplicationLogo class="block h-12!" />
                             </Link>
                         </div>
 

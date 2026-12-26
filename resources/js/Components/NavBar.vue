@@ -102,7 +102,7 @@
             </DialogPanel>
         </Dialog>
     </header>
-    <div id="inhoud" tabindex="-1" class="outline-none"></div>
+    <div id="inhoud" tabindex="-1" class="outline-hidden"></div>
 </template>
 
 <script setup>
