@@ -8,7 +8,7 @@
     ],
     "license": "MIT",
     "require": {
-        "php": "^8.2",
+        "php": "^8.4",
         "awcodes/filament-tiptap-editor": "^3.5",
         "barryvdh/laravel-dompdf": "^3.1",
         "filament/filament": "^3.2",
@@ -26,7 +26,7 @@
         "maatwebsite/excel": "*",
         "mailersend/laravel-driver": "^2.12",
         "mollie/laravel-mollie": "^3.1",
-        "predis/predis": "^2.3",
+        "predis/predis": "^3.0",
         "sentry/sentry-laravel": "^4.20",
         "tightenco/ziggy": "^2.0"
     },
