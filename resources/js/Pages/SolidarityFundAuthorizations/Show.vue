@@ -34,7 +34,7 @@ defineProps<{
             <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
                 <div class="mb-6">
                     <Link :href="route('solidarity-fund-authorizations.index')"
-                        class="inline-flex items-center px-4 py-2 bg-gray-800 dark:bg-gray-200 border border-transparent rounded-md font-semibold text-xs text-white dark:text-gray-800 uppercase tracking-widest hover:bg-gray-700 dark:hover:bg-white focus:bg-gray-700 dark:focus:bg-white active:bg-gray-900 dark:active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800 transition ease-in-out duration-150">
+                        class="btn btn-primary">
                         Terug naar Overzicht
                     </Link>
                 </div>
@@ -43,7 +43,7 @@ defineProps<{
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <!-- Personal Information -->
                             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
-                                <h3 class="text-lg font-medium mb-4">Persoonlijke Informatie</h3>
+                                <h3 class="text-xl font-semibold text-primary-600 mb-4">Persoonlijke Informatie</h3>
                                 <dl class="grid grid-cols-1 gap-2">
                                     <div>
                                         <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Naam</dt>
@@ -58,7 +58,7 @@ defineProps<{
 
                             <!-- Address Information -->
                             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
-                                <h3 class="text-lg font-medium mb-4">Adresgegevens</h3>
+                                <h3 class="text-xl font-semibold text-primary-600 mb-4">Adresgegevens</h3>
                                 <dl class="grid grid-cols-1 gap-2">
                                     <div>
                                         <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Adres</dt>
@@ -77,7 +77,7 @@ defineProps<{
 
                             <!-- Bank Information -->
                             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
-                                <h3 class="text-lg font-medium mb-4">Bankgegevens</h3>
+                                <h3 class="text-xl font-semibold text-primary-600 mb-4">Bankgegevens</h3>
                                 <dl class="grid grid-cols-1 gap-2">
                                     <div>
                                         <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">IBAN</dt>
@@ -88,7 +88,7 @@ defineProps<{
 
                             <!-- Authorization Details -->
                             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
-                                <h3 class="text-lg font-medium mb-4">Machtigingsdetails</h3>
+                                <h3 class="text-xl font-semibold text-primary-600 mb-4">Machtigingsdetails</h3>
                                 <dl class="grid grid-cols-1 gap-2">
                                     <div>
                                         <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Datum Machtiging</dt>
@@ -112,9 +112,9 @@ defineProps<{
                         </div>
 
                         <!-- Information Box -->
-                        <div class="mt-6 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
-                            <h3 class="text-sm font-semibold mb-2 text-blue-900 dark:text-blue-100">Belangrijke Informatie</h3>
-                            <ul class="text-sm text-blue-800 dark:text-blue-200 space-y-1 list-disc list-inside">
+                        <div class="mt-6 bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-lg p-4">
+                            <h3 class="text-sm font-semibold mb-2 text-primary-900 dark:text-primary-100">Belangrijke Informatie</h3>
+                            <ul class="text-sm text-primary-800 dark:text-primary-200 space-y-1 list-disc list-inside">
                                 <li>De incasso vindt jaarlijks plaats in november.</li>
                                 <li>Het bedrag bedraagt momenteel €27,50 per persoon voor alle leden van 18 jaar en ouder.</li>
                                 <li>Indien uw lidmaatschap van de kerkelijke gemeente wordt stopgezet, wordt de incasso automatisch stopgezet.</li>

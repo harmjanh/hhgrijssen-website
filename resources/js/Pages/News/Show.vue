@@ -3,6 +3,8 @@ import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import type { PageProps } from '@/types';
 import NavBar from "@/Components/NavBar.vue";
 import PageFooter from "@/Components/PageFooter.vue";
+import PageTitle from "@/Components/PageTitle.vue";
+import { formatNewsDate } from '@/lib/dates';
 import InputError from "@/Components/InputError.vue";
 import InputLabel from "@/Components/InputLabel.vue";
 import PrimaryButton from "@/Components/PrimaryButton.vue";
@@ -50,23 +52,22 @@ const submit = () => {
 
     <NavBar :pages="pages" />
 
-    <div class="relative isolate overflow-hidden pt-14" v-if="newsItem.image">
-        <img :src="'/storage/' + newsItem.image" :alt="newsItem.title"
-            class="absolute inset-0 -z-10 size-full object-cover" />
-        <div class="mx-auto max-w-7xl px-6 lg:px-8">
-            <div class="mx-auto max-w-2xl py-32 sm:py-48 lg:py-56">
-            </div>
-        </div>
-    </div>
+    <main>
+        <PageTitle :title="newsItem.title">
+            <time :datetime="newsItem.updated_at" class="text-lg text-gray-500">
+                {{ formatNewsDate(newsItem.updated_at) }}
+            </time>
+        </PageTitle>
 
-    <div class="mx-auto w-full px-3 py-12 md:w-3/5 md:px-0">
-        <h1 class="mb-6 text-3xl font-bold tracking-tight text-gray-900 text-left">{{ newsItem.title }}</h1>
-        <div class="prose max-w-none text-left text-gray-700 text-xl/8" v-html="newsItem.content"></div>
+        <div class="site-container pb-20 pt-12 lg:pb-24 lg:pt-16">
+            <div class="max-w-[720px]">
+        <img v-if="newsItem.image" :src="'/storage/' + newsItem.image" alt="" class="mb-10 h-auto w-full rounded-md" />
+        <div class="prose max-w-none text-[19px]/relaxed" v-html="newsItem.content"></div>
 
         <!-- Contactformulier -->
-        <div v-if="newsItem.contact_form_enabled" class="mt-12 pt-10 border-t border-gray-200">
-            <h2 class="text-2xl font-bold text-gray-900 mb-2">Neem contact op</h2>
-            <p class="text-gray-600 mb-6">Heeft u een vraag of opmerking over dit bericht? Vul het formulier in en wij nemen contact met u op.</p>
+        <div v-if="newsItem.contact_form_enabled" class="mt-14 border-t-2 border-primary-600 pt-6">
+            <h2 class="mb-2 text-[30px] font-semibold leading-tight text-primary-600">Neem contact op</h2>
+            <p class="mb-6 text-lg">Heeft u een vraag of opmerking over dit bericht? Vul het formulier in en wij nemen contact met u op.</p>
 
             <div v-if="page.props.flash?.success" class="mb-6 rounded-lg bg-green-50 border border-green-200 p-5 flex gap-3">
                 <svg class="h-5 w-5 text-green-400 shrink-0 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
@@ -116,17 +117,12 @@ const submit = () => {
             </form>
         </div>
 
-        <!-- Back to news overview button -->
-        <div class="mt-8 pt-8 border-t border-gray-200">
-            <Link :href="route('news.index')"
-                class="inline-flex items-center px-4 py-2 bg-primary-500 text-gray-900 text-sm font-medium rounded-lg hover:bg-primary-600 transition-colors">
-                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                </svg>
-                Terug naar nieuws overzicht
-            </Link>
+        <div class="mt-14 border-t border-gray-300 pt-8">
+            <Link :href="route('news.index')" class="site-link text-lg">Alle berichten</Link>
         </div>
-    </div>
+            </div>
+        </div>
+    </main>
 
     <PageFooter :pages="pages" />
 </template>

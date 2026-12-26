@@ -87,11 +87,11 @@ const deleteReservation = (reservationId: number) => {
 
                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                     <div class="p-6 text-gray-900">
-                        <div class="flex justify-between items-center mb-6">
-                            <h2 class="text-xl font-semibold">Komende Zaalreserveringen</h2>
-                            <div class="flex space-x-3">
+                        <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+                            <h2 class="text-xl font-semibold text-primary-600">Komende Zaalreserveringen</h2>
+                            <div class="flex flex-wrap gap-3">
                                 <Link :href="route('room-reservations.history')"
-                                    class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-widest text-gray-700 transition duration-150 ease-in-out hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 active:bg-gray-100">
+                                    class="btn btn-outline">
                                     Historische Reserveringen
                                 </Link>
                                 <Link :href="route('room-reservations.create')">
@@ -104,9 +104,9 @@ const deleteReservation = (reservationId: number) => {
 
                         <div v-if="reservations.length === 0" class="text-center py-8">
                             <p class="text-gray-500 mb-4">Je hebt geen komende zaalreserveringen.</p>
-                            <div class="flex justify-center space-x-3">
+                            <div class="flex flex-wrap justify-center gap-3">
                                 <Link :href="route('room-reservations.history')"
-                                    class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-widest text-gray-700 transition duration-150 ease-in-out hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 active:bg-gray-100">
+                                    class="btn btn-outline">
                                     Bekijk Historische Reserveringen
                                 </Link>
                                 <Link :href="route('room-reservations.create')">
@@ -122,7 +122,7 @@ const deleteReservation = (reservationId: number) => {
                                 class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50">
                                 <div class="flex justify-between items-start">
                                     <div class="flex-1">
-                                        <h3 class="text-lg font-medium text-gray-900">
+                                        <h3 class="text-xl font-semibold text-primary-600">
                                             {{ reservation.subject }}
                                         </h3>
                                         <p class="text-sm text-gray-600 mt-1">
@@ -142,7 +142,7 @@ const deleteReservation = (reservationId: number) => {
                                     </div>
                                     <div class="flex space-x-2 ml-4 items-center">
                                         <Link :href="route('room-reservations.show', reservation.id)"
-                                            class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                                            class="text-primary-600 hover:text-primary-800 text-sm font-medium">
                                         Bekijken
                                         </Link>
                                         <Link :href="route('room-reservations.edit', reservation.id)"

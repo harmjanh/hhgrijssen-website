@@ -6,6 +6,7 @@ import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import NavBar from '@/Components/NavBar.vue';
 import PageFooter from '@/Components/PageFooter.vue';
+import PageTitle from '@/Components/PageTitle.vue';
 
 type GroupOption = {
     value: string;
@@ -46,15 +47,12 @@ const submit = () => {
 
     <NavBar :pages="pages" />
 
-    <div class="mx-auto max-w-3xl px-6 py-12 lg:px-8">
-        <h1 class="mb-2 text-3xl font-bold tracking-tight text-gray-900 text-center">
-            Inschrijven catechisatie
-        </h1>
-        <p class="mb-10 text-center text-gray-600">
-            Seizoen {{ season }}
-        </p>
+    <main>
+        <PageTitle title="Inschrijven catechisatie" :intro="`Seizoen ${season}`" />
 
-        <div class="mb-10 space-y-4 text-gray-700 leading-relaxed">
+        <div class="site-container pb-20 pt-12 lg:pb-24 lg:pt-16">
+            <div class="max-w-3xl">
+                <div class="mb-10 space-y-4 text-lg leading-relaxed">
             <p>
                 Schrijf je in voor catechisatie door onderstaand formulier in te vullen.
                 Kies de groep die bij je leeftijd past.
@@ -63,7 +61,7 @@ const submit = () => {
 
         <form @submit.prevent="submit" class="space-y-8">
             <div>
-                <h2 class="text-lg font-medium text-gray-900 mb-4">Gegevens</h2>
+                <h2 class="mb-4 text-[26px] font-semibold leading-tight text-primary-600">Gegevens</h2>
                 <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
                     <div>
                         <InputLabel for="first_name" value="Voornaam *" />
@@ -93,28 +91,28 @@ const submit = () => {
             </div>
 
             <div>
-                <h2 class="text-lg font-medium text-gray-900 mb-2">Groep *</h2>
-                <p class="mb-4 text-sm text-gray-600">
+                <h2 class="mb-2 text-[26px] font-semibold leading-tight text-primary-600">Groep *</h2>
+                <p class="mb-4 text-base text-gray-500">
                     Kies één groep. Per persoon is één inschrijving nodig.
                 </p>
 
                 <div class="space-y-8">
                     <fieldset v-for="dayGroup in groups" :key="dayGroup.day" class="space-y-3">
-                        <legend class="text-base font-semibold text-gray-900">
+                        <legend class="text-xl font-semibold">
                             {{ dayGroup.day }}
                         </legend>
                         <label v-for="option in dayGroup.options" :key="option.value"
                             class="flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition" :class="form.group === option.value
-                                ? 'border-gray-800 bg-gray-50 ring-1 ring-gray-800'
-                                : 'border-gray-200 bg-white hover:border-gray-400'">
+                                ? 'border-primary-600 bg-primary-100 ring-1 ring-primary-600'
+                                : 'border-gray-300 bg-white hover:border-gray-400'">
                             <input type="radio" name="group"
-                                class="mt-1 h-4 w-4 border-gray-300 text-gray-800 focus:ring-gray-800"
+                                class="mt-1 size-5 border-gray-400 text-primary-600 focus:ring-primary-600"
                                 :value="option.value" v-model="form.group" required />
                             <span>
-                                <span class="block font-medium text-gray-900">
+                                <span class="block text-lg font-semibold">
                                     {{ option.time }}
                                 </span>
-                                <span class="block text-sm text-gray-600">
+                                <span class="block text-base text-gray-500">
                                     {{ option.age }}
                                 </span>
                             </span>
@@ -129,13 +127,15 @@ const submit = () => {
                 <TextInput id="website" type="text" v-model="form.website" tabindex="-1" autocomplete="off" />
             </div>
 
-            <div class="flex justify-end">
+            <div class="flex justify-start">
                 <PrimaryButton :disabled="form.processing">
                     Inschrijven
                 </PrimaryButton>
             </div>
         </form>
-    </div>
+            </div>
+        </div>
+    </main>
 
     <PageFooter :pages="pages" />
 </template>

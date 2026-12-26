@@ -52,7 +52,7 @@ defineProps<{
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <!-- User Information -->
                             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
-                                <h3 class="text-lg font-medium mb-4">Gebruikersinformatie</h3>
+                                <h3 class="text-xl font-semibold text-primary-600 mb-4">Gebruikersinformatie</h3>
                                 <dl class="grid grid-cols-1 gap-2">
                                     <div>
                                         <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Naam</dt>
@@ -83,7 +83,7 @@ defineProps<{
 
                             <!-- Address Information -->
                             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
-                                <h3 class="text-lg font-medium mb-4">Adresinformatie</h3>
+                                <h3 class="text-xl font-semibold text-primary-600 mb-4">Adresinformatie</h3>
                                 <div class="mb-4">
                                     <h4 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Oud Adres</h4>
                                     <p class="text-sm text-gray-900 dark:text-gray-100">
@@ -103,7 +103,7 @@ defineProps<{
 
                             <!-- Additional Information -->
                             <div class="md:col-span-2 bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
-                                <h3 class="text-lg font-medium mb-4">Aanvullende Informatie</h3>
+                                <h3 class="text-xl font-semibold text-primary-600 mb-4">Aanvullende Informatie</h3>
                                 <div class="mb-4">
                                     <h4 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Andere
                                         Personen</h4>

@@ -39,4 +39,22 @@ class AgendaItem extends Model
     {
         return $this->hasOne(Service::class);
     }
+
+    /**
+     * Of dit agendapunt een kerkdienst is.
+     *
+     * De agenda 'Kerktijden' bevat alleen diensten. In 'Erediensten' staan ook
+     * verenigingsavonden; daar herkennen we een dienst aan de voorganger in de titel.
+     */
+    public function isChurchService(): bool
+    {
+        return match ($this->agenda?->title) {
+            'Kerktijden' => true,
+            'Erediensten' => preg_match(
+                '/^\s*(ds|dr|drs|prof|kand|kandidaat|eerw|eerwaarde|leesdienst|nog niet bekend)\b/i',
+                (string) $this->title,
+            ) === 1,
+            default => false,
+        };
+    }
 }

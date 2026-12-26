@@ -54,18 +54,18 @@ const adminNavigation = user?.role === 'admin' || user?.role === 'muntenuitgifte
         <div class="flex h-screen">
             <!-- Sidebar -->
             <div class="hidden md:flex md:flex-shrink-0">
-                <div class="flex flex-col w-64">
+                <div class="flex flex-col w-72">
                     <div class="flex flex-col flex-grow pt-5 pb-4 overflow-y-auto bg-white border-r">
                         <div class="flex items-center flex-shrink-0 px-4">
-                            <ApplicationLogo class="block w-auto h-10 text-gray-600 fill-current" />
+                            <ApplicationLogo class="block" />
                         </div>
                         <div class="mt-5 flex-grow flex flex-col">
                             <nav class="flex-1 px-2 space-y-1">
                                 <a v-for="item in navigation" :key="item.name" :href="item.href" :class="[
                                     route().current(item.href)
-                                        ? 'bg-gray-100 text-gray-900'
-                                        : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900',
-                                    'group flex items-center px-2 py-2 text-sm font-medium rounded-md'
+                                        ? 'bg-primary-100 text-primary-600 font-semibold'
+                                        : 'text-primary-600 hover:bg-primary-100',
+                                    'group flex items-center px-2 py-2 text-base font-medium rounded-md'
                                 ]">
                                     <svg class="mr-3 h-6 w-6" :class="[
                                         route().current(item.href) ? 'text-gray-500' : 'text-gray-400 group-hover:text-gray-500'
@@ -79,15 +79,15 @@ const adminNavigation = user?.role === 'admin' || user?.role === 'muntenuitgifte
 
                                 <!-- Action buttons -->
                                 <div class="pt-4 mt-4 border-t border-gray-200">
-                                    <h3 class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                    <h3 class="px-3 text-base font-semibold text-gray-900">
                                         Acties
                                     </h3>
                                     <div class="mt-2 space-y-1">
                                         <a v-for="item in actionButtons" :key="item.name" :href="item.href" :class="[
                                             route().current(item.href)
-                                                ? 'bg-primary-50 text-primary-700'
-                                                : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900',
-                                            'group flex items-center px-2 py-2 text-sm font-medium rounded-md'
+                                                ? 'bg-primary-100 text-primary-600'
+                                                : 'text-primary-600 hover:bg-primary-100',
+                                            'group flex items-center px-2 py-2 text-base font-medium rounded-md'
                                         ]">
                                             <svg class="mr-3 h-6 w-6" :class="[
                                                 route().current(item.href) ? 'text-primary-500' : 'text-gray-400 group-hover:text-gray-500'
@@ -103,15 +103,15 @@ const adminNavigation = user?.role === 'admin' || user?.role === 'muntenuitgifte
 
                                 <!-- Machtigingen Section -->
                                 <div class="pt-4 mt-4 border-t border-gray-200">
-                                    <h3 class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                    <h3 class="px-3 text-base font-semibold text-gray-900">
                                         Machtigingen
                                     </h3>
                                     <div class="mt-2 space-y-1">
                                         <a :href="route('solidarity-fund-authorizations.index')" :class="[
                                             route().current('solidarity-fund-authorizations.index') || route().current('solidarity-fund-authorizations.create') || route().current('solidarity-fund-authorizations.show')
-                                                ? 'bg-gray-100 text-gray-900'
-                                                : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900',
-                                            'group flex items-center px-2 py-2 text-sm font-medium rounded-md'
+                                                ? 'bg-primary-100 text-primary-600 font-semibold'
+                                                : 'text-primary-600 hover:bg-primary-100',
+                                            'group flex items-center px-2 py-2 text-base font-medium rounded-md'
                                         ]">
                                             <svg class="mr-3 h-6 w-6" :class="[
                                                 route().current('solidarity-fund-authorizations.index') || route().current('solidarity-fund-authorizations.create') || route().current('solidarity-fund-authorizations.show') ? 'text-gray-500' : 'text-gray-400 group-hover:text-gray-500'
@@ -124,9 +124,9 @@ const adminNavigation = user?.role === 'admin' || user?.role === 'muntenuitgifte
                                         </a>
                                         <a :href="route('zaaier-authorizations.index')" :class="[
                                             route().current('zaaier-authorizations.index') || route().current('zaaier-authorizations.create') || route().current('zaaier-authorizations.show')
-                                                ? 'bg-gray-100 text-gray-900'
-                                                : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900',
-                                            'group flex items-center px-2 py-2 text-sm font-medium rounded-md'
+                                                ? 'bg-primary-100 text-primary-600 font-semibold'
+                                                : 'text-primary-600 hover:bg-primary-100',
+                                            'group flex items-center px-2 py-2 text-base font-medium rounded-md'
                                         ]">
                                             <svg class="mr-3 h-6 w-6" :class="[
                                                 route().current('zaaier-authorizations.index') || route().current('zaaier-authorizations.create') || route().current('zaaier-authorizations.show') ? 'text-gray-500' : 'text-gray-400 group-hover:text-gray-500'
@@ -139,9 +139,9 @@ const adminNavigation = user?.role === 'admin' || user?.role === 'muntenuitgifte
                                         </a>
                                         <a :href="route('privacy-consents.index')" :class="[
                                             route().current('privacy-consents.index') || route().current('privacy-consents.create') || route().current('privacy-consents.show')
-                                                ? 'bg-gray-100 text-gray-900'
-                                                : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900',
-                                            'group flex items-center px-2 py-2 text-sm font-medium rounded-md'
+                                                ? 'bg-primary-100 text-primary-600 font-semibold'
+                                                : 'text-primary-600 hover:bg-primary-100',
+                                            'group flex items-center px-2 py-2 text-base font-medium rounded-md'
                                         ]">
                                             <svg class="mr-3 h-6 w-6" :class="[
                                                 route().current('privacy-consents.index') || route().current('privacy-consents.create') || route().current('privacy-consents.show') ? 'text-gray-500' : 'text-gray-400 group-hover:text-gray-500'
@@ -158,7 +158,7 @@ const adminNavigation = user?.role === 'admin' || user?.role === 'muntenuitgifte
                                 <!-- Authenticated Pages -->
                                 <template v-if="authenticatedPages.length > 0">
                                     <div class="pt-4 mt-4 border-t border-gray-200">
-                                        <h3 class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                        <h3 class="px-3 text-base font-semibold text-gray-900">
                                             Informatie
                                         </h3>
                                         <div class="mt-2 space-y-1">
@@ -167,9 +167,9 @@ const adminNavigation = user?.role === 'admin' || user?.role === 'muntenuitgifte
                                                 <a v-if="!pageItem.children || pageItem.children.length === 0"
                                                     :href="'/' + pageItem.slug" :class="[
                                                         route().current('page.show', { slug: pageItem.slug }) || currentUrl === '/' + pageItem.slug
-                                                            ? 'bg-gray-100 text-gray-900'
-                                                            : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900',
-                                                        'group flex items-center px-2 py-2 text-sm font-medium rounded-md'
+                                                            ? 'bg-primary-100 text-primary-600 font-semibold'
+                                                            : 'text-primary-600 hover:bg-primary-100',
+                                                        'group flex items-center px-2 py-2 text-base font-medium rounded-md'
                                                     ]">
                                                     <svg class="mr-3 h-6 w-6" :class="[
                                                         route().current('page.show', { slug: pageItem.slug }) || currentUrl === '/' + pageItem.slug
@@ -186,8 +186,8 @@ const adminNavigation = user?.role === 'admin' || user?.role === 'muntenuitgifte
                                                 <!-- Page with children -->
                                                 <Disclosure v-else as="div" class="space-y-1">
                                                     <DisclosureButton :class="[
-                                                        'group flex items-center w-full px-2 py-2 text-sm font-medium rounded-md',
-                                                        'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                                                        'group flex items-center w-full px-2 py-2 text-base font-medium rounded-md',
+                                                        'text-primary-600 hover:bg-primary-100'
                                                     ]">
                                                         <svg class="mr-3 h-6 w-6 text-gray-400 group-hover:text-gray-500"
                                                             xmlns="http://www.w3.org/2000/svg" fill="none"
@@ -204,9 +204,9 @@ const adminNavigation = user?.role === 'admin' || user?.role === 'muntenuitgifte
                                                         <a v-for="child in pageItem.children" :key="child.id"
                                                             :href="'/' + child.slug" :class="[
                                                                 route().current('page.show', { slug: child.slug }) || currentUrl === '/' + child.slug
-                                                                    ? 'bg-gray-100 text-gray-900'
-                                                                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900',
-                                                                'group flex items-center px-2 py-2 text-sm font-medium rounded-md'
+                                                                    ? 'bg-primary-100 text-primary-600 font-semibold'
+                                                                    : 'text-primary-600 hover:bg-primary-100',
+                                                                'group flex items-center px-2 py-2 text-base font-medium rounded-md'
                                                             ]">
                                                             {{ child.title }}
                                                         </a>
@@ -220,16 +220,16 @@ const adminNavigation = user?.role === 'admin' || user?.role === 'muntenuitgifte
                                 <!-- Admin navigation -->
                                 <template v-if="adminNavigation.length > 0">
                                     <div class="pt-4 mt-4 border-t border-gray-200">
-                                        <h3 class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                        <h3 class="px-3 text-base font-semibold text-gray-900">
                                             Beheer
                                         </h3>
                                         <div class="mt-2 space-y-1">
                                             <a v-for="item in adminNavigation" :key="item.name" :href="item.href"
                                                 :class="[
                                                     route().current(item.href)
-                                                        ? 'bg-gray-100 text-gray-900'
-                                                        : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900',
-                                                    'group flex items-center px-2 py-2 text-sm font-medium rounded-md'
+                                                        ? 'bg-primary-100 text-primary-600 font-semibold'
+                                                        : 'text-primary-600 hover:bg-primary-100',
+                                                    'group flex items-center px-2 py-2 text-base font-medium rounded-md'
                                                 ]">
                                                 <svg class="mr-3 h-6 w-6" :class="[
                                                     route().current(item.href) ? 'text-gray-500' : 'text-gray-400 group-hover:text-gray-500'
@@ -301,13 +301,13 @@ const adminNavigation = user?.role === 'admin' || user?.role === 'muntenuitgifte
                         </div>
                         <div class="flex-1 h-0 pt-5 pb-4 overflow-y-auto">
                             <div class="flex-shrink-0 flex items-center px-4">
-                                <ApplicationLogo class="block w-auto h-10 text-gray-600 fill-current" />
+                                <ApplicationLogo class="block" />
                             </div>
                             <nav class="mt-5 px-2 space-y-1">
                                 <a v-for="item in navigation" :key="item.name" :href="item.href" :class="[
                                     route().current(item.href)
-                                        ? 'bg-gray-100 text-gray-900'
-                                        : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900',
+                                        ? 'bg-primary-100 text-primary-600 font-semibold'
+                                        : 'text-primary-600 hover:bg-primary-100',
                                     'group flex items-center px-2 py-2 text-base font-medium rounded-md'
                                 ]">
                                     <svg class="mr-4 h-6 w-6" :class="[
@@ -322,14 +322,14 @@ const adminNavigation = user?.role === 'admin' || user?.role === 'muntenuitgifte
 
                                 <!-- Action buttons in mobile menu -->
                                 <div class="pt-4 mt-4 border-t border-gray-200">
-                                    <h3 class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                    <h3 class="px-3 text-base font-semibold text-gray-900">
                                         Acties
                                     </h3>
                                     <div class="mt-2 space-y-1">
                                         <a v-for="item in actionButtons" :key="item.name" :href="item.href" :class="[
                                             route().current(item.href)
-                                                ? 'bg-primary-50 text-primary-700'
-                                                : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900',
+                                                ? 'bg-primary-100 text-primary-600'
+                                                : 'text-primary-600 hover:bg-primary-100',
                                             'group flex items-center px-2 py-2 text-base font-medium rounded-md'
                                         ]">
                                             <svg class="mr-4 h-6 w-6" :class="[
@@ -346,14 +346,14 @@ const adminNavigation = user?.role === 'admin' || user?.role === 'muntenuitgifte
 
                                 <!-- Machtigingen Section in mobile menu -->
                                 <div class="pt-4 mt-4 border-t border-gray-200">
-                                    <h3 class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                    <h3 class="px-3 text-base font-semibold text-gray-900">
                                         Machtigingen
                                     </h3>
                                     <div class="mt-2 space-y-1">
                                         <a :href="route('solidarity-fund-authorizations.index')" :class="[
                                             route().current('solidarity-fund-authorizations.index') || route().current('solidarity-fund-authorizations.create') || route().current('solidarity-fund-authorizations.show')
-                                                ? 'bg-gray-100 text-gray-900'
-                                                : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900',
+                                                ? 'bg-primary-100 text-primary-600 font-semibold'
+                                                : 'text-primary-600 hover:bg-primary-100',
                                             'group flex items-center px-2 py-2 text-base font-medium rounded-md'
                                         ]">
                                             <svg class="mr-4 h-6 w-6" :class="[
@@ -367,8 +367,8 @@ const adminNavigation = user?.role === 'admin' || user?.role === 'muntenuitgifte
                                         </a>
                                         <a :href="route('zaaier-authorizations.index')" :class="[
                                             route().current('zaaier-authorizations.index') || route().current('zaaier-authorizations.create') || route().current('zaaier-authorizations.show')
-                                                ? 'bg-gray-100 text-gray-900'
-                                                : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900',
+                                                ? 'bg-primary-100 text-primary-600 font-semibold'
+                                                : 'text-primary-600 hover:bg-primary-100',
                                             'group flex items-center px-2 py-2 text-base font-medium rounded-md'
                                         ]">
                                             <svg class="mr-4 h-6 w-6" :class="[
@@ -382,8 +382,8 @@ const adminNavigation = user?.role === 'admin' || user?.role === 'muntenuitgifte
                                         </a>
                                         <a :href="route('privacy-consents.index')" :class="[
                                             route().current('privacy-consents.index') || route().current('privacy-consents.create') || route().current('privacy-consents.show')
-                                                ? 'bg-gray-100 text-gray-900'
-                                                : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900',
+                                                ? 'bg-primary-100 text-primary-600 font-semibold'
+                                                : 'text-primary-600 hover:bg-primary-100',
                                             'group flex items-center px-2 py-2 text-base font-medium rounded-md'
                                         ]">
                                             <svg class="mr-4 h-6 w-6" :class="[
@@ -401,7 +401,7 @@ const adminNavigation = user?.role === 'admin' || user?.role === 'muntenuitgifte
                                 <!-- Authenticated Pages in mobile menu -->
                                 <template v-if="authenticatedPages.length > 0">
                                     <div class="pt-4 mt-4 border-t border-gray-200">
-                                        <h3 class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                        <h3 class="px-3 text-base font-semibold text-gray-900">
                                             Informatie
                                         </h3>
                                         <div class="mt-2 space-y-1">
@@ -410,8 +410,8 @@ const adminNavigation = user?.role === 'admin' || user?.role === 'muntenuitgifte
                                                 <a v-if="!pageItem.children || pageItem.children.length === 0"
                                                     :href="'/' + pageItem.slug" :class="[
                                                         route().current('page.show', { slug: pageItem.slug }) || currentUrl === '/' + pageItem.slug
-                                                            ? 'bg-gray-100 text-gray-900'
-                                                            : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900',
+                                                            ? 'bg-primary-100 text-primary-600 font-semibold'
+                                                            : 'text-primary-600 hover:bg-primary-100',
                                                         'group flex items-center px-2 py-2 text-base font-medium rounded-md'
                                                     ]">
                                                     <svg class="mr-4 h-6 w-6" :class="[
@@ -430,7 +430,7 @@ const adminNavigation = user?.role === 'admin' || user?.role === 'muntenuitgifte
                                                 <Disclosure v-else as="div" class="space-y-1">
                                                     <DisclosureButton :class="[
                                                         'group flex items-center w-full px-2 py-2 text-base font-medium rounded-md',
-                                                        'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                                                        'text-primary-600 hover:bg-primary-100'
                                                     ]">
                                                         <svg class="mr-4 h-6 w-6 text-gray-400 group-hover:text-gray-500"
                                                             xmlns="http://www.w3.org/2000/svg" fill="none"
@@ -447,8 +447,8 @@ const adminNavigation = user?.role === 'admin' || user?.role === 'muntenuitgifte
                                                         <a v-for="child in pageItem.children" :key="child.id"
                                                             :href="'/' + child.slug" :class="[
                                                                 route().current('page.show', { slug: child.slug }) || currentUrl === '/' + child.slug
-                                                                    ? 'bg-gray-100 text-gray-900'
-                                                                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900',
+                                                                    ? 'bg-primary-100 text-primary-600 font-semibold'
+                                                                    : 'text-primary-600 hover:bg-primary-100',
                                                                 'group flex items-center px-2 py-2 text-base font-medium rounded-md'
                                                             ]">
                                                             {{ child.title }}
@@ -463,15 +463,15 @@ const adminNavigation = user?.role === 'admin' || user?.role === 'muntenuitgifte
                                 <!-- Admin navigation in mobile menu -->
                                 <template v-if="adminNavigation.length > 0">
                                     <div class="pt-4 mt-4 border-t border-gray-200">
-                                        <h3 class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                                        <h3 class="px-3 text-base font-semibold text-gray-900">
                                             Beheer
                                         </h3>
                                         <div class="mt-2 space-y-1">
                                             <a v-for="item in adminNavigation" :key="item.name" :href="item.href"
                                                 :class="[
                                                     route().current(item.href)
-                                                        ? 'bg-gray-100 text-gray-900'
-                                                        : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900',
+                                                        ? 'bg-primary-100 text-primary-600 font-semibold'
+                                                        : 'text-primary-600 hover:bg-primary-100',
                                                     'group flex items-center px-2 py-2 text-base font-medium rounded-md'
                                                 ]">
                                                 <svg class="mr-4 h-6 w-6" :class="[

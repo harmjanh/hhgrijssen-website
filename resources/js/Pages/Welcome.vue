@@ -1,13 +1,15 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
 import NavBar from "@/Components/NavBar.vue";
 import PageFooter from "@/Components/PageFooter.vue";
 import NewsItems from "@/Components/NewsItems.vue";
 import Visit from "@/Components/Visit.vue";
 
-import { LifebuoyIcon, NewspaperIcon, PhoneIcon } from '@heroicons/vue/20/solid'
+import { parseContent } from '@/lib/content';
+import { formatServiceDate, formatServiceTime, serviceOccasion } from '@/lib/dates';
 
-defineProps<{
+const props = defineProps<{
     canLogin?: boolean;
     canRegister?: boolean;
     laravelVersion: string;
@@ -38,106 +40,109 @@ defineProps<{
     }[];
 }>();
 
-function handleImageError() {
-    document.getElementById('screenshot-container')?.classList.add('!hidden');
-    document.getElementById('docs-card')?.classList.add('!row-span-1');
-    document.getElementById('docs-card-content')?.classList.add('!flex-row');
-    document.getElementById('background')?.classList.add('!hidden');
-}
+const content = computed(() => parseContent(props.page.content));
+
+const serviceDays = computed(() => {
+    const days = new Map<string, NonNullable<typeof props.upcomingServices>>();
+
+    (props.upcomingServices ?? []).forEach((service) => {
+        days.set(service.start_date, [...(days.get(service.start_date) ?? []), service]);
+    });
+
+    return [...days].map(([date, services]) => ({ date, services }));
+});
+
+const communityLinks = [
+    { title: 'Verenigingen', description: 'Jeugd-, mannen- en vrouwenverenigingen', href: '/verenigingen' },
+    { title: 'Catechese', description: 'Informatie en aanmelden', href: '/catechese' },
+    { title: 'Diaconie', description: 'Draagt elkanders lasten', href: '/diaconie' },
+    { title: 'Collectemunten', description: 'Bestellen en afhalen', href: route('coin-orders.create') },
+    { title: 'Gemeentegids', description: 'Kerkenraad, commissies en kosters', href: '/gemeentegids' },
+    { title: 'Prekenarchief', description: 'Eerdere diensten terugluisteren', href: '/prekenarchief' },
+];
 </script>
 
 <template>
-
     <Head title="Welkom!" />
+
     <NavBar :pages="pages" />
 
-    <!-- header -->
-
-    <div class="relative isolate overflow-hidden pt-14">
-        <img src="/images/home_start.jpg" alt="" class="absolute inset-0 -z-10 size-full object-cover" />
-        <!--<div class="absolute inset-x-0 -top-40 -z-10 transform-gpu overflow-hidden blur-3xl sm:-top-80" aria-hidden="true">-->
-        <!--    &lt;!&ndash;<div class="relative left-[calc(50%-11rem)] aspect-[1155/678] w-[36.125rem] -translate-x-1/2 rotate-[30deg] bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-20 sm:left-[calc(50%-30rem)] sm:w-[72.1875rem]" style="clip-path: polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)" />&ndash;&gt;-->
-        <!--</div>-->
-        <div class="mx-auto max-w-7xl px-6 lg:px-8">
-            <div class="mx-auto max-w-2xl py-16 sm:py-24 lg:py-28">
-                <div class="hidden sm:mb-8 sm:flex sm:justify-center">
-                    <!--<div class="relative rounded-full px-3 py-1 text-sm/6 text-gray-400 ring-1 ring-white/10 hover:ring-white/20">-->
-                    <!--    Announcing our next round of funding. <a href="#" class="font-semibold text-white"><span class="absolute inset-0" aria-hidden="true" />Read more <span aria-hidden="true">&rarr;</span></a>-->
-                    <!--</div>-->
+    <main>
+        <section class="site-container flex flex-wrap items-end gap-x-12">
+            <div class="flex min-w-0 flex-[1.1_1_min(480px,100%)] flex-col gap-7 self-center pb-14 pt-10 lg:pb-[72px] lg:pt-14">
+                <h1
+                    class="text-balance text-[clamp(42px,5.4vw,76px)] font-semibold leading-[1.06] tracking-[-0.02em] text-primary-600">
+                    Want nu heeft ons de HEERE ruimte gemaakt
+                </h1>
+                <p class="max-w-[500px] text-xl/relaxed">
+                    Genesis 26:22. Daar komt onze naam vandaan: Rehobôth, ‘ruimten’. U bent van harte welkom in onze
+                    kerkdiensten, ook al komt u anders nooit in een kerk.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <a href="/dienst-bijwonen" class="btn btn-primary">Bezoek een dienst</a>
+                    <a href="/kerkdiensten-live-luisteren" class="btn btn-outline">Luister mee</a>
                 </div>
-                <div class="text-center">
-                    <h1 class="text-balance text-5xl font-semibold tracking-tight text-white sm:text-7xl">Ik ben het
-                        Brood des levens</h1>
-                    <!--<p class="mt-8 text-pretty text-lg font-medium text-gray-400 sm:text-xl/8">Anim aute id magna aliqua ad ad non deserunt sunt. Qui irure qui lorem cupidatat commodo. Elit sunt amet fugiat veniam occaecat.</p>-->
-                    <div class="mt-10 flex items-center justify-center gap-x-6">
-                        <a href="/kerkdiensten-live-luisteren"
-                            class="rounded-md bg-primary-500 px-3.5 py-2.5 text-sm font-semibold text-gray-900 shadow-sm hover:bg-primary-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400">
-                            Luister mee <span aria-hidden="true">→</span></a>
-                        <!--<a href="#" class="text-sm/6 font-semibold text-white">Kom meer te weten <span aria-hidden="true">→</span></a>-->
+            </div>
+            <div class="flex min-w-0 flex-[1_1_min(340px,100%)] justify-center">
+                <img src="/images/westerkerk-potlood.webp" alt="Potloodtekening van de Westerkerk" width="1157"
+                    height="1718" class="h-auto w-full max-w-[580px]" />
+            </div>
+        </section>
+
+        <section v-if="serviceDays.length" class="bg-primary-100">
+            <div class="site-container py-16 lg:py-[72px]">
+                <div class="mb-9 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
+                    <h2 class="site-heading">Komende diensten</h2>
+                    <div class="flex flex-wrap gap-x-7 gap-y-2 text-lg">
+                        <Link href="/kerkdiensten-live-luisteren#liturgie" class="site-link">Bekijk de liturgie</Link>
+                        <Link href="/agenda" class="site-link">Bekijk volledige agenda</Link>
+                    </div>
+                </div>
+                <div class="grid gap-10 [grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))]">
+                    <div v-for="day in serviceDays" :key="day.date"
+                        class="flex flex-col gap-3 border-t-2 border-primary-600 pt-5">
+                        <h3 class="text-xl font-semibold">{{ formatServiceDate(day.date) }}</h3>
+                        <div v-for="service in day.services" :key="service.id" class="flex items-baseline gap-5">
+                            <span class="min-w-[92px] text-[34px] font-semibold leading-snug tabular-nums text-primary-600">{{
+                                formatServiceTime(service.start_time) }}</span>
+                            <span class="min-w-0 text-lg">
+                                {{ service.pastor || service.title }}
+                                <span v-if="serviceOccasion(service.title, service.pastor)"
+                                    class="block text-base text-gray-500">{{ serviceOccasion(service.title,
+                                        service.pastor) }}</span>
+                            </span>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
 
-
-
-        <div class="absolute inset-x-0 top-[calc(100%-13rem)] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[calc(100%-30rem)]"
-            aria-hidden="true">
-            <div class="relative left-[calc(50%+3rem)] aspect-[1155/678] w-[36.125rem] -translate-x-1/2 bg-gradient-to-tr from-[#ff80b5] to-[#9089fc] opacity-20 sm:left-[calc(50%+36rem)] sm:w-[72.1875rem]"
-                style="clip-path: polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)" />
-        </div>
-    </div>
-
-    <!-- Upcoming Services Cards -->
-    <div v-if="upcomingServices && upcomingServices.length > 0" class="mx-auto max-w-7xl px-3 py-8 md:px-6 lg:px-8">
-        <div class="mb-6 text-center">
-            <h2 class="text-2xl font-semibold text-gray-900">Komende diensten</h2>
-        </div>
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div v-for="service in upcomingServices" :key="service.id"
-                class="bg-white rounded-lg shadow-md p-4 border border-gray-200 hover:shadow-lg transition-shadow">
-                <div class="mb-2">
-                    <h3 class="text-lg font-semibold text-gray-900">{{ service.title }}</h3>
-                    <p class="text-sm text-gray-600 mt-1">{{ service.start_date }} om {{ service.start_time }}</p>
-                    <p v-if="service.pastor && service.pastor !== service.title" class="text-sm text-gray-500 mt-1">
-                        {{ service.pastor }}
-                    </p>
+        <div class="site-container flex flex-col gap-14 py-20 lg:py-[104px]">
+            <div v-if="content.intro.trim()" class="prose max-w-[700px] text-[19px]/relaxed" v-html="content.intro"></div>
+            <section v-for="section in content.sections" :key="section.id" class="flex flex-wrap gap-x-12 gap-y-4">
+                <h2 class="site-heading flex-[0_1_400px]" v-html="section.title"></h2>
+                <div class="min-w-0 flex-[1_1_min(520px,100%)]">
+                    <div class="prose max-w-[700px] text-[19px]/relaxed" v-html="section.html"></div>
                 </div>
-                <Link href="/kerkdiensten-live-luisteren#liturgie"
-                    class="inline-flex items-center text-sm font-medium text-primary-600 hover:text-primary-700">
-                    Meer informatie
-                    <svg class="ml-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                    </svg>
-                </Link>
+            </section>
+        </div>
+
+        <section class="site-container pb-20 lg:pb-[104px]">
+            <h2 class="site-heading mb-8">Onze gemeente</h2>
+            <div class="grid gap-x-12 gap-y-4 [grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))]">
+                <a v-for="link in communityLinks" :key="link.title" :href="link.href"
+                    class="group flex flex-col gap-1.5 border-t-2 border-primary-600 py-6">
+                    <span class="text-[23px] font-semibold leading-snug text-primary-600 group-hover:underline">{{
+                        link.title }}</span>
+                    <span class="text-[17px]">{{ link.description }}</span>
+                </a>
             </div>
-        </div>
-        <!-- CTA to view full agenda -->
-        <div class="mt-8 text-center">
-            <Link href="/agenda"
-                class="inline-flex items-center rounded-md bg-primary-500 px-4 py-2.5 text-sm font-semibold text-gray-900 shadow-sm hover:bg-primary-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-400 transition-colors">
-                Bekijk volledige agenda
-                <svg class="ml-2 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                </svg>
-            </Link>
-        </div>
-    </div>
+        </section>
 
-    <section class="border-t border-gray-900/10 bg-white">
-        <div class="mx-auto max-w-7xl px-6 py-12 lg:px-8 lg:py-16">
-            <div class="grid grid-cols-1 gap-12 lg:grid-cols-5 lg:gap-16">
-                <div class="lg:col-span-3">
-                    <div class="prose max-w-none text-left text-gray-700 text-xl/8" v-html="page.content"></div>
-                </div>
-                <div class="lg:col-span-2">
-                    <NewsItems :newsItems="newsItems" />
-                </div>
-            </div>
-        </div>
-    </section>
+        <NewsItems v-if="newsItems.length" :newsItems="newsItems" />
 
-    <Visit />
+        <Visit />
+    </main>
 
     <PageFooter :pages="pages" />
 </template>

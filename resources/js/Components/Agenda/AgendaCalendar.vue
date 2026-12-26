@@ -1,145 +1,101 @@
 <template>
-    <div class="bg-white rounded-lg shadow-lg p-6">
-        <!-- Calendar Header -->
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-4">
-            <div class="flex items-center space-x-4">
-                <button @click="previousMonth" class="p-2 hover:bg-gray-100 rounded-full">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                    </svg>
+    <div class="flex flex-col gap-7">
+        <div class="flex flex-wrap items-center justify-between gap-5">
+            <div class="flex items-center gap-3">
+                <button type="button" aria-label="Vorige maand" class="flex size-12 shrink-0 items-center justify-center rounded-md border-[1.5px] border-primary-600 bg-white text-primary-600 hover:bg-primary-100" @click="previousMonth">
+                    <ChevronLeftIcon class="size-6" aria-hidden="true" />
                 </button>
-                <h2 class="text-2xl font-semibold">{{ currentMonthName }} {{ currentYear }}</h2>
-                <button @click="nextMonth" class="p-2 hover:bg-gray-100 rounded-full">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                    </svg>
+                <button type="button" aria-label="Volgende maand" class="flex size-12 shrink-0 items-center justify-center rounded-md border-[1.5px] border-primary-600 bg-white text-primary-600 hover:bg-primary-100" @click="nextMonth">
+                    <ChevronRightIcon class="size-6" aria-hidden="true" />
                 </button>
+                <h2 class="ml-2 text-[26px] font-semibold leading-tight text-primary-600 sm:text-[34px]" aria-live="polite">
+                    {{ currentMonthName }} {{ currentYear }}
+                </h2>
             </div>
-            <div class="flex flex-col md:flex-row md:items-center gap-2 md:space-x-2 md:gap-0">
-                <select v-model="selectedMonth" class="border rounded-md px-5 py-2 w-full md:min-w-[160px]">
-                    <option v-for="month in months" :key="month.value" :value="month.value">
-                        {{ month.label }}
-                    </option>
+
+            <div class="flex flex-wrap gap-2.5">
+                <select v-model="selectedMonth" aria-label="Maand" class="field min-h-12 py-2 !text-[17px]"
+                    @change="goToSelectedDate">
+                    <option v-for="month in months" :key="month.value" :value="month.value">{{ month.label }}</option>
                 </select>
-                <select v-model="selectedYear" class="border rounded-md px-5 py-2 w-full md:min-w-[120px]">
+                <select v-model="selectedYear" aria-label="Jaar" class="field min-h-12 py-2 !text-[17px]"
+                    @change="goToSelectedDate">
                     <option v-for="year in years" :key="year" :value="year">{{ year }}</option>
                 </select>
-                <button @click="goToSelectedDate"
-                    class="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 w-full md:w-auto">
-                    Ga
-                </button>
-                <button @click="goToCurrentMonth"
-                    class="bg-gray-200 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-300 w-full md:w-auto">
+                <button type="button" class="min-h-12 rounded-md border-[1.5px] border-primary-600 px-3 text-[17px] sm:px-5 font-semibold bg-white text-primary-600 hover:bg-primary-100"
+                    @click="goToCurrentMonth">
                     Huidige maand
                 </button>
-                <button @click="toggleView"
-                    class="bg-gray-200 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-300 w-full md:w-auto">
-                    {{ viewMode === 'month' ? 'Tijdlijn' : 'Maand' }}
+                <button v-for="view in views" :key="view.value" type="button" :aria-pressed="viewMode === view.value"
+                    class="min-h-12 rounded-md border-[1.5px] border-primary-600 px-3 text-[17px] sm:px-5 font-semibold"
+                    :class="viewMode === view.value ? 'bg-primary-600 text-white' : 'bg-white text-primary-600 hover:bg-primary-100'"
+                    @click="setView(view.value)">
+                    {{ view.label }}
                 </button>
             </div>
         </div>
 
-        <!-- Month View -->
-        <div v-if="viewMode === 'month'" class="grid grid-cols-7 gap-px bg-gray-200">
-            <!-- Week days header -->
-            <div v-for="day in weekDays" :key="day" class="bg-gray-50 p-2 text-center font-semibold">
-                {{ day }}
-            </div>
-
-            <!-- Calendar days -->
-            <div v-for="(day, index) in calendarDays" :key="index" class="bg-white p-2 min-h-[100px]" :class="{
-                'bg-gray-50': !day.isCurrentMonth,
-                'border-l border-t border-r border-b': true
-            }">
-                <div class="flex justify-between items-start">
-                    <span class="text-sm" :class="{
-                        'text-gray-400': !day.isCurrentMonth,
-                        'font-semibold': day.isToday
-                    }">
-                        {{ day.date }}
-                    </span>
+        <!-- Maand -->
+        <div v-if="viewMode === 'month'" class="relative overflow-x-auto" tabindex="0" role="region"
+            :aria-label="`Maandoverzicht ${currentMonthName} ${currentYear}`">
+            <div class="grid min-w-[1120px] grid-cols-7 gap-px border border-gray-300 bg-gray-300">
+                <div v-for="day in weekDays" :key="day" class="bg-white px-2.5 py-3 text-base font-semibold">
+                    {{ day }}
                 </div>
-
-                <!-- Agenda items for the day -->
-                <div class="mt-1 space-y-1">
+                <div v-for="(day, index) in calendarDays" :key="index"
+                    class="flex min-h-[118px] min-w-0 flex-col gap-1.5 p-2.5"
+                    :class="day.isCurrentMonth ? 'bg-white' : 'bg-gray-50'">
+                    <span class="text-[17px] font-semibold" :class="[
+                        day.isCurrentMonth ? 'text-primary-600' : 'text-gray-500',
+                        day.isToday ? 'flex size-8 items-center justify-center rounded-full border-2 border-primary-600' : ''
+                    ]">
+                        {{ day.date }}
+                        <span v-if="day.isToday" class="sr-only">(vandaag)</span>
+                    </span>
                     <div v-for="item in day.agendaItems" :key="item.id"
-                        class="text-xs p-2 rounded cursor-pointer hover:bg-opacity-80 transition-colors" :class="{
-                            'bg-blue-100 text-blue-800': !item.is_all_day,
-                            'bg-purple-100 text-purple-800': item.is_all_day
-                        }">
-                        <div class="font-medium">{{ capitalizeFirst(item.title) }}</div>
-                        <div v-if="item.description" class="text-xs opacity-75 line-clamp-2">
-                            {{ item.description }}
-                        </div>
-                        <div v-if="!item.is_all_day" class="text-xs opacity-75 mt-1">
-                            <span class="inline-flex items-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" fill="none"
-                                    viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                                {{ formatTimeRange(item.start_date, item.end_date) }}
-                            </span>
-                        </div>
-                        <div v-if="item.location" class="text-xs opacity-75 mt-1">
-                            <span class="inline-flex items-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 mr-1" fill="none"
-                                    viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                                </svg>
-                                {{ item.location }}
-                            </span>
-                        </div>
+                        class="break-words rounded px-2 py-1.5 text-[15px]/snug [hyphens:auto]" :class="itemClass(item)">
+                        <strong v-if="!isAllDay(item)">{{ formatTime(item.start_date) }}</strong>
+                        {{ capitalizeFirst(shortTitle(item)) }}
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Timeline View -->
-        <div v-else class="space-y-4">
-            <div v-for="day in timelineDays" :key="day.date" class="border rounded-lg p-4">
-                <div class="flex justify-between items-center mb-2">
-                    <h3 class="font-semibold">{{ formatTimelineDate(day.date) }}</h3>
-                </div>
-                <div class="space-y-2">
-                    <div v-for="item in day.agendaItems" :key="item.id" class="p-3 rounded-lg" :class="{
-                        'bg-blue-100 text-blue-800': !item.is_all_day,
-                        'bg-purple-100 text-purple-800': item.is_all_day
-                    }">
-                        <div class="font-medium">{{ capitalizeFirst(item.title) }}</div>
-                        <div v-if="item.description" class="text-sm opacity-75 mt-1">
-                            {{ item.description }}
-                        </div>
-                        <div v-if="!item.is_all_day" class="text-sm opacity-75 mt-1">
-                            <span class="inline-flex items-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none"
-                                    viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                                {{ formatTimeRange(item.start_date, item.end_date) }}
-                            </span>
-                        </div>
-                        <div v-if="item.location" class="text-sm opacity-75 mt-1">
-                            <span class="inline-flex items-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none"
-                                    viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                                </svg>
-                                {{ item.location }}
-                            </span>
+        <!-- Tijdlijn -->
+        <div v-else class="flex flex-col">
+            <p v-if="timelineDays.length === 0" class="border-t-2 border-primary-600 pt-5 text-lg">
+                Geen activiteiten in deze maand.
+            </p>
+            <section v-for="day in timelineDays" :key="day.date"
+                class="flex flex-col gap-x-12 gap-y-3 border-t-2 border-primary-600 pb-9 pt-5 md:flex-row">
+                <h3 class="shrink-0 text-xl font-semibold md:w-64">
+                    {{ capitalizeFirst(formatTimelineDate(day.date)) }}
+                </h3>
+                <div class="flex min-w-0 flex-1 flex-col gap-3">
+                    <div v-for="item in day.agendaItems" :key="item.id" class="flex items-baseline gap-5">
+                        <span class="w-[72px] shrink-0 text-[26px] font-semibold leading-tight tabular-nums text-primary-600">
+                            <template v-if="!isAllDay(item)">{{ formatTime(item.start_date) }}</template>
+                            <span v-else class="text-base">Hele dag</span>
+                        </span>
+                        <div class="min-w-0 text-lg">
+                            <p :class="item.is_service ? 'font-semibold' : ''">{{ capitalizeFirst(item.title) }}</p>
+                            <p v-if="item.description" class="text-base text-gray-500">{{ item.description }}</p>
+                            <p v-if="!isAllDay(item) || item.location" class="text-base text-gray-500">
+                                <template v-if="!isAllDay(item)">{{ formatTimeRange(item.start_date, item.end_date)
+                                    }}</template><template v-if="!isAllDay(item) && item.location">, </template>{{
+                                        item.location }}
+                            </p>
                         </div>
                     </div>
                 </div>
-            </div>
+            </section>
+        </div>
+
+        <div v-if="viewMode === 'month'" class="flex flex-wrap gap-x-7 gap-y-2 text-[17px]">
+            <span class="flex items-center gap-2.5"><span class="size-[18px] rounded bg-primary-600"
+                    aria-hidden="true" />Kerkdienst</span>
+            <span class="flex items-center gap-2.5"><span class="size-[18px] rounded bg-primary-200"
+                    aria-hidden="true" />Overige activiteiten</span>
         </div>
     </div>
 </template>
@@ -147,14 +103,20 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
 import axios from 'axios'
+import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/vue/24/outline'
+
+const views = [
+    { value: 'month', label: 'Maand' },
+    { value: 'timeline', label: 'Tijdlijn' },
+]
 
 const currentDate = ref(new Date())
 const selectedMonth = ref(new Date().getMonth())
 const selectedYear = ref(new Date().getFullYear())
 const agendaItems = ref([])
-const viewMode = ref(localStorage.getItem('agendaViewMode') || 'timeline')
+const viewMode = ref('month')
 
-const weekDays = ['Zo', 'Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za']
+const weekDays = ['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag', 'Zondag']
 const months = [
     { value: 0, label: 'Januari' },
     { value: 1, label: 'Februari' },
@@ -217,7 +179,7 @@ const calendarDays = computed(() => {
     const days = []
 
     // Add days from previous month
-    const firstDayOfWeek = firstDay.getDay()
+    const firstDayOfWeek = mondayIndex(firstDay)
     for (let i = firstDayOfWeek - 1; i >= 0; i--) {
         const date = new Date(year, month, -i)
         days.push({
@@ -254,6 +216,11 @@ const calendarDays = computed(() => {
     return days
 })
 
+// Plaats van een dag in de week, met maandag als eerste dag
+function mondayIndex(date) {
+    return (date.getDay() + 6) % 7
+}
+
 function isToday(date) {
     const today = new Date()
     return date.getDate() === today.getDate() &&
@@ -279,7 +246,7 @@ function getAgendaItemsForDate(date) {
 function formatTime(time) {
     if (!time) return ''
     const date = new Date(time)
-    return date.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })
+    return date.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }).replace(':', '.')
 }
 
 function formatTimeRange(startDate, endDate) {
@@ -288,11 +255,11 @@ function formatTimeRange(startDate, endDate) {
 
     // If start and end are on the same day, show time range
     if (start.toDateString() === end.toDateString()) {
-        return `${start.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })} - ${end.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}`;
+        return `${start.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }).replace(':', '.')} - ${end.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }).replace(':', '.')}`;
     }
 
     // If different days, show start time
-    return start.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+    return start.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }).replace(':', '.');
 }
 
 function formatTimelineDate(date) {
@@ -305,10 +272,25 @@ function capitalizeFirst(str) {
     return str.charAt(0).toUpperCase() + str.slice(1);
 }
 
-function toggleView() {
-    viewMode.value = viewMode.value === 'month' ? 'timeline' : 'month';
+function setView(mode) {
+    viewMode.value = mode;
     // Store the preference in localStorage
-    localStorage.setItem('agendaViewMode', viewMode.value);
+    localStorage.setItem('agendaViewMode', mode);
+}
+
+// Agendapunten zonder tijd beginnen om middernacht
+function isAllDay(item) {
+    const start = new Date(item.start_date);
+    return start.getHours() === 0 && start.getMinutes() === 0;
+}
+
+// In de maandweergave is weinig ruimte: 'Reguliere dienst' voegt daar niets toe
+function shortTitle(item) {
+    return (item.title ?? '').replace(/\s+-\s+reguliere dienst$/i, '');
+}
+
+function itemClass(item) {
+    return item.is_service ? 'bg-primary-600 text-white' : 'bg-primary-200 text-gray-900';
 }
 
 // Format as YYYY-MM-DD in local time (toISOString() converts to UTC and shifts the day)
@@ -319,11 +301,14 @@ function toLocalDateString(date) {
     return `${y}-${m}-${d}`
 }
 
+let latestRequest = 0
+
 async function fetchAgendaItems() {
+    const request = ++latestRequest
     const year = currentDate.value.getFullYear()
     const month = currentDate.value.getMonth()
     // Fetch the whole visible grid (6 weeks, incl. days of adjacent months)
-    const firstDayOfWeek = new Date(year, month, 1).getDay()
+    const firstDayOfWeek = mondayIndex(new Date(year, month, 1))
     const gridStart = new Date(year, month, 1 - firstDayOfWeek)
     const gridEnd = new Date(year, month, 1 - firstDayOfWeek + 41)
 
@@ -334,7 +319,10 @@ async function fetchAgendaItems() {
                 end_date: toLocalDateString(gridEnd)
             }
         })
-        agendaItems.value = response.data
+        // Bij snel doorklikken kan een ouder antwoord later binnenkomen
+        if (request === latestRequest) {
+            agendaItems.value = response.data
+        }
     } catch (error) {
         console.error('Error fetching agenda items:', error)
     }
@@ -368,11 +356,17 @@ function goToCurrentMonth() {
 }
 
 // Watch for changes in the current date to fetch new agenda items
-watch(currentDate, () => {
+watch(currentDate, (date) => {
+    selectedMonth.value = date.getMonth()
+    selectedYear.value = date.getFullYear()
     fetchAgendaItems()
 })
 
 onMounted(() => {
+    // Op een telefoon of kleine tablet past de maandweergave niet; daar is de tijdlijn de standaard
+    viewMode.value = localStorage.getItem('agendaViewMode')
+        || (window.matchMedia('(max-width: 1023px)').matches ? 'timeline' : 'month')
+
     // Initialize the calendar with current date
     selectedMonth.value = currentDate.value.getMonth()
     selectedYear.value = currentDate.value.getFullYear()

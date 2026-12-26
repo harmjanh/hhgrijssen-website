@@ -80,7 +80,7 @@ const requestRegistrationNumber = () => {
 
                         <!-- Registratienummer -->
                         <div class="mb-8 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                            <h3 class="text-lg font-semibold mb-2">Uw registratienummer</h3>
+                            <h3 class="text-xl font-semibold text-primary-600 mb-2">Uw registratienummer</h3>
                             <div v-if="props.registrationNumber" class="mb-4">
                                 <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">
                                     Uw registratienummer is:

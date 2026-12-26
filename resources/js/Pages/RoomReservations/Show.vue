@@ -108,7 +108,7 @@ const deleteReservation = () => {
                         <div class="space-y-6">
                             <!-- Reservation Details -->
                             <div>
-                                <h2 class="text-lg font-medium text-gray-900 mb-4">Reservering Details</h2>
+                                <h2 class="text-xl font-semibold text-primary-600 mb-4">Reservering Details</h2>
                                 <dl class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
                                     <div>
                                         <dt class="text-sm font-medium text-gray-500">Onderwerp</dt>
@@ -168,7 +168,7 @@ const deleteReservation = () => {
 
                             <!-- Room Description -->
                             <div v-if="reservation.room.description">
-                                <h3 class="text-lg font-medium text-gray-900 mb-2">Zaal Informatie</h3>
+                                <h3 class="text-xl font-semibold text-primary-600 mb-2">Zaal Informatie</h3>
                                 <p class="text-sm text-gray-600">{{ reservation.room.description }}</p>
                             </div>
 
@@ -180,7 +180,7 @@ const deleteReservation = () => {
                                     ← Terug naar overzicht
                                     </Link>
                                 </div>
-                                <div class="flex space-x-3">
+                                <div class="flex flex-wrap gap-3">
                                     <Link :href="route('room-reservations.edit', reservation.id)">
                                     <PrimaryButton>
                                         Bewerken

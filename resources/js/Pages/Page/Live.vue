@@ -3,6 +3,8 @@ import { Head } from '@inertiajs/vue3';
 import { DocumentArrowDownIcon } from '@heroicons/vue/24/outline';
 import NavBar from '@/Components/NavBar.vue';
 import PageFooter from '@/Components/PageFooter.vue';
+import PageTitle from '@/Components/PageTitle.vue';
+import { formatServiceDate, formatServiceTime, serviceOccasion } from '@/lib/dates';
 
 const props = defineProps({
     page: {
@@ -82,213 +84,139 @@ const isServiceActive = (service) => {
 </script>
 
 <template>
-
     <Head :title="page.title" />
 
     <NavBar :pages="pages" />
 
-    <div class="relative isolate overflow-hidden pt-14">
-        <img :src="'/storage/' + page.header_image" :alt="page.title"
-            class="absolute inset-0 -z-10 size-full object-cover" />
-        <div class="mx-auto max-w-7xl px-6 lg:px-8">
-            <div class="mx-auto max-w-2xl py-32 sm:py-48 lg:py-56">
-            </div>
-        </div>
-    </div>
+    <main>
+        <PageTitle :title="page.title"
+            intro="Kijk of luister mee met de diensten in de Westerkerk, elke zondag om 10.00 en 18.30 uur." />
 
-    <!-- Live Page Layout -->
-    <div class="mx-auto max-w-7xl px-3 py-12 md:px-6 lg:px-8">
-        <h1 id="liturgie" class="mb-8 text-4xl font-bold tracking-tight text-gray-900 text-center">{{ page.title }}</h1>
-
-        <!-- Live Listening Action Blocks -->
-        <div class="mb-16">
-            <h2 class="mb-8 text-2xl font-semibold text-gray-900 text-center">Live Luisteren</h2>
-            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-2 center">
-                <!-- Action Block 1 -->
-                <div
-                    class="group relative overflow-hidden rounded-xl bg-gradient-to-br from-blue-50 to-primary-100 p-6 shadow-lg transition-all duration-300 hover:shadow-xl hover:scale-105">
-                    <div class="flex items-center justify-between">
-                        <div class="flex-1">
-                            <h3 class="text-lg font-semibold text-gray-900 mb-2">YouTube Live</h3>
-                            <p class="text-sm text-gray-600 mb-4">Bekijk de dienst live via YouTube</p>
-                            <a href="https://www.youtube.com/@hhg_rijssen" target="_blank"
-                                class="inline-flex items-center px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 transition-colors">
-                                <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 24 24">
-                                    <path
-                                        d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-                                </svg>
-                                Bekijk Live
-                            </a>
-                        </div>
+        <div class="site-container flex flex-col gap-20 pb-20 pt-14 lg:pb-24 lg:pt-[72px]">
+            <section aria-label="Kijken en luisteren" class="flex flex-col gap-7">
+                <div class="grid gap-6 md:grid-cols-2">
+                    <div class="flex flex-col items-start gap-2.5 rounded-md bg-primary-600 p-7 text-white sm:p-9">
+                        <h2 class="text-[30px] font-semibold leading-tight">Kijken via YouTube</h2>
+                        <p class="mb-3.5 text-lg">Bekijk de dienst live via YouTube.</p>
+                        <a href="https://www.youtube.com/@hhg_rijssen" target="_blank" rel="noopener"
+                            class="btn btn-white mt-auto">Bekijk live</a>
+                    </div>
+                    <div class="flex flex-col items-start gap-2.5 rounded-md bg-primary-100 p-7 sm:p-9">
+                        <h2 class="text-[30px] font-semibold leading-tight">Luisteren via Kerkomroep</h2>
+                        <p class="mb-3.5 text-lg">Luister naar de audiostream via Kerkomroep.</p>
+                        <a href="https://www.kerkomroep.nl/kerken/21598" target="_blank" rel="noopener"
+                            class="btn btn-primary mt-auto">Luister live</a>
                     </div>
                 </div>
-
-                <!-- Action Block 2 -->
-                <div
-                    class="group relative overflow-hidden rounded-xl bg-gradient-to-br from-green-50 to-emerald-100 p-6 shadow-lg transition-all duration-300 hover:shadow-xl hover:scale-105">
-                    <div class="flex items-center justify-between">
-                        <div class="flex-1">
-                            <h3 class="text-lg font-semibold text-gray-900 mb-2">Audio Stream</h3>
-                            <p class="text-sm text-gray-600 mb-4">Luister naar de audio stream via Kerkomroep</p>
-                            <a href="https://www.kerkomroep.nl/kerken/21598" target="_blank"
-                                class="inline-flex items-center px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors">
-                                <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 24 24">
-                                    <path
-                                        d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z" />
-                                </svg>
-                                Luister Live
-                            </a>
-                        </div>
+                <div class="grid gap-6 text-lg md:grid-cols-2">
+                    <div class="md:pr-9">
+                        <h3 class="text-xl font-semibold text-primary-600">Kerkomroep-app</h3>
+                        <p class="mt-1">
+                            Te downloaden in de
+                            <a href="https://apps.apple.com/nl/app/kerkomroep/id541059718" target="_blank"
+                                rel="noopener" class="text-primary-600 underline underline-offset-4">App Store</a>
+                            of
+                            <a href="https://play.google.com/store/apps/details?id=corp.csnet.nl.kerkomroep&hl=nl"
+                                target="_blank" rel="noopener"
+                                class="text-primary-600 underline underline-offset-4">Google Play</a>.
+                        </p>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-primary-600">Kerkradio en scanner</h3>
+                        <p class="mt-1">Frequentie 148,2625 MHz, alleen te ontvangen in de omgeving van Rijssen.</p>
                     </div>
                 </div>
+            </section>
 
-                <div
-                    class="group relative overflow-hidden rounded-xl bg-gradient-to-br from-yellow-50 to-amber-100 p-6 shadow-lg transition-all duration-300 hover:shadow-xl hover:scale-105">
-                    <div class="flex items-center justify-between">
-                        <div class="flex-1">
-                            <h3 class="text-lg font-semibold text-gray-900 mb-2">Kerkradio / Scanner</h3>
-                            <p class="text-sm text-gray-600 mb-4">Frequentie 148,2625 Mhz, alleen te ontvangen in
-                                omgeving Rijssen
-
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <div
-                    class="group relative overflow-hidden rounded-xl bg-gradient-to-br from-blue-50 to-primary-100 p-6 shadow-lg transition-all duration-300 hover:shadow-xl hover:scale-105">
-                    <div class="flex items-center justify-between">
-                        <div class="flex-1">
-                            <h3 class="text-lg font-semibold text-gray-900 mb-2">Kerkomroep App</h3>
-                            <p class="text-sm text-gray-600 mb-4">App is te downloaden in <a
-                                    href="https://apps.apple.com/nl/app/kerkomroep/id541059718"
-                                    target="_blank">App-Store</a> of <a
-                                    href="https://play.google.com/store/apps/details?id=corp.csnet.nl.kerkomroep&hl=nl"
-                                    target="_blank">Google Play</a>
-                                omgeving Rijssen
-
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Order of Service Sections -->
-        <div class="mb-16" v-if="upcomingServices.length > 0">
-            <h2 class="mb-8 text-2xl font-semibold text-gray-900 text-center">Komende diensten</h2>
-
-            <div class="grid grid-cols-1 gap-8 lg:grid-cols-2">
-                <div v-for="(service, index) in upcomingServices" :key="service.id"
-                    class="bg-white rounded-xl shadow-lg p-6 border border-gray-200 text-xl/8 flex flex-col h-full">
-                    <div class="flex items-start justify-between mb-4">
-                        <div class="flex items-center">
-                            <div :class="[
-                                'w-8 h-8 rounded-full flex items-center justify-center mr-3 shrink-0',
-                                index === 0 ? 'bg-blue-100' : index === 1 ? 'bg-green-100' : 'bg-purple-100'
-                            ]">
-                                <span :class="[
-                                    'font-semibold text-sm',
-                                    index === 0 ? 'text-blue-600' : index === 1 ? 'text-green-600' : 'text-purple-600'
-                                ]">{{ index + 1 }}</span>
-                            </div>
-                            <div>
-                                <h3 class="text-lg font-semibold text-gray-900">{{ service.title }}</h3>
-                                <p class="text-sm text-gray-500">{{ service.start_date }} om {{ service.start_time }}
+            <section v-if="upcomingServices.length > 0" id="liturgie" class="flex scroll-mt-6 flex-col gap-8">
+                <h2 class="site-heading">Komende diensten</h2>
+                <div class="grid gap-12 md:grid-cols-2">
+                    <article v-for="service in upcomingServices" :key="service.id"
+                        class="flex min-w-0 flex-col gap-4 border-t-2 border-primary-600 pt-5">
+                        <div class="flex flex-wrap items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="text-lg">{{ formatServiceDate(service.start_date) }}</p>
+                                <h3 class="flex flex-wrap items-baseline gap-x-5">
+                                    <span class="text-[38px] font-semibold leading-snug tabular-nums text-primary-600">{{
+                                        formatServiceTime(service.start_time) }}</span>
+                                    <span class="text-[19px]">{{ service.pastor || service.title }}</span>
+                                </h3>
+                                <p v-if="serviceOccasion(service.title, service.pastor)" class="text-lg text-gray-500">
+                                    {{ serviceOccasion(service.title, service.pastor) }}
                                 </p>
-                                <p class="text-sm text-gray-600 mt-1"
-                                    v-if="service.pastor && service.pastor !== service.title">{{ service.pastor
-                                    }}</p>
+                            </div>
+                            <button v-if="service.liturgy" type="button" class="btn btn-outline btn-sm"
+                                @click="printService(service)">
+                                Afdrukken
+                            </button>
+                        </div>
+
+                        <div v-if="service.liturgy">
+                            <div class="prose max-w-none text-[19px]/relaxed" v-html="service.liturgy"></div>
+                            <div v-if="service.vragen && service.vragen !== ''" class="mt-6">
+                                <h4 class="mb-2 text-[22px] font-semibold text-primary-600">Vragen bij de dienst</h4>
+                                <div class="prose max-w-none text-[19px]/relaxed" v-html="service.vragen"></div>
                             </div>
                         </div>
-                        <button v-if="service.liturgy" @click="printService(service)"
-                            title="Afdrukken"
-                            class="shrink-0 ml-2 p-2 text-gray-900 hover:text-black hover:bg-gray-100 rounded-lg transition-colors">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                            </svg>
-                        </button>
-                    </div>
-                    <div class="flex-grow space-y-3 text-sm text-gray-600 mb-4" v-if="service.liturgy">
-                        <div class="prose prose-sm max-w-none text-xl/8" v-html="service.liturgy"></div>
-                        <div v-if="service.vragen && service.vragen !== ''" class="mt-4 pt-4">
-                            <h2 class="text-base text-xl font-semibold text-gray-900">Vragen bij de dienst</h2>
-                            <div class="prose prose-sm max-w-none text-xl/8" v-html="service.vragen"></div>
+                        <p v-else class="text-lg text-gray-500">Nog geen liturgie beschikbaar</p>
+
+                        <div v-if="service.files && service.files.length" class="flex flex-col items-start gap-2">
+                            <a v-for="file in service.files" :key="file.id" :href="'/storage/' + file.file_path"
+                                target="_blank" rel="noopener noreferrer"
+                                class="site-link inline-flex items-center gap-2 text-lg">
+                                <DocumentArrowDownIcon class="size-5 shrink-0" aria-hidden="true" />
+                                {{ file.name }}
+                            </a>
                         </div>
-                    </div>
-                    <div v-else class="flex-grow text-sm text-gray-400 italic mb-4">
-                        Nog geen liturgie beschikbaar
-                    </div>
 
-                    <div v-if="service.files && service.files.length" class="mb-4">
-                        <ul class="space-y-2">
-                            <li v-for="file in service.files" :key="file.id">
-                                <a :href="'/storage/' + file.file_path" target="_blank" rel="noopener noreferrer"
-                                    class="inline-flex items-center gap-2 text-amber-700 hover:text-amber-800 hover:underline">
-                                    <DocumentArrowDownIcon class="size-5 shrink-0" />
-                                    {{ file.name }}
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div class="mt-auto" v-if="service.youtube_url && isServiceActive(service)">
-                        <a :href="service.youtube_url" target="_blank"
-                            class="inline-flex items-center px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 transition-colors">
-                            <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 24 24">
-                                <path
-                                    d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-                            </svg>
-                            Bekijk Live
-                        </a>
-                    </div>
+                        <div v-if="service.youtube_url && isServiceActive(service)">
+                            <a :href="service.youtube_url" target="_blank" rel="noopener" class="btn btn-primary">
+                                Bekijk live
+                            </a>
+                        </div>
+                    </article>
                 </div>
+            </section>
+
+            <section class="flex flex-wrap gap-x-12 gap-y-5 border-t-2 border-primary-600 pt-5">
+                <h2 class="site-heading flex-[0_1_400px]">Collecten</h2>
+                <div class="min-w-0 flex-[1_1_min(520px,100%)]">
+                    <div class="prose max-w-[720px] text-[19px]/relaxed">
+                        <p>Er zijn 3 opties om uw collecten op afstand te kunnen geven.</p>
+                        <ol>
+                            <li>
+                                <a href="https://link.socie.nl/r/sci/c/553EM4YZ4T" target="_blank" rel="noopener">Via het
+                                    online collecteformulier.</a>
+                            </li>
+                            <li>Via de Scipio-app, waarvoor gemeenteleden een uitnodiging hebben ontvangen.</li>
+                            <li>
+                                Zelf overmaken op het bankrekeningnummer van de kerkvoogdij: NL86 RABO 0347 3572 53
+                                t.n.v. Hersteld Hervormde Gemeente Rijssen o.v.v. collecten.<br />
+                                Indien niet gespecificeerd, wordt dit ontvangen bedrag verdeeld tussen de kerkvoogdij en
+                                diaconie volgens de verdeling zoals deze in de loop van de tijd als een gemiddelde is
+                                waargenomen.
+                            </li>
+                        </ol>
+                        <p>Alvast hartelijk dank voor uw steun aan onze gemeente!</p>
+                    </div>
+                    <a href="https://link.socie.nl/r/sci/c/553EM4YZ4T" target="_blank" rel="noopener"
+                        class="btn btn-primary mt-3">
+                        Naar het collecteformulier via Scipio
+                    </a>
+                </div>
+            </section>
+        </div>
+
+        <section class="bg-primary-100">
+            <div class="site-container flex flex-wrap items-center justify-between gap-6 py-14">
+                <div class="flex-[1_1_min(380px,100%)]">
+                    <h2 class="text-[30px] font-semibold leading-tight text-primary-600">Een dienst gemist?</h2>
+                    <p class="mt-1.5 text-[19px]">In het prekenarchief kunt u eerdere diensten terugluisteren.</p>
+                </div>
+                <a href="/prekenarchief" class="btn btn-primary">Naar het prekenarchief</a>
             </div>
-        </div>
-
-        <!-- Content Paragraph -->
-        <div class="bg-gray-50 rounded-xl p-8">
-            <h2 class="mb-6 text-2xl font-semibold text-gray-900">Collecten</h2>
-            <div class="prose max-w-none text-left text-gray-700 text-xl/8">
-                <p>
-
-                    Er zijn 3 opties om uw collecten op afstand te kunnen geven.
-                </p>
-                <p>
-                    1) <a href="https://link.socie.nl/r/sci/c/553EM4YZ4T" target="_blank">Via het online
-                        collecteformulier.</a>
-                    <br />
-                    2) Via de Scipio-app, waarvoor gemeenteleden een uitnodiging hebben ontvangen.
-                    <br />
-                    3) Zelf overmaken op het bankrekeningnummer van de kerkvoogdij: NL86 RABO 0347 3572 53 t.n.v.
-                    Hersteld Hervormde Gemeente Rijssen o.v.v. collecten. <br /> Indien niet gespecificeerd, wordt dit
-                    ontvangen bedrag verdeeld tussen de kerkvoogdij en diaconie volgens de verdeling zoals deze in de
-                    loop van de tijd als een gemiddelde is waargenomen.
-                </p>
-                <br />
-                <br />
-                <p>
-                    Alvast hartelijk dank voor uw steun aan onze gemeente!
-                </p>
-            </div>
-
-
-
-        </div>
-        <br>
-        <div class="text-center">
-            <a href="https://link.socie.nl/r/sci/c/553EM4YZ4T" target="_blank"
-                class="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors ">
-                <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 24 24">
-                    <path
-                        d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-                </svg>
-                Klik hier voor het collecteformulier via Scipio
-            </a>
-        </div>
-    </div>
+        </section>
+    </main>
 
     <PageFooter :pages="pages" />
-
 </template>

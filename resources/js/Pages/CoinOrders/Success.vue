@@ -52,14 +52,14 @@ const formatPickupMoment = (pickupMoment: Props['order']['pickup_moment']) => {
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M5 13l4 4L19 7" />
                             </svg>
-                            <h3 class="mt-4 text-lg font-medium text-gray-900">Bedankt voor je bestelling!</h3>
+                            <h3 class="mt-4 text-xl font-semibold text-primary-600">Bedankt voor je bestelling!</h3>
                             <p class="mt-2 text-sm text-gray-500">
                                 Je bestelling is succesvol ontvangen en wordt verwerkt.
                             </p>
                         </div>
 
                         <div class="mt-8">
-                            <h4 class="text-lg font-medium text-gray-900">Bestelling Details</h4>
+                            <h4 class="text-xl font-semibold text-primary-600">Bestelling Details</h4>
                             <dl class="mt-4 space-y-4">
                                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                     <div>
@@ -114,7 +114,7 @@ const formatPickupMoment = (pickupMoment: Props['order']['pickup_moment']) => {
 
                         <div class="mt-8 flex justify-center">
                             <Link :href="route('dashboard')"
-                                class="inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700 focus:bg-gray-700 active:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150">
+                                class="btn btn-primary">
                             Terug naar Dashboard
                             </Link>
                         </div>

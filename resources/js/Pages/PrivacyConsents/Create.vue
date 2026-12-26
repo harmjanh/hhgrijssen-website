@@ -56,17 +56,17 @@ const submit = () => {
                 <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                     <div class="p-6 text-gray-900 dark:text-gray-100">
                         <!-- Information Section -->
-                        <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-6">
-                            <h3 class="text-lg font-semibold mb-2 text-blue-900 dark:text-blue-100">Uw privacy</h3>
-                            <p class="text-sm text-blue-800 dark:text-blue-200 mb-2">
+                        <div class="bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-lg p-4 mb-6">
+                            <h3 class="text-xl font-semibold text-primary-600 mb-2 text-primary-900 dark:text-primary-100">Uw privacy</h3>
+                            <p class="text-sm text-primary-800 dark:text-primary-200 mb-2">
                                 Als lid van onze gemeente worden gegevens van u vastgelegd in de kerkelijke administratie. 
                                 Deze gegevens worden opgeslagen conform de regels van de Algemene Verordening Gegevensbescherming (AVG).
                             </p>
-                            <p class="text-sm text-blue-800 dark:text-blue-200 mb-2">
+                            <p class="text-sm text-primary-800 dark:text-primary-200 mb-2">
                                 U kunt op ieder moment een weergave van uw gegevens (de zogeheten persoonskaart) opvragen bij het kerkelijk bureau. 
                                 Onjuistheden en wijzigingen, zoals een adreswijziging, kunt u doorgeven aan het kerkelijk bureau.
                             </p>
-                            <p class="text-sm text-blue-800 dark:text-blue-200">
+                            <p class="text-sm text-primary-800 dark:text-primary-200">
                                 <strong>Belangrijk:</strong> Wij zijn verplicht er standaard vanuit te gaan dat u geen toestemming geeft, 
                                 tenzij u een of meerdere vragen met 'wel toestemming' hebt bevestigd.
                             </p>
@@ -75,7 +75,7 @@ const submit = () => {
                         <form @submit.prevent="submit" class="space-y-6">
                             <!-- Personal Information -->
                             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
-                                <h3 class="text-lg font-medium mb-4">Persoonlijke Informatie</h3>
+                                <h3 class="text-xl font-semibold text-primary-600 mb-4">Persoonlijke Informatie</h3>
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div>
                                         <InputLabel for="name" value="Naam *" />
@@ -105,7 +105,7 @@ const submit = () => {
 
                             <!-- Address Information -->
                             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
-                                <h3 class="text-lg font-medium mb-4">Adresgegevens</h3>
+                                <h3 class="text-xl font-semibold text-primary-600 mb-4">Adresgegevens</h3>
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div>
                                         <InputLabel for="street" value="Straat/huisnummer *" />
@@ -149,7 +149,7 @@ const submit = () => {
 
                             <!-- Consent Options -->
                             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
-                                <h3 class="text-lg font-medium mb-4">Toestemmingen</h3>
+                                <h3 class="text-xl font-semibold text-primary-600 mb-4">Toestemmingen</h3>
                                 <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
                                     Geef aan voor welke doelen we uw gegevens in de toekomst mogen gebruiken.
                                 </p>

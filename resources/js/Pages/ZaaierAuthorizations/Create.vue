@@ -59,17 +59,17 @@ const submit = () => {
                 <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
                     <div class="p-6 text-gray-900 dark:text-gray-100">
                         <!-- Information Section -->
-                        <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mb-6">
-                            <h3 class="text-lg font-semibold mb-2 text-blue-900 dark:text-blue-100">Wat is De Zaaier?</h3>
-                            <p class="text-sm text-blue-800 dark:text-blue-200 mb-2">
+                        <div class="bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 rounded-lg p-4 mb-6">
+                            <h3 class="text-xl font-semibold text-primary-600 mb-2 text-primary-900 dark:text-primary-100">Wat is De Zaaier?</h3>
+                            <p class="text-sm text-primary-800 dark:text-primary-200 mb-2">
                                 Om op de hoogte te blijven van de ontwikkelingen en de activiteiten in onze gemeente, abonneert u zich op De Zaaier. 
                                 Deze verschijnt tweewekelijks en wordt bij u aan huis geleverd.
                             </p>
-                            <p class="text-sm text-blue-800 dark:text-blue-200 mb-2">
+                            <p class="text-sm text-primary-800 dark:text-primary-200 mb-2">
                                 Uiteraard zijn hier kosten aan verbonden. Op dit moment kost een abonnement €20 per jaar. 
                                 Wij vragen u daarvoor een machtiging af te geven. Inning vindt jaarlijks plaats in april.
                             </p>
-                            <p class="text-sm text-blue-800 dark:text-blue-200">
+                            <p class="text-sm text-primary-800 dark:text-primary-200">
                                 <strong>Belangrijk:</strong> Indien het lidmaatschap van de kerkelijke gemeente wordt stopgezet, wordt de incasso ook automatisch stopgezet.
                             </p>
                         </div>
@@ -77,7 +77,7 @@ const submit = () => {
                         <form @submit.prevent="submit" class="space-y-6">
                             <!-- Personal Information -->
                             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
-                                <h3 class="text-lg font-medium mb-4">Persoonlijke Informatie</h3>
+                                <h3 class="text-xl font-semibold text-primary-600 mb-4">Persoonlijke Informatie</h3>
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div>
                                         <InputLabel for="name" value="Naam *" />
@@ -107,7 +107,7 @@ const submit = () => {
 
                             <!-- Address Information -->
                             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
-                                <h3 class="text-lg font-medium mb-4">Adresgegevens</h3>
+                                <h3 class="text-xl font-semibold text-primary-600 mb-4">Adresgegevens</h3>
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div>
                                         <InputLabel for="street" value="Adres *" />
@@ -151,7 +151,7 @@ const submit = () => {
 
                             <!-- Bank Information -->
                             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
-                                <h3 class="text-lg font-medium mb-4">Bankgegevens</h3>
+                                <h3 class="text-xl font-semibold text-primary-600 mb-4">Bankgegevens</h3>
                                 <div>
                                     <InputLabel for="iban" value="IBAN *" />
                                     <TextInput 

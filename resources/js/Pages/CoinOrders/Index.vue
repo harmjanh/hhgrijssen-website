@@ -100,7 +100,7 @@ const downloadPdf = async (orderId: number) => {
                     <div class="p-6 text-gray-900">
                         <div class="flex justify-end mb-4">
                             <Link :href="route('coin-orders.create')"
-                                class="inline-flex items-center px-4 py-2 bg-primary-500 border border-transparent rounded-md font-semibold text-xs text-gray-900 uppercase tracking-widest hover:bg-primary-600 focus:bg-primary-600 active:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition ease-in-out duration-150">
+                                class="btn btn-primary">
                                 Nieuwe Bestelling
                             </Link>
                         </div>
@@ -121,14 +121,14 @@ const downloadPdf = async (orderId: number) => {
                             <div v-for="order in orders" :key="order.id" class="border rounded-lg p-6">
                                 <div class="flex justify-between items-start">
                                     <div>
-                                        <h3 class="text-lg font-medium text-gray-900">
+                                        <h3 class="text-xl font-semibold text-primary-600">
                                             Bestelling #{{ order.id }}
                                         </h3>
                                         <p class="text-sm text-gray-500">{{ formatDate(order.created_at) }}</p>
                                     </div>
                                     <div class="flex space-x-2">
                                         <button @click="downloadPdf(order.id)"
-                                            class="inline-flex items-center px-3 py-1 bg-gray-100 border border-transparent rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest hover:bg-gray-200 focus:bg-gray-200 active:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition ease-in-out duration-150">
+                                            class="btn btn-outline">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none"
                                                 viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

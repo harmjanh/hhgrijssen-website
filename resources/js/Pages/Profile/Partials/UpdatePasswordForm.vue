@@ -38,7 +38,7 @@ const updatePassword = () => {
 <template>
     <section>
         <header>
-            <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100">
+            <h2 class="text-xl font-semibold text-primary-600 dark:text-gray-100">
                 Wachtwoord Bijwerken
             </h2>
 

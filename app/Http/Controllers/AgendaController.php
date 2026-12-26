@@ -37,10 +37,14 @@ class AgendaController extends Controller
                         ->where('end_date', '>=', $endDate);
                 });
         })
+            ->with('agenda:id,title')
             ->orderBy('start_date')
             ->orderBy('end_date')
             ->get();
 
-        return response()->json($items);
+        return response()->json($items->map(fn (AgendaItem $item) => [
+            ...$item->withoutRelations()->toArray(),
+            'is_service' => $item->isChurchService(),
+        ]));
     }
 }

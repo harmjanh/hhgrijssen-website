@@ -65,7 +65,7 @@ const submit = () => {
                         <form @submit.prevent="submit" class="space-y-6">
                             <!-- Personal Information -->
                             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
-                                <h3 class="text-lg font-medium mb-4">Persoonlijke Informatie</h3>
+                                <h3 class="text-xl font-semibold text-primary-600 mb-4">Persoonlijke Informatie</h3>
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div>
                                         <InputLabel for="name" value="Naam" />
@@ -99,7 +99,7 @@ const submit = () => {
 
                             <!-- Old Address -->
                             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
-                                <h3 class="text-lg font-medium mb-4">Huidig Adres</h3>
+                                <h3 class="text-xl font-semibold text-primary-600 mb-4">Huidig Adres</h3>
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div>
                                         <InputLabel for="old_street" value="Straat" />
@@ -133,7 +133,7 @@ const submit = () => {
 
                             <!-- New Address -->
                             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
-                                <h3 class="text-lg font-medium mb-4">Nieuw Adres</h3>
+                                <h3 class="text-xl font-semibold text-primary-600 mb-4">Nieuw Adres</h3>
                                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div>
                                         <InputLabel for="new_street" value="Straat" />
@@ -167,7 +167,7 @@ const submit = () => {
 
                             <!-- Additional Information -->
                             <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
-                                <h3 class="text-lg font-medium mb-4">Aanvullende Informatie</h3>
+                                <h3 class="text-xl font-semibold text-primary-600 mb-4">Aanvullende Informatie</h3>
                                 <div>
                                     <InputLabel for="other_people" value="Andere Personen die Verhuizen" />
                                     <TextArea id="other_people" class="mt-1 block w-full" v-model="form.other_people"

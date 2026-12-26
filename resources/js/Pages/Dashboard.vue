@@ -98,7 +98,7 @@ onMounted(() => {
                                     clip-rule="evenodd" />
                             </svg>
                             <div class="flex-1">
-                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Abonnement De
+                                <h3 class="text-xl font-semibold text-primary-600 dark:text-white mb-2">Abonnement De
                                     Zaaier</h3>
                                 <p class="text-gray-600 dark:text-gray-300 mb-4">
                                     U heeft nog geen machtiging voor De Zaaier afgegeven. Wilt u toch de Zaaier
@@ -130,7 +130,7 @@ onMounted(() => {
                                     clip-rule="evenodd" />
                             </svg>
                             <div class="flex-1">
-                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Solidariteitsfonds
+                                <h3 class="text-xl font-semibold text-primary-600 dark:text-white mb-2">Solidariteitsfonds
                                 </h3>
                                 <p class="text-gray-600 dark:text-gray-300 mb-4">
                                     U heeft nog geen machtiging voor het Solidariteitsfonds afgegeven. Wilt u toch een
@@ -155,7 +155,7 @@ onMounted(() => {
                     <div class="p-6">
                         <div class="flex items-center justify-between">
                             <div class="flex-1">
-                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Vrijwillige
+                                <h3 class="text-xl font-semibold text-primary-600 dark:text-white mb-2">Vrijwillige
                                     Bijdrage 2026
                                 </h3>
                                 <p class="text-gray-600 dark:text-gray-300 mb-4">
@@ -180,7 +180,7 @@ onMounted(() => {
                     <div class="p-6">
                         <div class="flex items-center justify-between">
                             <div class="flex-1">
-                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                                <h3 class="text-xl font-semibold text-primary-600 dark:text-white mb-2">
                                     Vragen / opmerkingen?
                                 </h3>
                                 <p class="text-gray-600 dark:text-gray-300 mb-4">

@@ -60,10 +60,10 @@ const formatTimeRange = (startTime: string, endTime: string) => {
             <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                     <div class="p-6 text-gray-900">
-                        <div class="flex justify-between items-center mb-6">
-                            <h2 class="text-xl font-semibold">Historische Zaalreserveringen</h2>
+                        <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+                            <h2 class="text-xl font-semibold text-primary-600">Historische Zaalreserveringen</h2>
                             <Link :href="route('room-reservations.index')"
-                                class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-widest text-gray-700 transition duration-150 ease-in-out hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 active:bg-gray-100">
+                                class="btn btn-outline">
                                 Terug naar Komende Reserveringen
                             </Link>
                         </div>
@@ -71,7 +71,7 @@ const formatTimeRange = (startTime: string, endTime: string) => {
                         <div v-if="reservations.length === 0" class="text-center py-8">
                             <p class="text-gray-500 mb-4">Je hebt geen historische zaalreserveringen.</p>
                             <Link :href="route('room-reservations.index')"
-                                class="inline-flex items-center rounded-md border border-transparent bg-gray-800 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white transition duration-150 ease-in-out hover:bg-gray-700 focus:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 active:bg-gray-900">
+                                class="btn btn-primary">
                                 Terug naar Komende Reserveringen
                             </Link>
                         </div>
@@ -81,7 +81,7 @@ const formatTimeRange = (startTime: string, endTime: string) => {
                                 class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 opacity-75">
                                 <div class="flex justify-between items-start">
                                     <div class="flex-1">
-                                        <h3 class="text-lg font-medium text-gray-900">
+                                        <h3 class="text-xl font-semibold text-primary-600">
                                             {{ reservation.subject }}
                                         </h3>
                                         <p class="text-sm text-gray-600 mt-1">
@@ -101,7 +101,7 @@ const formatTimeRange = (startTime: string, endTime: string) => {
                                     </div>
                                     <div class="flex space-x-2 ml-4">
                                         <Link :href="route('room-reservations.show', reservation.id)"
-                                            class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                                            class="text-primary-600 hover:text-primary-800 text-sm font-medium">
                                             Bekijken
                                         </Link>
                                     </div>

@@ -2,6 +2,8 @@
 import { Head } from '@inertiajs/vue3';
 import NavBar from "@/Components/NavBar.vue";
 import PageFooter from "@/Components/PageFooter.vue";
+import PageTitle from "@/Components/PageTitle.vue";
+import { formatNewsDate } from '@/lib/dates';
 import { Link } from '@inertiajs/vue3';
 
 defineProps<{
@@ -26,78 +28,47 @@ defineProps<{
         }>;
     };
 }>();
-
-const formatDate = (date: string) => {
-    return new Date(date).toLocaleString('nl-NL', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-    });
-};
 </script>
 
 <template>
-
     <Head title="Nieuws" />
 
     <NavBar :pages="pages" />
 
-    <div class="bg-white py-24 sm:py-32">
-        <div class="mx-auto max-w-7xl px-6 lg:px-8">
-            <div class="mx-auto max-w-2xl lg:max-w-4xl">
-                <h2 class="text-pretty text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl">Nieuws</h2>
-                <div class="mt-16 space-y-20 lg:mt-20 lg:space-y-20">
-                    <article v-for="item in news.data" :key="item.id"
-                        class="relative isolate flex flex-col gap-8 lg:flex-row">
-                        <div class="relative aspect-video sm:aspect-[2/1] lg:aspect-square lg:w-64 lg:shrink-0">
-                            <img v-if="item.image" :src="'/storage/' + item.image" :alt="item.title"
-                                class="absolute inset-0 size-full rounded-2xl bg-gray-50 object-cover" />
-                            <div class="absolute inset-0 rounded-2xl ring-1 ring-inset ring-gray-900/10" />
-                        </div>
-                        <div>
-                            <div class="flex items-center gap-x-4 text-xs">
-                                <time :datetime="item.updated_at" class="text-gray-500">
-                                    {{ formatDate(item.updated_at) }}
-                                </time>
-                            </div>
-                            <div class="group relative max-w-xl">
-                                <h3 class="mt-3 text-lg/6 font-semibold text-gray-900 group-hover:text-gray-600">
-                                    <a :href="'/nieuws/' + item.slug">
-                                        <span class="absolute inset-0" />
-                                        {{ item.title }}
-                                    </a>
-                                </h3>
-                                <p class="mt-5 text-sm/6 text-gray-600">{{ item.description }}</p>
-                            </div>
-                            <div class="mt-6 flex border-t border-gray-900/5 pt-6">
-                                <div class="relative flex items-center gap-x-4">
-                                    <a :href="'/nieuws/' + item.slug"
-                                        class="text-sm font-semibold leading-6 hover:text-primary-500">
-                                        Lees meer <span aria-hidden="true">→</span>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </article>
-                </div>
+    <main>
+        <PageTitle title="Nieuws" />
 
-                <!-- Pagination -->
-                <div class="mt-16 flex items-center justify-between border-t border-gray-200 px-4 py-3 sm:px-6">
-                    <nav class="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
-                        <Link v-for="link in news.links" :key="link.label" :href="link.url || '#'" :class="[
-                            'relative inline-flex items-center px-4 py-2 text-sm font-semibold',
-                            link.active
-                                ? 'z-10 bg-primary-500 text-gray-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500'
-                                : 'text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:outline-offset-0',
-                            !link.url && 'cursor-not-allowed opacity-50'
-                        ]" v-html="link.label" />
-                    </nav>
+        <div class="site-container pb-20 pt-12 lg:pb-24 lg:pt-16">
+            <article v-for="item in news.data" :key="item.id"
+                class="group relative flex flex-col gap-x-12 gap-y-4 border-t-2 border-primary-600 pb-12 pt-6 md:flex-row">
+                <time :datetime="item.updated_at" class="shrink-0 pt-1 text-lg text-gray-500 md:w-48">
+                    {{ formatNewsDate(item.updated_at) }}
+                </time>
+                <div class="min-w-0 max-w-[720px] flex-1">
+                    <h2 class="text-[27px] font-semibold leading-tight text-primary-600 group-hover:underline">
+                        <a :href="'/nieuws/' + item.slug">
+                            <span class="absolute inset-0" />
+                            {{ item.title }}
+                        </a>
+                    </h2>
+                    <p v-if="item.description" class="mt-3 text-[19px]/relaxed">{{ item.description }}</p>
                 </div>
-            </div>
+                <img v-if="item.image" :src="'/storage/' + item.image" alt=""
+                    class="aspect-[3/2] w-full rounded-md bg-primary-100 object-cover sm:w-72 sm:shrink-0" />
+            </article>
+
+            <nav v-if="news.links.length > 3" class="flex flex-wrap gap-2 border-t border-gray-300 pt-8"
+                aria-label="Paginering">
+                <template v-for="link in news.links" :key="link.label">
+                    <Link v-if="link.url" :href="link.url" :aria-current="link.active ? 'page' : undefined"
+                        :class="['btn btn-sm', link.active ? 'btn-primary' : 'btn-outline']">
+                        <span v-html="link.label" />
+                    </Link>
+                    <span v-else class="btn btn-sm border-gray-300 text-gray-500" v-html="link.label" />
+                </template>
+            </nav>
         </div>
-    </div>
+    </main>
 
     <PageFooter :pages="pages" />
 </template>

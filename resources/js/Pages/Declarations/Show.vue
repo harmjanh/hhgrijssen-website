@@ -97,7 +97,7 @@ const formatFileSize = (bytes: number) => {
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
-                                <h3 class="text-lg font-medium text-gray-900">Persoonlijke gegevens</h3>
+                                <h3 class="text-xl font-semibold text-primary-600">Persoonlijke gegevens</h3>
                                 <dl class="mt-4 space-y-4">
                                     <div>
                                         <dt class="text-sm font-medium text-gray-500">Naam</dt>
@@ -118,7 +118,7 @@ const formatFileSize = (bytes: number) => {
                             </div>
 
                             <div>
-                                <h3 class="text-lg font-medium text-gray-900">Declaratie details</h3>
+                                <h3 class="text-xl font-semibold text-primary-600">Declaratie details</h3>
                                 <dl class="mt-4 space-y-4">
                                     <div>
                                         <dt class="text-sm font-medium text-gray-500">Bedrag</dt>
@@ -136,17 +136,17 @@ const formatFileSize = (bytes: number) => {
                         </div>
 
                         <div class="mt-8">
-                            <h3 class="text-lg font-medium text-gray-900">Toelichting</h3>
+                            <h3 class="text-xl font-semibold text-primary-600">Toelichting</h3>
                             <p class="mt-4 text-sm text-gray-900 whitespace-pre-line">{{ declaration.explanation }}</p>
                         </div>
 
                         <div v-if="declaration.admin_notes" class="mt-8">
-                            <h3 class="text-lg font-medium text-gray-900">Opmerkingen van de beheerder</h3>
+                            <h3 class="text-xl font-semibold text-primary-600">Opmerkingen van de beheerder</h3>
                             <p class="mt-4 text-sm text-gray-900 whitespace-pre-line">{{ declaration.admin_notes }}</p>
                         </div>
 
                         <div v-if="declaration.attachments.length > 0" class="mt-8">
-                            <h3 class="text-lg font-medium text-gray-900">Bijlagen</h3>
+                            <h3 class="text-xl font-semibold text-primary-600">Bijlagen</h3>
                             <ul class="mt-4 divide-y divide-gray-200">
                                 <li v-for="attachment in declaration.attachments" :key="attachment.id" class="py-4">
                                     <div class="flex items-center justify-between">
