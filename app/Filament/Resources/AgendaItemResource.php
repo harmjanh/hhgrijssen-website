@@ -84,6 +84,11 @@ class AgendaItemResource extends Resource
                             ->displayFormat('d-m-Y H:i')
                             ->seconds(false)
                             ->after('start_date'),
+
+                        Forms\Components\Checkbox::make('sync_locked')
+                            ->label('Handmatige aanpassingen behouden')
+                            ->helperText('Indien aangevinkt wordt dit item niet bijgewerkt of verwijderd door de externe synchronisatie.')
+                            ->columnSpanFull(),
                     ])
                     ->columns(2),
             ]);
@@ -118,6 +123,11 @@ class AgendaItemResource extends Resource
                 Tables\Columns\TextColumn::make('agenda.title')
                     ->label('Agenda')
                     ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\IconColumn::make('sync_locked')
+                    ->label('Handmatig')
+                    ->boolean()
                     ->toggleable(isToggledHiddenByDefault: true),
 
                 Tables\Columns\TextColumn::make('has_service')

@@ -16,6 +16,20 @@ class AgendaItemObserver
     }
 
     /**
+     * Handle the AgendaItem "updating" event.
+     *
+     * Remember the original start date, because the iCal sync uses it to recognise the item.
+     */
+    public function updating(AgendaItem $agendaItem): void
+    {
+        if ($agendaItem->isDirty('start_date')
+            && ! $agendaItem->isDirty('feed_start_date')
+            && $agendaItem->feed_start_date === null) {
+            $agendaItem->feed_start_date = $agendaItem->getOriginal('start_date');
+        }
+    }
+
+    /**
      * Handle the AgendaItem "updated" event.
      */
     public function updated(AgendaItem $agendaItem): void

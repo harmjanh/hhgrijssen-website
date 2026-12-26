@@ -80,16 +80,32 @@ class ImportIcalFeedsCommand extends Command
 
                 $importedKeys[] = $uid . '|'  . ($start ? $start->format('YmdHis') : '');
 
-                $agendaItem = AgendaItem::updateOrCreate(
-                    ['uid' => $uid, 'start_date' => $start, 'agenda_id' => $agenda->id],
-                    [
-                        'title'       => $event->summary ?? 'No title',
-                        'description' => $event->description ?? '',
-                        'location'    => $event->location ?? '',
-                        'end_date'         => $end,
-                        // Add other fields as needed
-                    ]
-                );
+                // Match on the start date from the feed, also when it was changed manually
+                $agendaItem = AgendaItem::where('uid', $uid)
+                    ->where('agenda_id', $agenda->id)
+                    ->where(function ($query) use ($start) {
+                        $query->where('feed_start_date', $start)
+                            ->orWhere(function ($query) use ($start) {
+                                $query->whereNull('feed_start_date')
+                                    ->where('start_date', $start);
+                            });
+                    })
+                    ->first() ?? new AgendaItem(['uid' => $uid, 'agenda_id' => $agenda->id]);
+
+                // Manual changes are kept for locked items
+                if ($agendaItem->sync_locked) {
+                    continue;
+                }
+
+                $agendaItem->fill([
+                    'title' => $event->summary ?? 'No title',
+                    'description' => $event->description ?? '',
+                    'location' => $event->location ?? '',
+                    'start_date' => $start,
+                    'end_date' => $end,
+                    'feed_start_date' => null,
+                    // Add other fields as needed
+                ])->save();
 
                 // Create room reservation if title contains specific terms
                 $this->createRoomReservationIfNeeded($agendaItem);
@@ -97,7 +113,9 @@ class ImportIcalFeedsCommand extends Command
 
             // Delete events not present in the current feed for this agenda
             // For 'Kerktijden', only delete items from 2026-01-01 onwards
-            $existingQuery = AgendaItem::where('agenda_id', $agenda->id);
+            // Locked items are never deleted by the sync
+            $existingQuery = AgendaItem::where('agenda_id', $agenda->id)
+                ->where('sync_locked', false);
             if ($minDate) {
                 $existingQuery->where('start_date', '>=', $minDate);
             }

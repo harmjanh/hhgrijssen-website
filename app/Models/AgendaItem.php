@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property string $location
  * @property \Carbon\Carbon $start_date
  * @property \Carbon\Carbon $end_date
+ * @property bool $sync_locked
+ * @property \Carbon\Carbon|null $feed_start_date
  */
 class AgendaItem extends Model
 {
@@ -24,6 +26,8 @@ class AgendaItem extends Model
     protected $casts = [
         'start_date' => 'datetime',
         'end_date' => 'datetime',
+        'sync_locked' => 'boolean',
+        'feed_start_date' => 'datetime',
     ];
 
     public function agenda()
