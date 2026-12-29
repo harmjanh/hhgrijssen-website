@@ -5,7 +5,8 @@ import PageFooter from '@/Components/PageFooter.vue';
 import PageTitle from '@/Components/PageTitle.vue';
 import AudioPlayer from '@/Components/AudioPlayer.vue';
 import Toast from '@/Components/Toast.vue';
-import { ref, computed } from 'vue';
+import { ref, computed, onBeforeUnmount } from 'vue';
+import { ChevronDownIcon } from '@heroicons/vue/24/outline';
 import axios from 'axios';
 
 const props = defineProps({
@@ -37,16 +38,13 @@ const props = defineProps({
             year: null,
         }),
     },
-    isAdmin: {
-        type: Boolean,
-        default: false,
-    },
 });
 
 const selectedPastor = ref(props.filters.pastor || '');
 const selectedDate = ref(props.filters.date || '');
 const selectedYear = ref(props.filters.year || '');
-const downloadingServiceId = ref(null);
+const requestingServiceId = ref(null);
+const openServiceIds = ref([]);
 const toast = ref(null);
 const playingService = ref(null);
 
@@ -81,36 +79,45 @@ const clearFilters = () => {
     });
 };
 
-const downloadVideo = async (service) => {
-    if (!service.youtube_video) {
-        return;
-    }
-
-    downloadingServiceId.value = service.id;
+const requestAudio = async (service) => {
+    requestingServiceId.value = service.id;
 
     try {
-        await axios.post(`/services/${service.id}/download-video`);
+        await axios.post(`/audio/${service.id}/opvragen`);
 
         toast.value = {
             type: 'success',
-            title: 'Download gestart',
-            message: `De audio van ${service.date} om ${service.time} komt binnenkort in het archief.`,
+            title: 'De audio wordt opgehaald',
+            message: `Dit duurt enkele minuten. Daarna kunt u de dienst van ${service.date} om ${service.time} hier beluisteren.`,
         };
-
-        // Reload the page after a short delay to update the status
-        setTimeout(() => {
-            router.reload({ only: ['services'] });
-        }, 2000);
+        router.reload({ only: ['services'] });
     } catch (error) {
-        console.error('Download error:', error);
+        console.error('Audio request error:', error);
         toast.value = {
             type: 'error',
-            title: 'Download niet gestart',
-            message: error.response?.data?.message || 'Er ging iets mis. Probeer het later opnieuw.',
+            title: 'De audio kan nu niet worden opgehaald',
+            message: error.response?.status === 429
+                ? 'Er zijn net te veel aanvragen gedaan. Probeer het over een kwartier opnieuw.'
+                : 'Er ging iets mis. Probeer het later opnieuw.',
         };
     } finally {
-        downloadingServiceId.value = null;
+        requestingServiceId.value = null;
     }
+};
+
+// Ververs de lijst zolang er audio wordt opgehaald, zodat 'Luisteren' vanzelf verschijnt
+const refreshTimer = setInterval(() => {
+    if (!document.hidden && props.services.some((service) => service.youtube_video?.is_downloading)) {
+        router.reload({ only: ['services'] });
+    }
+}, 15000);
+
+onBeforeUnmount(() => clearInterval(refreshTimer));
+
+const toggleLiturgy = (service) => {
+    openServiceIds.value = openServiceIds.value.includes(service.id)
+        ? openServiceIds.value.filter((id) => id !== service.id)
+        : [...openServiceIds.value, service.id];
 };
 
 // Group services by year
@@ -231,9 +238,18 @@ const servicesByYear = computed(() => {
                             </tr>
                         </thead>
                         <tbody class="bg-white divide-y divide-gray-300">
-                            <tr v-for="service in yearServices" :key="service.id" class="hover:bg-gray-50">
+                            <template v-for="service in yearServices" :key="service.id">
+                            <tr class="hover:bg-gray-50">
                                 <td class="whitespace-nowrap py-3.5 pr-6 text-lg">
-                                    {{ service.pastor || '-' }}
+                                    <button v-if="service.liturgy" type="button" @click="toggleLiturgy(service)"
+                                        :aria-expanded="openServiceIds.includes(service.id)"
+                                        :aria-controls="`liturgie-${service.id}`" title="Liturgie bekijken"
+                                        class="inline-flex items-center gap-2 text-left transition-colors hover:text-primary-700">
+                                        {{ service.pastor || '-' }}
+                                        <ChevronDownIcon class="size-5 shrink-0 text-primary-600 transition-transform"
+                                            :class="{ 'rotate-180': openServiceIds.includes(service.id) }" aria-hidden="true" />
+                                    </button>
+                                    <template v-else>{{ service.pastor || '-' }}</template>
                                 </td>
                                 <td class="whitespace-nowrap py-3.5 pr-6 text-lg">
                                     {{ service.date }}
@@ -243,25 +259,6 @@ const servicesByYear = computed(() => {
                                 </td>
                                 <td class="whitespace-nowrap py-3.5 pr-6 text-lg">
                                     <div class="flex items-center gap-2">
-                                        <!-- Download button (only for admin users) -->
-                                        <button
-                                            v-if="isAdmin && service.youtube_video && service.youtube_video.download_status !== 'completed'"
-                                            @click="downloadVideo(service)"
-                                            :disabled="downloadingServiceId === service.id"
-                                            class="text-primary-600 hover:text-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                                            :title="downloadingServiceId === service.id ? 'Download wordt verwerkt...' : 'Download audio'">
-                                            <svg v-if="downloadingServiceId !== service.id" class="size-6"
-                                                fill="currentColor" viewBox="0 0 24 24">
-                                                <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
-                                            </svg>
-                                            <svg v-else class="size-6 animate-spin" fill="none" viewBox="0 0 24 24">
-                                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
-                                                    stroke-width="4"></circle>
-                                                <path class="opacity-75" fill="currentColor"
-                                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
-                                                </path>
-                                            </svg>
-                                        </button>
                                         <!-- Audio link (for all users if audio exists) -->
                                         <button type="button" v-if="service.youtube_video && service.youtube_video.has_audio"
                                             @click="playingService = service"
@@ -273,12 +270,24 @@ const servicesByYear = computed(() => {
                                             </svg>
                                             Luisteren
                                         </button>
-                                        <span v-else class="text-base text-gray-500">
+                                        <span v-else-if="service.youtube_video?.is_downloading"
+                                            class="text-base text-gray-500">Audio wordt opgehaald…</span>
+                                        <button type="button" v-else-if="service.can_request_audio"
+                                            @click="requestAudio(service)" :disabled="requestingServiceId === service.id"
+                                            class="text-base text-gray-600 underline underline-offset-4 transition-colors hover:text-primary-700 disabled:cursor-wait disabled:opacity-50"
+                                            :aria-label="`Audio opvragen van de dienst van ${service.date} om ${service.time}`">
                                             Audio opvragen
-                                        </span>
+                                        </button>
                                     </div>
                                 </td>
                             </tr>
+                            <tr v-if="service.liturgy && openServiceIds.includes(service.id)" :id="`liturgie-${service.id}`">
+                                <td colspan="4" class="bg-primary-100 px-6 py-5">
+                                    <h3 class="mb-2 text-[22px] font-semibold text-primary-600">Liturgie</h3>
+                                    <div class="prose max-w-none text-[19px]/relaxed" v-html="service.liturgy"></div>
+                                </td>
+                            </tr>
+                            </template>
                         </tbody>
                     </table>
                 </div>

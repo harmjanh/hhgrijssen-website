@@ -416,6 +416,42 @@ class YouTubeAutomationTest extends TestCase
         $this->assertSame('audio/2026-12-27_18-30_ds-m-van-sligtenhorst_bbbbbbbbbbb.mp3', $second->newAudioPath());
     }
 
+    public function test_visitor_can_start_a_download_from_the_archive(): void
+    {
+        Queue::fake();
+        $service = $this->service('Reguliere dienst', '2027-01-03 10:00', ['youtube_video_id' => $this->privateVideo()->id]);
+
+        $this->postJson(route('audio.request', $service))->assertOk();
+        $this->assertTrue($service->youtubeVideo->refresh()->isDownloading());
+        // Loopt al, en na een mislukte download niet meteen opnieuw
+        $this->postJson(route('audio.request', $service))->assertOk();
+        $service->youtubeVideo->update(['download_status' => 'failed']);
+        $this->postJson(route('audio.request', $service))->assertTooManyRequests();
+        Queue::assertPushedTimes(DownloadYouTubeVideo::class, 1);
+
+        $this->actingAs(User::factory()->create(['role' => 'admin']))->postJson(route('audio.request', $service))->assertOk();
+        $this->assertTrue($service->youtubeVideo->refresh()->isDownloading());
+    }
+
+    public function test_visitor_cannot_request_audio_of_upcoming_and_restricted_services(): void
+    {
+        Queue::fake();
+        $video = ['youtube_video_id' => $this->privateVideo()->id];
+        $funeral = $this->service('Rouwdienst mevr. Jansen', '2027-01-03 10:00', $video, 'Erediensten');
+
+        foreach ([
+            $funeral,
+            $this->service('Reguliere dienst', '2027-01-03 10:00', $video + ['youtube_visibility' => 'private']),
+            $this->service('Reguliere dienst', '2027-01-10 10:00', $video),
+            $this->service('Reguliere dienst', '2027-01-03 18:30'),
+        ] as $service) {
+            $this->postJson(route('audio.request', $service))->assertNotFound();
+        }
+        Queue::assertNothingPushed();
+
+        $this->actingAs(User::factory()->create(['role' => 'admin']))->postJson(route('audio.request', $funeral))->assertOk();
+    }
+
     public function test_audio_is_shown_in_the_archive(): void
     {
         if (DB::getDriverName() !== 'mysql') {
@@ -423,13 +459,16 @@ class YouTubeAutomationTest extends TestCase
         }
 
         $video = YouTubeVideo::create(['youtube_id' => 'abcdefghijk', 'url' => 'x', 'title' => 'x', 'download_status' => 'completed', 'audio_file_path' => 'audio/abcdefghijk.mp3']);
-        $service = $this->service('Reguliere dienst', '2027-01-07 08:00', ['youtube_video_id' => $video->id]);
+        $service = $this->service('Reguliere dienst', '2027-01-07 08:00', ['youtube_video_id' => $video->id, 'liturgy' => '<p>Psalm 150</p>']);
         $type = PageType::create(['name' => 'archive']);
         Page::create(['page_type_id' => $type->id, 'title' => 'Prekenarchief', 'slug' => 'prekenarchief', 'is_active' => true]);
         $this->get('/prekenarchief')->assertInertia(fn (Assert $page) => $page
             ->component('Page/Archive')
             ->where('services.0.id', $service->id)
-            ->where('services.0.youtube_video.has_audio', true));
+            ->where('services.0.youtube_video.has_audio', true)
+            ->missing('services.0.youtube_video.url')
+            ->where('services.0.liturgy', '<p>Psalm 150</p>')
+            ->where('services.0.can_request_audio', false));
     }
 
     private function privateVideo(array $attributes = []): YouTubeVideo

@@ -93,6 +93,14 @@ class YouTubeVideo extends Model
     }
 
     /**
+     * Of de audio nu wordt opgehaald. Na 70 minuten is de download afgebroken.
+     */
+    public function isDownloading(): bool
+    {
+        return $this->download_status === 'processing' && $this->updated_at?->greaterThan(now()->subMinutes(70));
+    }
+
+    /**
      * Get the full path to the video file (works with both local and S3)
      */
     public function getVideoFilePath(): ?string

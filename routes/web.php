@@ -58,11 +58,7 @@ Route::post('nieuws/{news:slug}/contact', [NewsController::class, 'storeContact'
 Route::get('agenda', [PageController::class, 'agenda'])->name('agenda');
 Route::get('live', [PageController::class, 'live'])->name('live');
 Route::get('audio/{service}', [PageController::class, 'streamAudio'])->name('audio.stream');
-
-// Download YouTube video (admin only)
-Route::middleware(['auth', 'user.not.blocked'])->group(function () {
-    Route::post('services/{service}/download-video', [PageController::class, 'downloadVideo'])->name('services.download-video');
-});
+Route::post('audio/{service}/opvragen', [PageController::class, 'requestAudio'])->middleware('throttle:5,1')->name('audio.request');
 
 // Public Declaration Routes
 Route::get('declaratie', [PublicDeclarationController::class, 'create'])->name('public-declarations.create');

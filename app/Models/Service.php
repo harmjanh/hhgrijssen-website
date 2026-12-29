@@ -111,6 +111,22 @@ class Service extends Model
     }
 
     /**
+     * Of de audio in het archief op te vragen is. Rouw- en huwelijksdiensten en diensten
+     * die bewust privé of verborgen zijn, kan alleen een beheerder toevoegen.
+     */
+    public function canRequestAudio(bool $isAdmin): bool
+    {
+        // Dezelfde drie uur als het archief, dan is de uitzending klaar
+        if (! $this->youtubeVideo?->url || $this->youtubeVideo->hasAudio()
+            || ! $this->start_date?->copy()->addHours(3)->isPast()) {
+            return false;
+        }
+
+        return $isAdmin || (! in_array($this->youtube_visibility, ['private', 'unlisted'], true)
+            && ! $this->agendaItem->isFamilyService());
+    }
+
+    /**
      * Zichtbaarheid die de video nu hoort te hebben, of null als we er vanaf blijven.
      */
     public function desiredYoutubeVisibility(): ?string

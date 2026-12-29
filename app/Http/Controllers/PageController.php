@@ -8,6 +8,8 @@ use App\Models\Page;
 use App\Models\Service;
 use App\Models\YouTubeVideo;
 use Illuminate\Foundation\Application;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -160,7 +162,7 @@ class PageController extends Controller
 
         // Build query for services
         // Only show services that started at least 3 hours ago
-        $servicesQuery = Service::with('agendaItem')
+        $servicesQuery = Service::with(['agendaItem.agenda', 'youtubeVideo'])
             ->join('agenda_items', 'services.agenda_item_id', '=', 'agenda_items.id')
             ->select('services.*')
             ->whereRaw('DATE_ADD(agenda_items.start_date, INTERVAL 3 HOUR) <= ?', [now()])
@@ -183,9 +185,8 @@ class PageController extends Controller
         }
 
         // Get all services matching the filters
-        $services = $servicesQuery->get()->map(function ($service) {
-            // Find matching YouTube video by date and time in title
-
+        $isAdmin = (bool) auth()->user()?->hasRole('admin');
+        $services = $servicesQuery->get()->map(function ($service) use ($isAdmin) {
             $serviceData = [
                 'id' => $service->id,
                 'pastor' => $service->pastor,
@@ -193,14 +194,16 @@ class PageController extends Controller
                 'time' => $service->agendaItem->start_date->format('H:i'),
                 'start_date' => $service->agendaItem->start_date->format('Y-m-d'),
                 'year' => $service->agendaItem->start_date->format('Y'),
+                // Een leeg tekstveld wordt opgeslagen als <p></p>
+                'liturgy' => trim(strip_tags((string) $service->liturgy)) !== '' ? $service->liturgy : null,
+                'can_request_audio' => $service->canRequestAudio($isAdmin),
             ];
             if ($service->youtube_video_id) {
 
                 $serviceData['youtube_video'] = [
-                    'id' => $service->youtubeVideo->id,
-                    'url' => $service->youtubeVideo->url,
+                    // Zonder link: tijdens een download is een privévideo daarmee te bekijken
                     'has_audio' => ! empty($service->youtubeVideo->audio_file_path),
-                    'download_status' => $service->youtubeVideo->download_status,
+                    'is_downloading' => $service->youtubeVideo->isDownloading(),
                 ];
             }
 
@@ -230,7 +233,6 @@ class PageController extends Controller
             'services' => $services,
             'pastors' => $pastors,
             'availableYears' => $availableYears,
-            'isAdmin' => auth()->check() && auth()->user()->hasRole('admin'),
             'filters' => [
                 'pastor' => $pastorFilter,
                 'date' => $dateFilter,
@@ -276,32 +278,29 @@ class PageController extends Controller
     }
 
     /**
-     * Trigger download of YouTube video for a service
+     * Haal de audio van een dienst op. Alle bezoekers van het archief kunnen dit starten.
      */
-    public function downloadVideo(Service $service)
+    public function requestAudio(Service $service)
     {
-        // Check if user is admin
-        if (! auth()->check() || ! auth()->user()->hasRole('admin')) {
-            abort(403, 'Alleen beheerders kunnen video\'s downloaden.');
+        $isAdmin = (bool) auth()->user()?->hasRole('admin');
+        $video = $service->youtubeVideo;
+
+        abort_unless($video && $service->canRequestAudio($isAdmin), 404);
+
+        if ($video->isDownloading()) {
+            return response()->json(['message' => 'De audio wordt al opgehaald.']);
         }
 
-        // Check if service has a YouTube video
-        if (! $service->youtube_video_id) {
-            abort(404, 'Geen YouTube video gevonden voor deze dienst.');
+        if (! $isAdmin) {
+            // Een privévideo staat tijdens de download even op verborgen, dus niet steeds opnieuw proberen
+            abort_unless(Cache::add("audio-requested:{$service->id}", true, now()->addMinutes(15)), 429);
+            abort_unless(RateLimiter::attempt('audio-requests', 20, fn () => true, 3600), 429);
         }
 
-        $youtubeVideo = YouTubeVideo::find($service->youtube_video_id);
+        $video->update(['download_status' => 'processing']);
+        DownloadYouTubeVideo::dispatch($video);
 
-        if (! $youtubeVideo) {
-            abort(404, 'YouTube video niet gevonden.');
-        }
-
-        // Dispatch the download job
-        DownloadYouTubeVideo::dispatch($youtubeVideo);
-
-        return response()->json([
-            'message' => 'Download gestart. Het audio bestand zal binnenkort beschikbaar zijn.',
-        ]);
+        return response()->json(['message' => 'De audio wordt opgehaald.']);
     }
 
     /**
