@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Filament\Resources\AgendaItemResource\Pages\EditAgendaItem;
 use App\Models\Agenda;
 use App\Models\AgendaItem;
+use App\Models\Service;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -21,6 +22,9 @@ class ImportIcalFeedsLockTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        // De feed bevat een dienst op 3 januari 2027
+        $this->travelTo('2026-12-01 12:00:00');
 
         $this->feed = tempnam(sys_get_temp_dir(), 'ical');
         $this->writeFeed('dienst-1');
@@ -85,6 +89,19 @@ class ImportIcalFeedsLockTest extends TestCase
         $item->update(['sync_locked' => false]);
         $this->sync();
         $this->assertModelMissing($item);
+    }
+
+    public function test_past_services_are_kept_when_the_feed_no_longer_contains_them(): void
+    {
+        $item = AgendaItem::sole();
+        $service = Service::factory()->create(['agenda_item_id' => $item->id, 'liturgy' => 'Psalm 100']);
+        $this->writeFeed('dienst-2');
+
+        $this->travelTo('2027-03-10 12:00:00');
+        $this->sync();
+
+        $this->assertModelExists($item);
+        $this->assertSame('Psalm 100', $service->fresh()?->liturgy);
     }
 
     public function test_admin_can_lock_an_item_in_filament(): void

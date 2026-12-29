@@ -111,15 +111,14 @@ class ImportIcalFeedsCommand extends Command
                 $this->createRoomReservationIfNeeded($agendaItem);
             }
 
-            // Delete events not present in the current feed for this agenda
-            // For 'Kerktijden', only delete items from 2026-01-01 onwards
+            // Delete upcoming events that are no longer in the feed for this agenda.
+            // Past events are kept: feeds only go back about two months, and deleting
+            // an event also deletes its service from the archive.
             // Locked items are never deleted by the sync
-            $existingQuery = AgendaItem::where('agenda_id', $agenda->id)
-                ->where('sync_locked', false);
-            if ($minDate) {
-                $existingQuery->where('start_date', '>=', $minDate);
-            }
-            $existing = $existingQuery->get();
+            $existing = AgendaItem::where('agenda_id', $agenda->id)
+                ->where('sync_locked', false)
+                ->where('start_date', '>=', now())
+                ->get();
             $deleted = 0;
             foreach ($existing as $item) {
                 $key = $item->uid . '|' . ($item->start_date ? $item->start_date->format('YmdHis') : '');
