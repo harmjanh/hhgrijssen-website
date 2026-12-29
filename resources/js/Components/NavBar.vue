@@ -30,8 +30,10 @@
                                 <PopoverPanel
                                     class="absolute top-full z-10 mt-2 w-72 rounded-md border border-primary-600 bg-white py-2 shadow-lg"
                                     :class="index >= desktopPages.length / 2 ? 'right-0' : 'left-0'">
-                                    <a v-for="item in navigationChildren(page)" :key="item.id ?? item.title"
-                                        :href="childHref(item)" :aria-current="isCurrent(childHref(item)) ? 'page' : undefined"
+                                    <a :href="'/' + page.slug" :aria-current="isCurrent('/' + page.slug) ? 'page' : undefined"
+                                        class="mb-2 block border-b border-gray-300 px-5 pb-3 pt-2 font-semibold text-primary-600 hover:underline">Overzicht</a>
+                                    <a v-for="item in navigationChildren(page)" :key="item.id"
+                                        :href="navigationHref(item)" :aria-current="isCurrent(navigationHref(item)) ? 'page' : undefined"
                                         class="block px-5 py-2.5 font-medium text-primary-600 hover:bg-primary-100 aria-[current=page]:bg-primary-100">{{
                                             item.title }}</a>
                                 </PopoverPanel>
@@ -86,8 +88,11 @@
                                     aria-hidden="true" />
                             </DisclosureButton>
                             <DisclosurePanel class="pb-3">
-                                <a v-for="item in navigationChildren(page)" :key="item.id ?? item.title"
-                                    :href="childHref(item)" class="block py-2.5 pl-4 text-[17px]">
+                                <a :href="'/' + page.slug" class="block py-2.5 pl-4 text-[17px]">
+                                    Overzicht
+                                </a>
+                                <a v-for="item in navigationChildren(page)" :key="item.id"
+                                    :href="navigationHref(item)" class="block py-2.5 pl-4 text-[17px]">
                                     {{ item.title }}
                                 </a>
                             </DisclosurePanel>
@@ -124,6 +129,7 @@ import {
     XMarkIcon,
 } from '@heroicons/vue/24/outline'
 import { ChevronDownIcon } from '@heroicons/vue/20/solid'
+import { navigationChildren, navigationHref } from '@/lib/navigation'
 
 const props = defineProps({
     pages: {
@@ -132,30 +138,7 @@ const props = defineProps({
     }
 });
 
-const treatOrderNavLink = {
-    id: 'treat-order',
-    title: 'Bestellen snoep en stroopwafelactie',
-    href: '/bestellen',
-};
-
-// "Overige" is een navigatiegroep met alleen subitems, geen eigen pagina
-const isOverigeNavGroup = (page) =>
-    page.title === 'Overige' || page.slug === 'overige' || page.slug === 'overig';
-
-const navigationChildren = (page) => {
-    const children = [...(page.children ?? [])];
-
-    if (isOverigeNavGroup(page)) {
-        children.push(treatOrderNavLink);
-    }
-
-    return children;
-};
-
-const hasNavigationChildren = (page) =>
-    isOverigeNavGroup(page) || (page.children?.length ?? 0) > 0;
-
-const childHref = (item) => item.href ?? `/${item.slug}`;
+const hasNavigationChildren = (page) => navigationChildren(page).length > 0;
 
 const mobileMenuOpen = ref(false);
 
@@ -170,7 +153,7 @@ const isCurrent = (href) =>
 
 const isActive = (page) =>
     isCurrent(`/${page.slug}`) ||
-    (hasNavigationChildren(page) && navigationChildren(page).some((item) => isCurrent(childHref(item))));
+    (hasNavigationChildren(page) && navigationChildren(page).some((item) => isCurrent(navigationHref(item))));
 
 const linkClass = (active) => [
     'flex items-center gap-x-1 whitespace-nowrap border-b-[3px] pb-2 pt-[11px] font-medium text-primary-600 hover:border-primary-600',

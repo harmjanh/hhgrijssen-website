@@ -5,7 +5,9 @@ import NavBar from '@/Components/NavBar.vue';
 import PageFiles from '@/Components/PageFiles.vue';
 import PageFooter from '@/Components/PageFooter.vue';
 import PageTitle from '@/Components/PageTitle.vue';
+import SubPages from '@/Components/SubPages.vue';
 import { parseContent } from '@/lib/content';
+import { navigationChildren, navigationHref, type NavigationPage } from '@/lib/navigation';
 
 const props = withDefaults(
     defineProps<{
@@ -14,7 +16,7 @@ const props = withDefaults(
             content: string | null;
             files?: { id: number; name: string; file_path: string }[];
         };
-        pages?: { id: number; title: string; slug: string }[];
+        pages?: NavigationPage[];
     }>(),
     { pages: () => [] },
 );
@@ -23,7 +25,26 @@ const content = computed(() => parseContent(props.page.content));
 
 const hasContents = computed(() => content.value.sections.length >= 3);
 
-const isVisitPage = usePage().url.split(/[?#]/)[0] === '/dienst-bijwonen';
+const path = usePage().url.split(/[?#]/)[0];
+const isVisitPage = path === '/dienst-bijwonen';
+
+const subPages = computed(() => {
+    const current = props.pages.find((page) => `/${page.slug}` === path);
+
+    return current ? navigationChildren(current) : [];
+});
+
+// Een tekst met alleen links naar de subpagina's herhaalt de tegels
+const hasText = computed(() => {
+    const hrefs = subPages.value.map(navigationHref);
+    const rest = content.value.html.replace(/<a\s[^>]*?href="([^"]*)"[^>]*>[\s\S]*?<\/a>/gi, (link, href) =>
+        hrefs.includes(href) ? '' : link,
+    );
+
+    return /<(img|iframe|video|audio)\b/i.test(rest) || rest.replace(/<[^>]+>|&nbsp;|\s/g, '') !== '';
+});
+
+const hasBody = computed(() => hasText.value || (props.page.files?.length ?? 0) > 0);
 
 const visitFacts = [
     { label: 'Elke zondag', value: '10.00 en 18.30 uur' },
@@ -49,7 +70,12 @@ const visitFacts = [
                 </div>
             </dl>
 
-            <div class="flex flex-wrap gap-12">
+            <section v-if="subPages.length">
+                <h2 v-if="!hasBody" class="site-heading mb-7">Onderdelen</h2>
+                <SubPages :items="subPages" :label="`Pagina's onder ${page.title}`" />
+            </section>
+
+            <div v-if="hasBody" class="flex flex-wrap gap-12">
                 <nav v-if="hasContents" aria-labelledby="op-deze-pagina"
                     class="flex min-w-[min(260px,100%)] flex-[0_1_352px] flex-col text-lg">
                     <h2 id="op-deze-pagina" class="mb-3 font-semibold">Op deze pagina</h2>
@@ -59,7 +85,7 @@ const visitFacts = [
                 </nav>
                 <div class="min-w-0 flex-[1_1_min(520px,100%)]">
                     <div class="max-w-[720px]">
-                        <div class="prose max-w-none text-[19px]/relaxed" v-html="content.html"></div>
+                        <div v-if="hasText" class="prose max-w-none text-[19px]/relaxed" v-html="content.html"></div>
                         <PageFiles :files="page.files ?? []" />
                     </div>
                 </div>
