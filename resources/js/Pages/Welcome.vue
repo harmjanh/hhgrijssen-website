@@ -62,7 +62,7 @@ const sectionLinks: Record<string, { title: string; href: string }> = {
 const communityLinks = [
     { title: 'Verenigingen', description: 'Jeugd-, mannen- en vrouwenverenigingen', href: '/verenigingen' },
     { title: 'Catechese', description: 'Informatie en aanmelden', href: '/catechese' },
-    { title: 'Diaconie', description: 'Draagt elkanders lasten', href: '/diaconie' },
+    { title: 'Historie', description: 'De geschiedenis van onze gemeente', href: '/historie' },
     { title: 'Collectemunten', description: 'Bestellen en afhalen', href: route('coin-orders.create') },
     { title: 'Gemeentegids', description: 'Kerkenraad, commissies en kosters', href: '/gemeentegids' },
     { title: 'Prekenarchief', description: 'Eerdere diensten terugluisteren', href: '/prekenarchief' },
@@ -83,9 +83,6 @@ const communityLinks = [
                         class="text-balance text-[clamp(42px,4.9vw,70px)] font-semibold leading-[1.06] tracking-[-0.02em] text-primary-600">
                         Van harte welkom
                     </h1>
-                    <p class="max-w-[440px] text-xl/relaxed">
-                        Kom gerust naar een van onze kerkdiensten, ook al komt u anders nooit in een kerk.
-                    </p>
                     <div class="flex flex-wrap gap-4">
                         <a href="/dienst-bijwonen" class="btn btn-primary">Bezoek een dienst</a>
                         <a href="/kerkdiensten-live-luisteren" class="btn btn-outline">Luister mee</a>
