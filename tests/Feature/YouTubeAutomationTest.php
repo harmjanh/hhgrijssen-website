@@ -44,6 +44,9 @@ class YouTubeAutomationTest extends TestCase
     {
         parent::setUp();
 
+        // .env.example staat op UTC, de site draait in Nederlandse tijd
+        date_default_timezone_set('Europe/Amsterdam');
+        config(['app.timezone' => 'Europe/Amsterdam']);
         Carbon::setTestNow('2027-01-07 12:00:00');
         config(['youtube.automation' => [
             'enabled' => true,
