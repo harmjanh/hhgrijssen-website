@@ -59,6 +59,11 @@ const sectionLinks: Record<string, { title: string; href: string }> = {
     'welkom-bij-god': { title: 'Lees wat wij geloven', href: '/wat-wij-geloven' },
 };
 
+// Deze tekst staat groot naast de foto; ontbreekt hij in het beheer, dan vervalt ook de foto
+const featuredSectionId = 'welkom-in-onze-kerkdiensten';
+const featuredSection = computed(() => content.value.sections.find((section) => section.id === featuredSectionId));
+const otherSections = computed(() => content.value.sections.filter((section) => section !== featuredSection.value));
+
 const communityLinks = [
     { title: 'Verenigingen', description: 'Jeugd-, mannen- en vrouwenverenigingen', href: '/verenigingen' },
     { title: 'Catechese', description: 'Informatie en aanmelden', href: '/catechese' },
@@ -120,8 +125,20 @@ const communityLinks = [
         <div class="site-container py-16 lg:py-[88px]">
             <div v-if="content.intro.trim()" class="prose mb-12 max-w-[700px] text-[19px]/relaxed"
                 v-html="content.intro"></div>
+            <section v-if="featuredSection"
+                class="mb-14 grid items-center gap-x-14 gap-y-8 lg:mb-[72px] lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+                <img src="/images/westerkerk-preekstoel.webp"
+                    alt="Opengeslagen Bijbel op de preekstoel, met uitzicht over de banken en de galerij van de Westerkerk"
+                    width="1390" height="600" class="aspect-video h-auto w-full rounded-md object-cover" />
+                <div class="flex min-w-0 flex-col gap-3.5">
+                    <h2 class="site-heading" v-html="featuredSection.title"></h2>
+                    <div class="prose max-w-[700px] text-lg/relaxed" v-html="featuredSection.html"></div>
+                    <a :href="sectionLinks[featuredSectionId].href" class="site-link self-start text-lg">{{
+                        sectionLinks[featuredSectionId].title }}</a>
+                </div>
+            </section>
             <div class="grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-12">
-                <section v-for="section in content.sections" :key="section.id"
+                <section v-for="section in otherSections" :key="section.id"
                     class="flex flex-col gap-3.5 border-t-2 border-primary-600 pt-6">
                     <h2 class="text-[27px] font-semibold leading-tight text-primary-600" v-html="section.title"></h2>
                     <div class="prose max-w-[700px] text-lg/relaxed" v-html="section.html"></div>
