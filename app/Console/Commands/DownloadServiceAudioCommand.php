@@ -10,13 +10,15 @@ use Illuminate\Console\Command;
 class DownloadServiceAudioCommand extends Command
 {
     protected $signature = 'youtube:download-audio
-                            {--dry-run : Toon alleen van welke diensten de audio wordt opgehaald}';
+                            {--dry-run : Toon alleen van welke diensten de audio wordt opgehaald}
+                            {--service= : Alleen de dienst met dit id}';
 
     protected $description = 'Haal na afloop van een dienst de audio op voor het prekenarchief';
 
     public function handle(): int
     {
         $services = Service::with(['agendaItem.agenda', 'youtubeVideo'])
+            ->when($this->option('service'), fn ($query, $id) => $query->whereKey($id))
             ->where(fn ($query) => $query->whereNull('youtube_visibility_applied')
                 ->orWhere('youtube_visibility_applied', '!=', 'private'))
             ->whereHas('agendaItem', fn ($query) => $query->whereBetween('start_date', [now()->subDays(2), now()]))

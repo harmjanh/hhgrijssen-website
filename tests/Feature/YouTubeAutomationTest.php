@@ -384,6 +384,21 @@ class YouTubeAutomationTest extends TestCase
         $this->assertSame('private', $this->body(2)['status']['privacyStatus']);
     }
 
+    public function test_commands_can_be_limited_to_one_service(): void
+    {
+        $url = fn (string $id) => ['youtube_url' => 'https://youtu.be/'.$id, 'youtube_visibility' => 'private'];
+        $this->service('Reguliere dienst', '2027-01-08 10:00');
+        $this->service('Reguliere dienst', '2027-01-08 18:30', $url('aaaaaaaaaaa'));
+        $test = $this->service('Reguliere dienst', '2027-01-09 10:00', $url('abcdefghijk'));
+        $this->fakeYouTube($this->videoStatus('private'));
+
+        $this->artisan("youtube:create-broadcasts --service={$test->id}")->assertSuccessful();
+        $this->artisan("youtube:update-visibility --service={$test->id}")->assertSuccessful();
+
+        $this->assertCount(1, $this->requests);
+        $this->assertSame([$test->id], Service::whereNotNull('youtube_visibility_applied')->pluck('id')->all());
+    }
+
     public function test_new_link_resets_the_applied_visibility(): void
     {
         $service = $this->service('Reguliere dienst', '2027-01-10 10:00', ['youtube_url' => 'a', 'youtube_visibility_applied' => 'public']);

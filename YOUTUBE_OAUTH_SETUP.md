@@ -74,7 +74,7 @@ Set `YOUTUBE_AUTOMATION_ENABLED=true` to run these commands automatically. The s
 | `youtube:download-audio` | Saves the audio of a finished service as mp3 for the sermon archive; the video is not kept |
 | `youtube:update-visibility` | Makes videos public before the service and private 2 hours after it (checked every 10 minutes) |
 
-The last three accept `--dry-run`, which only shows what would change.
+The last three accept `--dry-run`, which only shows what would change, and `--service=<id>` to process a single service.
 
 - Services are all items in the agenda 'Kerktijden', and items in 'Erediensten' with a pastor in the title. Titles with 'vereniging' or 'collectemunten' are never services.
 - Funerals and weddings ('Rouwdienst', 'Huwelijksdienst') get an unlisted broadcast. Their visibility is not changed afterwards.

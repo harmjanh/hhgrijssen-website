@@ -13,7 +13,8 @@ use Illuminate\Support\Str;
 class CreateYouTubeBroadcastsCommand extends Command
 {
     protected $signature = 'youtube:create-broadcasts
-                            {--dry-run : Toon alleen wat er zou worden aangemaakt}';
+                            {--dry-run : Toon alleen wat er zou worden aangemaakt}
+                            {--service= : Alleen de dienst met dit id}';
 
     protected $description = 'Maak een YouTube-uitzending aan voor diensten die er enkele dagen vooraf nog geen hebben';
 
@@ -105,6 +106,7 @@ class CreateYouTubeBroadcastsCommand extends Command
     private function servicesWithoutVideo(): Collection
     {
         return Service::with('agendaItem.agenda')
+            ->when($this->option('service'), fn ($query, $id) => $query->whereKey($id))
             ->where(fn ($query) => $query->whereNull('youtube_url')->orWhere('youtube_url', ''))
             ->whereHas('agendaItem', fn ($query) => $query
                 ->where('start_date', '>', now())

@@ -17,7 +17,8 @@ class UpdateYouTubeVisibilityCommand extends Command
     private const DAYS_BACK = 7;
 
     protected $signature = 'youtube:update-visibility
-                            {--dry-run : Toon alleen wat er zou veranderen}';
+                            {--dry-run : Toon alleen wat er zou veranderen}
+                            {--service= : Alleen de dienst met dit id}';
 
     protected $description = 'Zet video\'s van diensten op openbaar en na de dienst op privé';
 
@@ -111,6 +112,7 @@ class UpdateYouTubeVisibilityCommand extends Command
         $automation = config('youtube.automation');
 
         return Service::with(['agendaItem.agenda', 'youtubeVideo'])
+            ->when($this->option('service'), fn ($query, $id) => $query->whereKey($id))
             ->whereNotNull('youtube_url')
             ->where('youtube_url', '!=', '')
             ->whereHas('agendaItem', fn ($query) => $query->whereBetween('start_date', [
