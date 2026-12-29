@@ -3,6 +3,7 @@ import { Head, router } from '@inertiajs/vue3';
 import NavBar from '@/Components/NavBar.vue';
 import PageFooter from '@/Components/PageFooter.vue';
 import PageTitle from '@/Components/PageTitle.vue';
+import Toast from '@/Components/Toast.vue';
 import { ref, computed } from 'vue';
 import axios from 'axios';
 
@@ -45,6 +46,7 @@ const selectedPastor = ref(props.filters.pastor || '');
 const selectedDate = ref(props.filters.date || '');
 const selectedYear = ref(props.filters.year || '');
 const downloadingServiceId = ref(null);
+const toast = ref(null);
 
 const applyFilters = () => {
     const params = {};
@@ -87,8 +89,11 @@ const downloadVideo = async (service) => {
     try {
         await axios.post(`/services/${service.id}/download-video`);
 
-        // Show success message
-        alert('Download gestart. Het audio bestand zal binnenkort beschikbaar zijn.');
+        toast.value = {
+            type: 'success',
+            title: 'Download gestart',
+            message: `De audio van ${service.date} om ${service.time} komt binnenkort in het archief.`,
+        };
 
         // Reload the page after a short delay to update the status
         setTimeout(() => {
@@ -96,7 +101,11 @@ const downloadVideo = async (service) => {
         }, 2000);
     } catch (error) {
         console.error('Download error:', error);
-        alert(error.response?.data?.message || 'Er is een fout opgetreden bij het starten van de download.');
+        toast.value = {
+            type: 'error',
+            title: 'Download niet gestart',
+            message: error.response?.data?.message || 'Er ging iets mis. Probeer het later opnieuw.',
+        };
     } finally {
         downloadingServiceId.value = null;
     }
@@ -296,4 +305,6 @@ const servicesByYear = computed(() => {
     </main>
 
     <PageFooter :pages="pages" />
+
+    <Toast :toast="toast" @close="toast = null" />
 </template>
