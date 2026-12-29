@@ -21,13 +21,17 @@ const props = defineProps({
     }
 });
 
+// Een leeggemaakt tekstveld uit het beheer bevat nog lege opmaak, zoals '<p></p>'
+const hasQuestions = (service) => {
+    const html = service.vragen ?? '';
+
+    return /<img\b/i.test(html) || html.replace(/<[^>]*>|&nbsp;|\s/g, '') !== '';
+};
+
+// Alleen de vragen worden afgedrukt; zonder vragen is er geen afdrukknop
 const printService = (service) => {
     const pastor = service.pastor && service.pastor !== service.title
         ? ` &mdash; ${service.pastor}`
-        : '';
-
-    const vragen = service.vragen && service.vragen !== ''
-        ? `<h2>Vragen bij de dienst</h2>${service.vragen}`
         : '';
 
     const html = `<!DOCTYPE html>
@@ -55,7 +59,7 @@ const printService = (service) => {
         <h1>${service.title}</h1>
         <p>${service.start_date} om ${service.start_time}${pastor}</p>
     </div>
-    ${vragen}
+    <h2>Vragen bij de dienst</h2>${service.vragen}
 </body>
 </html>`;
 
@@ -145,7 +149,7 @@ const isServiceActive = (service) => {
                                     {{ serviceOccasion(service.title, service.pastor) }}
                                 </p>
                             </div>
-                            <button v-if="service.liturgy" type="button" class="btn btn-outline btn-sm"
+                            <button v-if="service.liturgy && hasQuestions(service)" type="button" class="btn btn-outline btn-sm"
                                 @click="printService(service)">
                                 Afdrukken
                             </button>
@@ -153,7 +157,7 @@ const isServiceActive = (service) => {
 
                         <div v-if="service.liturgy">
                             <div class="prose max-w-none text-[19px]/relaxed" v-html="service.liturgy"></div>
-                            <div v-if="service.vragen && service.vragen !== ''" class="mt-6">
+                            <div v-if="hasQuestions(service)" class="mt-6">
                                 <h4 class="mb-2 text-[22px] font-semibold text-primary-600">Vragen bij de dienst</h4>
                                 <div class="prose max-w-none text-[19px]/relaxed" v-html="service.vragen"></div>
                             </div>
