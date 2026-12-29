@@ -7,12 +7,10 @@ import { Link } from '@inertiajs/vue3';
 defineProps<{
     submission: {
         id: number;
-        user: {
-            name: string;
-            email: string;
-            phonenumber: string;
-            date_of_birth: string;
-        };
+        name: string;
+        email: string;
+        phone_number: string;
+        date_of_birth: string;
         new_street: string;
         new_number: string;
         new_zipcode: string;
@@ -55,19 +53,19 @@ defineProps<{
                         <h3
                             class="mb-4 text-2xl font-semibold text-primary-600"
                         >
-                            Gebruikersinformatie
+                            Uw gegevens
                         </h3>
                         <dl class="grid grid-cols-1 gap-2">
                             <div>
                                 <dt class="text-[17px] font-semibold">Naam</dt>
                                 <dd class="text-lg">
-                                    {{ submission.user.name }}
+                                    {{ submission.name }}
                                 </dd>
                             </div>
                             <div>
                                 <dt class="text-[17px] font-semibold">Email</dt>
                                 <dd class="text-lg">
-                                    {{ submission.user.email }}
+                                    {{ submission.email }}
                                 </dd>
                             </div>
                             <div>
@@ -75,7 +73,7 @@ defineProps<{
                                     Telefoonnummer
                                 </dt>
                                 <dd class="text-lg">
-                                    {{ submission.user.phonenumber }}
+                                    {{ submission.phone_number }}
                                 </dd>
                             </div>
                             <div>
@@ -85,8 +83,8 @@ defineProps<{
                                 <dd class="text-lg">
                                     {{
                                         new Date(
-                                            submission.user.date_of_birth,
-                                        ).toLocaleDateString()
+                                            submission.date_of_birth,
+                                        ).toLocaleDateString('nl-NL')
                                     }}
                                 </dd>
                             </div>
@@ -157,7 +155,9 @@ defineProps<{
 
                 <div class="mt-6 text-[17px] text-gray-500">
                     Aangemaakt op:
-                    {{ new Date(submission.created_at).toLocaleString() }}
+                    {{
+                        new Date(submission.created_at).toLocaleString('nl-NL')
+                    }}
                 </div>
             </div>
         </div>

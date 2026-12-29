@@ -8,10 +8,8 @@ defineProps<{
     submissions: {
         data: Array<{
             id: number;
-            user: {
-                name: string;
-                email: string;
-            };
+            name: string;
+            email: string;
             new_street: string;
             new_number: string;
             new_zipcode: string;
@@ -86,10 +84,10 @@ defineProps<{
                                 class="py-4 pr-6 text-[17px]"
                             >
                                 <div class="text-[17px] font-semibold">
-                                    {{ submission.user.name }}
+                                    {{ submission.name }}
                                 </div>
                                 <div class="text-[17px] text-gray-500">
-                                    {{ submission.user.email }}
+                                    {{ submission.email }}
                                 </div>
                             </td>
                             <td

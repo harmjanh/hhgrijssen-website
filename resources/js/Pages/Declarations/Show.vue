@@ -18,7 +18,6 @@ interface Declaration {
     number: string;
     zipcode: string;
     city: string;
-    bankaccountnumber: string;
     amount: number;
     explanation: string;
     status: 'pending' | 'approved' | 'rejected';
@@ -28,6 +27,7 @@ interface Declaration {
 }
 
 interface Props {
+    maskedIban: string | null;
     declaration: Declaration;
 }
 
@@ -120,7 +120,7 @@ const formatFileSize = (bytes: number) => {
                             <div>
                                 <dt class="text-[17px] font-semibold">IBAN</dt>
                                 <dd class="mt-0.5 text-lg">
-                                    {{ declaration.bankaccountnumber }}
+                                    {{ maskedIban ?? 'Niet beschikbaar' }}
                                 </dd>
                             </div>
                         </dl>

@@ -4,6 +4,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import PageHeader from '@/Components/PageHeader.vue';
 
 defineProps<{
+    maskedIban: string | null;
     authorization: {
         id: number;
         name: string;
@@ -11,7 +12,6 @@ defineProps<{
         street: string;
         zipcode: string;
         city: string;
-        iban: string;
         submission_date: string;
         agreed: boolean;
         created_at: string;
@@ -111,7 +111,7 @@ defineProps<{
                             <div>
                                 <dt class="text-[17px] font-semibold">IBAN</dt>
                                 <dd class="text-lg tabular-nums">
-                                    {{ authorization.iban }}
+                                    {{ maskedIban ?? 'Niet beschikbaar' }}
                                 </dd>
                             </div>
                         </dl>

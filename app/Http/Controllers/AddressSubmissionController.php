@@ -20,7 +20,6 @@ class AddressSubmissionController extends Controller
     {
         $user = Auth::user();
         $submissions = AddressSubmission::where('user_id', $user->id)
-            ->with('user')
             ->latest()
             ->paginate(10);
 
@@ -61,7 +60,7 @@ class AddressSubmissionController extends Controller
         $this->authorize('view', $submission);
 
         return Inertia::render('AddressSubmissions/Show', [
-            'submission' => $submission->load('user')
+            'submission' => $submission
         ]);
     }
 }

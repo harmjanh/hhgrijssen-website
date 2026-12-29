@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\StoreZaaierAuthorization;
 use App\Http\Requests\ZaaierAuthorizationRequest;
 use App\Models\ZaaierAuthorization;
+use App\Support\Iban;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
@@ -78,7 +79,8 @@ class ZaaierAuthorizationController extends Controller
         }
 
         return Inertia::render('ZaaierAuthorizations/Show', [
-            'authorization' => $zaaierAuthorization
+            'authorization' => $zaaierAuthorization,
+            'maskedIban' => Iban::masked($zaaierAuthorization, 'iban'),
         ]);
     }
 }
