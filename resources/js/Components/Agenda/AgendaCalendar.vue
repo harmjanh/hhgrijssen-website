@@ -78,12 +78,10 @@
                             <span v-else class="text-base">Hele dag</span>
                         </span>
                         <div class="min-w-0 text-lg">
-                            <p :class="item.is_service ? 'font-semibold' : ''">{{ capitalizeFirst(item.title) }}</p>
-                            <p v-if="item.description" class="text-base text-gray-500">{{ item.description }}</p>
-                            <p v-if="!isAllDay(item) || item.location" class="text-base text-gray-500">
-                                <template v-if="!isAllDay(item)">{{ formatTimeRange(item.start_date, item.end_date)
-                                    }}</template><template v-if="!isAllDay(item) && item.location">, </template>{{
-                                        item.location }}
+                            <p :class="item.is_service ? 'font-semibold' : ''">{{ capitalizeFirst(shortTitle(item)) }}</p>
+                            <p v-if="timelineDescription(item)" class="text-base text-gray-500">{{ timelineDescription(item) }}</p>
+                            <p v-if="showTimeRange(item)" class="text-base text-gray-500">
+                                {{ formatTime(item.start_date) }} - {{ formatTime(item.end_date) }}
                             </p>
                         </div>
                     </div>
@@ -249,19 +247,6 @@ function formatTime(time) {
     return date.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }).replace(':', '.')
 }
 
-function formatTimeRange(startDate, endDate) {
-    const start = new Date(startDate);
-    const end = new Date(endDate);
-
-    // If start and end are on the same day, show time range
-    if (start.toDateString() === end.toDateString()) {
-        return `${start.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }).replace(':', '.')} - ${end.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }).replace(':', '.')}`;
-    }
-
-    // If different days, show start time
-    return start.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }).replace(':', '.');
-}
-
 function formatTimelineDate(date) {
     const options = { weekday: 'long', day: 'numeric', month: 'long' };
     return date.toLocaleDateString('nl-NL', options);
@@ -284,9 +269,20 @@ function isAllDay(item) {
     return start.getHours() === 0 && start.getMinutes() === 0;
 }
 
-// In de maandweergave is weinig ruimte: 'Reguliere dienst' voegt daar niets toe
+// 'Reguliere dienst' achter de voorganger voegt niets toe
 function shortTitle(item) {
     return (item.title ?? '').replace(/\s+-\s+reguliere dienst$/i, '');
+}
+
+// Bij diensten en het afhaalmoment munten voegt de omschrijving niets toe; bij zaalreserveringen tonen we alleen de zaal
+function timelineDescription(item) {
+    if (item.is_service || /afhaalmoment.*munten/i.test(item.title ?? '')) return '';
+    return (item.description ?? '').replace(/^\s*zaalreservering\b\s*:?\s*/i, '');
+}
+
+// Alleen bij verenigingen is ook de eindtijd van belang
+function showTimeRange(item) {
+    return /vereniging/i.test(item.title ?? '') && !isAllDay(item) && Boolean(item.end_date);
 }
 
 function itemClass(item) {
