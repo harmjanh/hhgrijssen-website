@@ -71,10 +71,11 @@ Set `YOUTUBE_AUTOMATION_ENABLED=true` to run these commands automatically. The s
 | --- | --- |
 | `youtube:sync` | Fetches the videos of the channel |
 | `youtube:create-broadcasts` | Creates a broadcast for services that have no YouTube link 3 days in advance |
+| `youtube:update-pastors` | Updates the `Voorganger:` line in the description of upcoming broadcasts when the pastor changes |
 | `youtube:download-audio` | Saves the audio of a finished service as mp3 for the sermon archive; the video is not kept |
 | `youtube:update-visibility` | Makes videos public before the service and private 2 hours after it (checked every 10 minutes) |
 
-The last three accept `--dry-run`, which only shows what would change, and `--service=<id>` to process a single service.
+All except `youtube:sync` accept `--dry-run`, which only shows what would change, and `--service=<id>` to process a single service.
 
 ### Audio of private videos
 

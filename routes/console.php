@@ -16,6 +16,12 @@ Schedule::command('youtube:create-broadcasts')
     ->withoutOverlapping()
     ->runInBackground();
 
+Schedule::command('youtube:update-pastors')
+    ->everyTenMinutes()
+    ->when(fn () => config('youtube.automation.enabled'))
+    ->withoutOverlapping()
+    ->runInBackground();
+
 Schedule::command('youtube:download-audio')
     ->everyTenMinutes()
     ->when(fn () => config('youtube.automation.enabled'))

@@ -213,6 +213,54 @@ class YouTubeAutomationTest extends TestCase
         ];
     }
 
+    private function snippet(string $id, string $description): array
+    {
+        return ['id' => $id, 'snippet' => [
+            'title' => 'Zondag 10-01-2027 10:00', 'categoryId' => '29', 'tags' => ['kerk'], 'description' => $description,
+        ]];
+    }
+
+    public function test_changed_pastor_is_updated_in_the_description(): void
+    {
+        $url = fn (string $id) => ['youtube_url' => 'https://youtu.be/'.$id];
+        $this->service('ds. H. Oussoren - Reguliere dienst', '2027-01-10 10:00', ['pastor' => 'ds. H. Oussoren'] + $url('abcdefghijk'));
+        $this->service('ds. W. Kos - Reguliere dienst', '2027-01-10 18:30', $url('bbbbbbbbbbb'));
+        // Geweest, onbekend, of een link die bij twee diensten staat
+        $this->service('ds. W. Kos - Reguliere dienst', '2027-01-03 10:00', $url('ccccccccccc'));
+        $this->service('Nog niet bekend', '2027-01-17 10:00', ['pastor' => 'Nog niet bekend'] + $url('ddddddddddd'));
+        $this->service('ds. W. Kos', '2027-01-24 10:00', $url('eeeeeeeeeee'));
+        $this->service('ds. A. Kos', '2027-01-24 18:30', $url('eeeeeeeeeee'));
+        $this->fakeYouTube(['items' => [
+            $this->snippet('abcdefghijk', "Voorganger: Ds. W. Kos\n\nCollecten:\nVia de app"),
+            $this->snippet('bbbbbbbbbbb', "Voorganger: Ds. W. Kos\n\nCollecten:\nVia de app"),
+        ]], []);
+
+        $this->artisan('youtube:update-pastors')->assertSuccessful();
+
+        parse_str($this->requests[0]['request']->getUri()->getQuery(), $list);
+        $this->assertSame('abcdefghijk,bbbbbbbbbbb', $list['id']);
+        $this->assertCount(2, $this->requests);
+        $this->assertSame('abcdefghijk', $this->body(1)['id']);
+        $this->assertEquals([
+            'title' => 'Zondag 10-01-2027 10:00',
+            'categoryId' => '29',
+            'tags' => ['kerk'],
+            'description' => "Voorganger: Ds. H. Oussoren\n\nCollecten:\nVia de app",
+        ], $this->body(1)['snippet']);
+    }
+
+    public function test_dry_run_does_not_update_the_pastor(): void
+    {
+        $this->service('ds. W. Kos', '2027-01-10 10:00', ['youtube_url' => 'https://youtu.be/abcdefghijk']);
+        $this->fakeYouTube(['items' => [$this->snippet('abcdefghijk', "Voorganger: \n\nCollecten:")]]);
+
+        $this->artisan('youtube:update-pastors --dry-run')
+            ->expectsOutputToContain('geen voorganger wordt Ds. W. Kos')
+            ->assertSuccessful();
+
+        $this->assertCount(1, $this->requests);
+    }
+
     public function test_funeral_broadcast_is_created_unlisted(): void
     {
         $this->service('Rouwdienst mevr. Jansen', '2027-01-08 11:00', ['pastor' => 'Rouwdienst mevr. Jansen'], 'Erediensten');

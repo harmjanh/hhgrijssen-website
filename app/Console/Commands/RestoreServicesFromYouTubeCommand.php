@@ -120,9 +120,7 @@ class RestoreServicesFromYouTubeCommand extends Command
             'start' => $start,
             // Een andere weekdag wijst op een tikfout in de datum
             'weekday_matches' => ! $hasWeekday || strtolower($weekday[1]) === self::WEEKDAYS[$start->dayOfWeek],
-            'pastor' => preg_match('/^\h*Voorganger:\h*(\S.*?)\h*$/mu', (string) $video->description, $pastor) === 1
-                ? $pastor[1]
-                : null,
+            'pastor' => Service::pastorInDescription($video->description),
         ];
     }
 

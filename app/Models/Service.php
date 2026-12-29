@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Support\Str;
 
 class Service extends Model
 {
@@ -58,6 +59,37 @@ class Service extends Model
             ->exists();
 
         return $shared ? null : $youtubeId;
+    }
+
+    /**
+     * Voorganger zoals die op YouTube komt, of null als die nog niet bekend is. Zolang die
+     * bij de dienst nog leeg is, gebruiken we de titel van het agendapunt.
+     */
+    public function youtubePastor(): ?string
+    {
+        $pastor = trim((string) $this->pastor) ?: trim(Str::before((string) $this->agendaItem?->title, ' - '));
+
+        return preg_match('/^(ds|dr|drs|prof|kand|kandidaat|eerw|eerwaarde|leesdienst)\b/i', $pastor) === 1
+            ? Str::ucfirst($pastor)
+            : null;
+    }
+
+    /**
+     * De gegeven omschrijving, met de voorganger van deze dienst.
+     */
+    public function youtubeDescription(string $description): string
+    {
+        $description = trim((string) preg_replace('/^\h*Voorganger:.*\R*/mu', '', $description));
+        $pastor = $this->youtubePastor();
+
+        return $pastor ? trim("Voorganger: {$pastor}\n\n{$description}") : $description;
+    }
+
+    public static function pastorInDescription(?string $description): ?string
+    {
+        return preg_match('/^\h*Voorganger:\h*(\S.*?)\h*$/mu', (string) $description, $matches) === 1
+            ? $matches[1]
+            : null;
     }
 
     /**

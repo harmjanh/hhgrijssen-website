@@ -10,6 +10,7 @@ use Google\Service\YouTube\LiveBroadcastSnippet;
 use Google\Service\YouTube\LiveBroadcastStatus;
 use Google\Service\YouTube\MonitorStreamInfo;
 use Google\Service\YouTube\Video;
+use Google\Service\YouTube\VideoSnippet;
 use Google\Service\YouTube\VideoStatus;
 
 class YouTubeService
@@ -194,6 +195,52 @@ class YouTubeService
         $video->setStatus($status);
 
         $this->oauthService->getAuthenticatedYouTubeService()->videos->update('status', $video);
+    }
+
+    /**
+     * @param  string[]  $videoIds
+     * @return array<string, VideoSnippet>
+     */
+    public function getSnippets(array $videoIds): array
+    {
+        $snippets = [];
+
+        foreach (array_chunk($videoIds, 50) as $ids) {
+            $videos = $this->oauthService->getAuthenticatedYouTubeService()
+                ->videos->listVideos('snippet', ['id' => implode(',', $ids), 'maxResults' => 50])
+                ->getItems();
+
+            foreach ($videos as $video) {
+                $snippets[$video->getId()] = $video->getSnippet();
+            }
+        }
+
+        return $snippets;
+    }
+
+    public function setDescription(string $videoId, VideoSnippet $current, string $description): void
+    {
+        // YouTube clears these properties when they are left out of the update
+        $snippet = new VideoSnippet;
+        $snippet->setTitle($current->getTitle());
+        $snippet->setCategoryId($current->getCategoryId());
+        $snippet->setDescription($description);
+
+        if ($current->getTags()) {
+            $snippet->setTags($current->getTags());
+        }
+        if ($current->getDefaultLanguage()) {
+            $snippet->setDefaultLanguage($current->getDefaultLanguage());
+        }
+        if ($current->getDefaultAudioLanguage()) {
+            $snippet->setDefaultAudioLanguage($current->getDefaultAudioLanguage());
+        }
+
+        $video = new Video;
+        $video->setId($videoId);
+        $video->setSnippet($snippet);
+
+        $this->oauthService->getAuthenticatedYouTubeService()->videos->update('snippet', $video);
     }
 
     /**
