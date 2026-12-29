@@ -43,8 +43,10 @@ const props = defineProps({
 const selectedPastor = ref(props.filters.pastor || '');
 const selectedDate = ref(props.filters.date || '');
 const selectedYear = ref(props.filters.year || '');
+const searchTerm = ref(props.filters.search || '');
 const requestingServiceId = ref(null);
-const openServiceIds = ref([]);
+// Bij een zoekopdracht staat de liturgie van de resultaten meteen open
+const openServiceIds = ref(props.filters.search ? props.services.map((service) => service.id) : []);
 const toast = ref(null);
 const playingService = ref(null);
 
@@ -63,19 +65,38 @@ const applyFilters = () => {
         params.date = selectedDate.value;
     }
 
+    if (searchTerm.value.trim()) {
+        params.zoek = searchTerm.value.trim();
+    }
+
     router.get(window.location.pathname, params, {
         preserveState: true,
         preserveScroll: true,
+        onSuccess: () => {
+            selectedYear.value = props.filters.year || '';
+            openServiceIds.value = props.filters.search ? props.services.map((service) => service.id) : [];
+        },
     });
+};
+
+// Zoek in alle jaren; daarna kan de bezoeker alsnog een jaar kiezen
+const searchLiturgy = () => {
+    selectedYear.value = '';
+    applyFilters();
 };
 
 const clearFilters = () => {
     selectedPastor.value = '';
     selectedDate.value = '';
     selectedYear.value = '';
+    searchTerm.value = '';
     router.get(window.location.pathname, {}, {
         preserveState: true,
         preserveScroll: true,
+        onSuccess: () => {
+            selectedYear.value = props.filters.year || '';
+            openServiceIds.value = [];
+        },
     });
 };
 
@@ -160,6 +181,16 @@ const servicesByYear = computed(() => {
         <!-- Filters Section -->
         <div class="mb-12 rounded-md bg-primary-100 p-6 sm:p-8">
             <h2 class="mb-4 text-[26px] font-semibold leading-tight text-primary-600">Filter diensten</h2>
+            <form role="search" class="mb-4 md:mb-6" @submit.prevent="searchLiturgy">
+                <label for="liturgy-search" class="mb-2 block text-[17px] font-semibold">
+                    Zoeken in de liturgie
+                </label>
+                <div class="flex flex-col gap-3 sm:flex-row">
+                    <input id="liturgy-search" v-model="searchTerm" type="search" maxlength="100"
+                        placeholder="Bijbelboek, hoofdstuk of thema, bijvoorbeeld Lukas 2" class="field w-full" />
+                    <button type="submit" class="btn btn-primary shrink-0">Zoeken</button>
+                </div>
+            </form>
             <div class="grid grid-cols-1 gap-4 md:grid-cols-4 md:gap-6">
                 <!-- Year Filter -->
                 <div>
@@ -297,6 +328,9 @@ const servicesByYear = computed(() => {
         <!-- No Services Message -->
         <div v-else class="border-t-2 border-primary-600 pt-6">
             <p class="text-lg">Geen diensten gevonden met de geselecteerde filters.</p>
+            <p v-if="filters.search" class="mt-2 text-lg text-gray-600">
+                Niet bij elke dienst is een liturgie ingevuld. Die diensten kunt u wel op datum of predikant vinden.
+            </p>
         </div>
 
         <!-- Page Content -->

@@ -10,6 +10,9 @@ class Service extends Model
 {
     use HasFactory;
 
+    /** Deze diensten komen nooit in het prekenarchief */
+    private const NOT_IN_ARCHIVE = ['rouwdienst', 'huwelijksdienst', 'trouwdienst', 'bezinningsuur'];
+
     protected $fillable = [
         'agenda_item_id',
         'youtube_video_id',
@@ -100,6 +103,7 @@ class Service extends Model
     {
         if (in_array($this->youtube_visibility, ['private', 'unlisted'], true)
             || ! $this->agendaItem?->isChurchService()
+            || $this->isExcludedFromArchive()
             || $this->youtubeVideo?->hasAudio()) {
             return false;
         }
@@ -111,19 +115,18 @@ class Service extends Model
     }
 
     /**
-     * Of de audio in het archief op te vragen is. Rouw- en huwelijksdiensten en diensten
-     * die bewust privé of verborgen zijn, kan alleen een beheerder toevoegen.
+     * Of de audio in het archief op te vragen is. Diensten die bewust
+     * privé of verborgen zijn, kan alleen een beheerder toevoegen.
      */
     public function canRequestAudio(bool $isAdmin): bool
     {
         // Dezelfde drie uur als het archief, dan is de uitzending klaar
-        if (! $this->youtubeVideo?->url || $this->youtubeVideo->hasAudio()
+        if (! $this->youtubeVideo?->url || $this->youtubeVideo->hasAudio() || $this->isExcludedFromArchive()
             || ! $this->start_date?->copy()->addHours(3)->isPast()) {
             return false;
         }
 
-        return $isAdmin || (! in_array($this->youtube_visibility, ['private', 'unlisted'], true)
-            && ! $this->agendaItem->isFamilyService());
+        return $isAdmin || ! in_array($this->youtube_visibility, ['private', 'unlisted'], true);
     }
 
     /**
@@ -160,6 +163,32 @@ class Service extends Model
     public function scopeHasYoutubeUrl($query)
     {
         return $query->whereHas('youtubeVideo', fn ($query) => $query->whereNotNull('url')->where('url', '!=', ''));
+    }
+
+    /**
+     * Diensten met een video die in het prekenarchief mogen staan. Zie ook isExcludedFromArchive().
+     */
+    public function scopeInArchive($query)
+    {
+        $query->hasYoutubeUrl();
+
+        foreach (self::NOT_IN_ARCHIVE as $word) {
+            $query->whereDoesntHave('agendaItem', fn ($query) => $query->where('title', 'like', "%{$word}%"))
+                ->whereDoesntHave('youtubeVideo', fn ($query) => $query->where('title', 'like', "%{$word}%"))
+                ->where('services.pastor', 'not like', "%{$word}%");
+        }
+
+        return $query;
+    }
+
+    public function isExcludedFromArchive(): bool
+    {
+        // Ook de videotitel, want een bezinningsuur heet in de agenda soms 'Avondmaalsbijeenkomst'
+        return Str::contains(
+            "{$this->agendaItem?->title}\n{$this->pastor}\n{$this->youtubeVideo?->title}",
+            self::NOT_IN_ARCHIVE,
+            ignoreCase: true,
+        );
     }
 
     public function files()

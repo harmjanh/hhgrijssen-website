@@ -7,6 +7,7 @@ use App\Jobs\DownloadYouTubeVideo;
 use App\Models\Page;
 use App\Models\Service;
 use App\Models\YouTubeVideo;
+use App\Support\LiturgySearch;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
@@ -143,20 +144,21 @@ class PageController extends Controller
         $pastorFilter = request()->get('pastor');
         $dateFilter = request()->get('date');
         $yearFilter = request()->get('year');
+        $search = trim((string) request()->string('zoek')->limit(100, ''));
 
         // Get available years from services
         // Only include years from services that started at least 3 hours ago
         $availableYears = Service::join('agenda_items', 'services.agenda_item_id', '=', 'agenda_items.id')
             ->whereRaw('DATE_ADD(agenda_items.start_date, INTERVAL 3 HOUR) <= ?', [now()])
-            ->hasYoutubeUrl()
+            ->inArchive()
             ->selectRaw('YEAR(agenda_items.start_date) as year')
             ->distinct()
             ->orderBy('year', 'desc')
             ->pluck('year')
             ->toArray();
 
-        // If no year is specified, use the most recent year
-        if (! $yearFilter && ! empty($availableYears)) {
+        // If no year is specified, use the most recent year. A search covers all years
+        if (! $yearFilter && $search === '' && ! empty($availableYears)) {
             $yearFilter = $availableYears[0];
         }
 
@@ -166,7 +168,7 @@ class PageController extends Controller
             ->join('agenda_items', 'services.agenda_item_id', '=', 'agenda_items.id')
             ->select('services.*')
             ->whereRaw('DATE_ADD(agenda_items.start_date, INTERVAL 3 HOUR) <= ?', [now()])
-            ->hasYoutubeUrl()
+            ->inArchive()
             ->orderBy('agenda_items.start_date', 'desc');
 
         // Apply year filter if provided
@@ -184,9 +186,16 @@ class PageController extends Controller
             $servicesQuery->whereDate('agenda_items.start_date', $dateFilter);
         }
 
+        if ($search !== '') {
+            $servicesQuery->whereNotNull('services.liturgy');
+        }
+
         // Get all services matching the filters
         $isAdmin = (bool) auth()->user()?->hasRole('admin');
-        $services = $servicesQuery->get()->map(function ($service) use ($isAdmin) {
+        $liturgySearch = new LiturgySearch($search);
+        $services = $servicesQuery->get()->filter(
+            fn (Service $service) => $search === '' || $liturgySearch->matches($service->liturgy),
+        )->values()->map(function ($service) use ($isAdmin) {
             $serviceData = [
                 'id' => $service->id,
                 'pastor' => $service->pastor,
@@ -215,7 +224,7 @@ class PageController extends Controller
         // Filter by year if year filter is applied
         $pastorsQuery = Service::join('agenda_items', 'services.agenda_item_id', '=', 'agenda_items.id')
             ->whereRaw('DATE_ADD(agenda_items.start_date, INTERVAL 3 HOUR) <= ?', [now()])
-            ->hasYoutubeUrl()
+            ->inArchive()
             ->whereNotNull('services.pastor');
 
         if ($yearFilter) {
@@ -237,6 +246,7 @@ class PageController extends Controller
                 'pastor' => $pastorFilter,
                 'date' => $dateFilter,
                 'year' => $yearFilter,
+                'search' => $search,
             ],
         ]);
     }
@@ -308,6 +318,8 @@ class PageController extends Controller
      */
     public function streamAudio(Service $service)
     {
+        abort_if($service->isExcludedFromArchive(), 404, 'Audio niet gevonden');
+
         // First check if service has a direct youtube_video_id
         if ($service->youtube_video_id) {
             $youtubeVideo = YouTubeVideo::find($service->youtube_video_id);

@@ -449,7 +449,31 @@ class YouTubeAutomationTest extends TestCase
         }
         Queue::assertNothingPushed();
 
-        $this->actingAs(User::factory()->create(['role' => 'admin']))->postJson(route('audio.request', $funeral))->assertOk();
+        // Ook niet door een beheerder
+        $this->actingAs(User::factory()->create(['role' => 'admin']))->postJson(route('audio.request', $funeral))->assertNotFound();
+    }
+
+    #[DataProvider('excludedFromArchive')]
+    public function test_service_is_never_in_the_archive(string $title, string $pastor, string $videoTitle): void
+    {
+        $video = YouTubeVideo::create(['youtube_id' => 'abcdefghijk', 'url' => 'x', 'title' => $videoTitle, 'download_status' => 'completed', 'audio_file_path' => 'audio/x.mp3']);
+        $service = $this->service($title, '2027-01-07 08:00', ['youtube_video_id' => $video->id, 'pastor' => $pastor]);
+        $regular = $this->service('ds. W. Kos', '2027-01-03 10:00', ['pastor' => '', 'youtube_video_id' => YouTubeVideo::create(['youtube_id' => 'bbbbbbbbbbb', 'url' => 'x', 'title' => 'x'])->id]);
+
+        $this->assertSame([$regular->id], Service::inArchive()->pluck('services.id')->all());
+        $this->assertFalse($service->awaitsAudio());
+        $this->get(route('audio.stream', $service))->assertNotFound();
+    }
+
+    public static function excludedFromArchive(): array
+    {
+        return [
+            'huwelijk' => ['Huwelijksdienst van Dijke - Timmerman', '', 'x'],
+            'rouw' => ['ROUWDIENST mevr. Jansen', '', 'x'],
+            'bezinningsuur' => ['bezinningsuur HA', 'ds. W. Kos', 'x'],
+            'alleen bij de voorganger' => ['Dienst', 'Rouwdienst dhr Jansen', 'x'],
+            'alleen in de videotitel' => ['Avondmaalsbijeenkomst', 'ds. W. Kos', 'Bezinningsuur Heilig Avondmaal'],
+        ];
     }
 
     public function test_audio_is_shown_in_the_archive(): void
@@ -469,6 +493,12 @@ class YouTubeAutomationTest extends TestCase
             ->missing('services.0.youtube_video.url')
             ->where('services.0.liturgy', '<p>Psalm 150</p>')
             ->where('services.0.can_request_audio', false));
+
+        $older = $this->service('Reguliere dienst', '2025-01-05 10:00', ['youtube_video_id' => $video->id, 'liturgy' => '<p>Schriftlezing: Lukas 2</p>']);
+        $this->get('/prekenarchief?zoek=lucas+2')->assertInertia(fn (Assert $page) => $page
+            ->has('services', 1)
+            ->where('services.0.id', $older->id)
+            ->where('filters.search', 'lucas 2'));
     }
 
     private function privateVideo(array $attributes = []): YouTubeVideo
