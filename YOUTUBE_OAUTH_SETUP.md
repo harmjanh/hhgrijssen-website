@@ -76,6 +76,10 @@ Set `YOUTUBE_AUTOMATION_ENABLED=true` to run these commands automatically. The s
 
 The last three accept `--dry-run`, which only shows what would change, and `--service=<id>` to process a single service.
 
+### Restoring lost services
+
+`php artisan youtube:restore-services` recreates past services that are missing from the agenda, based on the date, time and `Voorganger:` line of the synced videos. It only adds services: it shows a list and asks for confirmation first. Run `youtube:sync` and `app:create-services-command` before it. Use `--from=YYYY-MM-DD` to change the start date (default 2026-01-01) and `--dry-run` to only show the list.
+
 - Services are all items in the agenda 'Kerktijden', and items in 'Erediensten' with a pastor in the title. Titles with 'vereniging' or 'collectemunten' are never services.
 - Funerals and weddings ('Rouwdienst', 'Huwelijksdienst') get an unlisted broadcast. Their visibility is not changed afterwards.
 - A broadcast that already exists at the same start time is linked instead of duplicated.

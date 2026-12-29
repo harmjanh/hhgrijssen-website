@@ -48,7 +48,7 @@ class YouTubeVideo extends Model
 
     public function services()
     {
-        return $this->hasMany(Service::class);
+        return $this->hasMany(Service::class, 'youtube_video_id');
     }
 
     /**
