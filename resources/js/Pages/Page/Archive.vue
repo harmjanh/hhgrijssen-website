@@ -3,6 +3,7 @@ import { Head, router } from '@inertiajs/vue3';
 import NavBar from '@/Components/NavBar.vue';
 import PageFooter from '@/Components/PageFooter.vue';
 import PageTitle from '@/Components/PageTitle.vue';
+import AudioPlayer from '@/Components/AudioPlayer.vue';
 import Toast from '@/Components/Toast.vue';
 import { ref, computed } from 'vue';
 import axios from 'axios';
@@ -47,6 +48,7 @@ const selectedDate = ref(props.filters.date || '');
 const selectedYear = ref(props.filters.year || '');
 const downloadingServiceId = ref(null);
 const toast = ref(null);
+const playingService = ref(null);
 
 const applyFilters = () => {
     const params = {};
@@ -241,16 +243,6 @@ const servicesByYear = computed(() => {
                                 </td>
                                 <td class="whitespace-nowrap py-3.5 pr-6 text-lg">
                                     <div class="flex items-center gap-2">
-                                        <!-- YouTube icon (only for admin users) -->
-                                        <a v-if="isAdmin && service.youtube_video" :href="service.youtube_video.url"
-                                            target="_blank" rel="noopener noreferrer"
-                                            class="text-red-600 hover:text-red-800 transition-colors"
-                                            title="Bekijk op YouTube">
-                                            <svg class="size-6" fill="currentColor" viewBox="0 0 24 24">
-                                                <path
-                                                    d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-                                            </svg>
-                                        </a>
                                         <!-- Download button (only for admin users) -->
                                         <button
                                             v-if="isAdmin && service.youtube_video && service.youtube_video.download_status !== 'completed'"
@@ -270,18 +262,19 @@ const servicesByYear = computed(() => {
                                                 </path>
                                             </svg>
                                         </button>
-                                        <!-- Audio icon (for all users if audio exists) -->
-                                        <a v-if="service.youtube_video && service.youtube_video.has_audio"
-                                            :href="`/audio/${service.id}`"
-                                            class="text-primary-600 hover:text-primary-800 transition-colors"
-                                            title="Luister naar audio">
-                                            <svg class="size-6" fill="currentColor" viewBox="0 0 24 24">
+                                        <!-- Audio link (for all users if audio exists) -->
+                                        <button type="button" v-if="service.youtube_video && service.youtube_video.has_audio"
+                                            @click="playingService = service"
+                                            class="inline-flex items-center gap-1.5 text-base font-semibold text-primary-600 underline-offset-4 transition-colors hover:text-primary-800 hover:underline"
+                                            :aria-label="`Luisteren naar de dienst van ${service.date} om ${service.time}`">
+                                            <svg class="size-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                                 <path
                                                     d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
                                             </svg>
-                                        </a>
+                                            Luisteren
+                                        </button>
                                         <span v-else class="text-base text-gray-500">
-                                            Audio volgt
+                                            Audio opvragen
                                         </span>
                                     </div>
                                 </td>
@@ -305,6 +298,8 @@ const servicesByYear = computed(() => {
     </main>
 
     <PageFooter :pages="pages" />
+
+    <AudioPlayer :service="playingService" @close="playingService = null" />
 
     <Toast :toast="toast" @close="toast = null" />
 </template>

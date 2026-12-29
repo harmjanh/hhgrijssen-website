@@ -384,12 +384,36 @@ class YouTubeAutomationTest extends TestCase
 
         (new DownloadYouTubeVideo($video))->handle();
 
-        $this->assertSame(['audio/-bcdefghijk.mp3'], Storage::disk('youtube')->allFiles());
+        $this->assertSame(['audio/2027-01-07_08-00_ds-w-kos.mp3'], Storage::disk('youtube')->allFiles());
         $this->assertSame([], Storage::disk('local')->allFiles());
-        $this->assertSame('audio/-bcdefghijk.mp3', $video->refresh()->audio_file_path);
+        $this->assertSame('audio/2027-01-07_08-00_ds-w-kos.mp3', $video->refresh()->audio_file_path);
         $this->assertNull($video->video_file_path);
         $this->assertTrue($video->hasAudio());
-        $this->assertSame('mp3-inhoud', $this->get(route('audio.stream', $service))->assertOk()->streamedContent());
+        $this->assertSame('mp3-inhoud', Storage::disk('youtube')->get($video->audio_file_path));
+
+        // De browser speelt de audio af, en kan doorspoelen
+        $response = $this->get(route('audio.stream', $service), ['Range' => 'bytes=4-9'])->assertStatus(206);
+        $this->assertSame('bytes 4-9/10', $response->headers->get('Content-Range'));
+        $this->assertStringStartsWith('inline', $response->headers->get('Content-Disposition'));
+
+        config(['filesystems.disks.youtube.driver' => 's3']);
+        $location = $this->get(route('audio.stream', $service))->assertRedirect()->headers->get('Location');
+        $this->assertStringContainsString('2027-01-07_08-00_ds-w-kos.mp3', $location);
+    }
+
+    public function test_audio_file_is_named_after_the_service(): void
+    {
+        $video = fn (string $id) => YouTubeVideo::create(['youtube_id' => $id, 'url' => 'x', 'title' => 'x']);
+        [$first, $second, $loose] = [$video('aaaaaaaaaaa'), $video('bbbbbbbbbbb'), $video('ccccccccccc')];
+        $this->service('ds. M. van Sligtenhorst - Reguliere dienst', '2026-12-27 18:30', ['youtube_video_id' => $first->id, 'pastor' => 'ds. M. van Sligtenhorst']);
+        $this->service('ds. M. van Sligtenhorst - Reguliere dienst', '2026-12-27 18:30', ['youtube_video_id' => $second->id, 'pastor' => '']);
+
+        $this->assertSame('audio/2026-12-27_18-30_ds-m-van-sligtenhorst.mp3', $first->newAudioPath());
+        $this->assertSame('audio/2026-12-27_18-30_ds-m-van-sligtenhorst.mp3', $second->newAudioPath());
+        $this->assertSame('audio/ccccccccccc.mp3', $loose->newAudioPath());
+
+        $first->update(['audio_file_path' => $first->newAudioPath()]);
+        $this->assertSame('audio/2026-12-27_18-30_ds-m-van-sligtenhorst_bbbbbbbbbbb.mp3', $second->newAudioPath());
     }
 
     public function test_audio_is_shown_in_the_archive(): void

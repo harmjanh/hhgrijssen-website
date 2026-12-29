@@ -344,38 +344,20 @@ class PageController extends Controller
             abort(404, 'Audio bestand niet gevonden');
         }
 
-        // If using S3, stream directly from S3
-        if (config('filesystems.disks.youtube.driver') === 's3') {
-            return response()->streamDownload(function () use ($disk, $audioPath) {
-                $stream = $disk->readStream($audioPath);
-                while (! feof($stream)) {
-                    echo fread($stream, 8192);
-                    flush();
-                }
-                fclose($stream);
-            }, basename($audioPath), [
-                'Content-Type' => 'audio/mpeg',
-                'Content-Disposition' => 'inline; filename="'.basename($audioPath).'"',
-            ]);
-        }
-
-        // Local storage fallback
-        $localPath = $disk->path($audioPath);
-        if (! file_exists($localPath)) {
-            abort(404, 'Audio bestand niet gevonden');
-        }
-
-        return response()->streamDownload(function () use ($localPath) {
-            $stream = fopen($localPath, 'rb');
-            while (! feof($stream)) {
-                echo fread($stream, 8192);
-                flush();
-            }
-            fclose($stream);
-        }, basename($audioPath), [
+        $headers = [
             'Content-Type' => 'audio/mpeg',
             'Content-Disposition' => 'inline; filename="'.basename($audioPath).'"',
-        ]);
+        ];
+
+        // Beide manieren ondersteunen doorspoelen; zonder dat speelt een iPhone de audio niet af
+        if (config('filesystems.disks.youtube.driver') === 's3') {
+            return redirect()->away($disk->temporaryUrl($audioPath, now()->addHours(6), [
+                'ResponseContentType' => $headers['Content-Type'],
+                'ResponseContentDisposition' => $headers['Content-Disposition'],
+            ]));
+        }
+
+        return response()->file($disk->path($audioPath), $headers);
     }
 
     public function home(LoadNewsItemsAction $loadNewsItemsAction)

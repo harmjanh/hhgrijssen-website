@@ -190,7 +190,7 @@ class DownloadYouTubeVideo implements ShouldBeUnique, ShouldQueue
 
     private function store(string $file): string
     {
-        $path = "audio/{$this->video->youtube_id}.mp3";
+        $path = $this->video->newAudioPath();
         $disk = Storage::disk('youtube');
         $stream = fopen($file, 'rb');
 
