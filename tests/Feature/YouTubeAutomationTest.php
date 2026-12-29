@@ -437,9 +437,9 @@ class YouTubeAutomationTest extends TestCase
             $this->assertSame(['unlisted'], $this->appliedVisibilities());
             $this->assertNotNull($video->fresh()->unlisted_since);
 
-            // De eerste keer ziet yt-dlp de wijziging nog niet
-            if (++$attempts === 1) {
-                return Process::result(errorOutput: 'ERROR: Private video.', exitCode: 1);
+            // De eerste keren ziet yt-dlp de wijziging nog niet
+            if (++$attempts <= 2) {
+                return Process::result(errorOutput: ['', 'ERROR: Private video.', 'ERROR: This video is not available'][$attempts], exitCode: 1);
             }
 
             $output = $process->command[array_search('--output', $process->command) + 1];
@@ -450,7 +450,7 @@ class YouTubeAutomationTest extends TestCase
 
         (new DownloadYouTubeVideo($video))->handle();
 
-        $this->assertSame(2, $attempts);
+        $this->assertSame(3, $attempts);
         $this->assertSame(['unlisted', 'private'], $this->appliedVisibilities());
         $this->assertTrue($video->refresh()->hasAudio());
         $this->assertNull($video->unlisted_since);

@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Sleep;
+use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
 
@@ -161,7 +162,7 @@ class DownloadYouTubeVideo implements ShouldBeUnique, ShouldQueue
         $result = Process::timeout(self::PROCESS_TIMEOUT)->run($command);
 
         // Het kan even duren voordat YouTube de nieuwe zichtbaarheid overal toepast
-        for ($attempt = 1; $attempt <= 4 && $this->video->unlisted_since && $this->isPrivateError($result); $attempt++) {
+        for ($attempt = 1; $attempt <= 4 && $this->video->unlisted_since && $this->isAccessError($result); $attempt++) {
             Sleep::for(15)->seconds();
             $result = Process::timeout(self::PROCESS_TIMEOUT)->run($command);
         }
@@ -179,9 +180,12 @@ class DownloadYouTubeVideo implements ShouldBeUnique, ShouldQueue
         return $file;
     }
 
-    private function isPrivateError(ProcessResult $result): bool
+    /**
+     * YouTube gebruikt beide meldingen voor een video die (nog) privé is.
+     */
+    private function isAccessError(ProcessResult $result): bool
     {
-        return $result->failed() && str_contains($result->errorOutput(), 'Private video');
+        return $result->failed() && Str::contains($result->errorOutput(), ['Private video', 'This video is not available']);
     }
 
     private function store(string $file): string
