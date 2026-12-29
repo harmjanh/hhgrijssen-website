@@ -31,6 +31,12 @@ class NewsController extends Controller
                 'created_at', 'updated_at', 'visible_from', 'visible_until',
                 'contact_form_enabled',
             ]),
+            'moreNews' => News::query()
+                ->visible()
+                ->whereKeyNot($news->getKey())
+                ->orderByDesc('updated_at')
+                ->take(4)
+                ->get(['id', 'slug', 'title', 'description', 'image', 'updated_at']),
             'pages' => $this->getPages(),
         ]);
     }

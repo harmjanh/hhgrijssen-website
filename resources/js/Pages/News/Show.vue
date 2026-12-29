@@ -4,6 +4,8 @@ import type { PageProps } from '@/types';
 import NavBar from "@/Components/NavBar.vue";
 import PageFooter from "@/Components/PageFooter.vue";
 import PageTitle from "@/Components/PageTitle.vue";
+import NewsCard from "@/Components/NewsCard.vue";
+import type { NewsSummary } from '@/types/news';
 import { formatNewsDate } from '@/lib/dates';
 import InputError from "@/Components/InputError.vue";
 import InputLabel from "@/Components/InputLabel.vue";
@@ -26,6 +28,7 @@ const props = defineProps<{
         visible_until: string;
         contact_form_enabled: boolean;
     };
+    moreNews: NewsSummary[];
 }>();
 
 const page = usePage<PageProps>();
@@ -60,8 +63,10 @@ const submit = () => {
         </PageTitle>
 
         <div class="site-container pb-20 pt-12 lg:pb-24 lg:pt-16">
+            <!-- Niet bijgesneden: op posters staan vaak gegevens of een QR-code -->
+            <img v-if="newsItem.image" :src="'/storage/' + newsItem.image" alt=""
+                class="mb-10 h-auto max-h-[640px] w-auto max-w-full" />
             <div class="max-w-[720px]">
-        <img v-if="newsItem.image" :src="'/storage/' + newsItem.image" alt="" class="mb-10 h-auto w-full rounded-md" />
         <div class="prose max-w-none text-[19px]/relaxed" v-html="newsItem.content"></div>
 
         <!-- Contactformulier -->
@@ -117,11 +122,20 @@ const submit = () => {
             </form>
         </div>
 
-        <div class="mt-14 border-t border-gray-300 pt-8">
-            <Link :href="route('news.index')" class="site-link text-lg">Alle berichten</Link>
-        </div>
             </div>
         </div>
+
+        <section class="bg-primary-100">
+            <div class="site-container py-16 lg:py-20">
+                <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
+                    <h2 v-if="moreNews.length" class="site-heading">Meer berichten</h2>
+                    <Link :href="route('news.index')" class="site-link text-lg">Alle berichten</Link>
+                </div>
+                <div v-if="moreNews.length" class="mt-8 grid gap-5 lg:grid-cols-2">
+                    <NewsCard v-for="item in moreNews" :key="item.id" :news="item" class="bg-white" />
+                </div>
+            </div>
+        </section>
     </main>
 
     <PageFooter :pages="pages" />
