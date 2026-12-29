@@ -2,6 +2,7 @@
 import { Head } from '@inertiajs/vue3';
 import NavBar from '@/Components/NavBar.vue';
 import PageFooter from '@/Components/PageFooter.vue';
+import PageTitle from '@/Components/PageTitle.vue';
 import AgendaCalendar from '@/Components/Agenda/AgendaCalendar.vue'
 
 defineProps({
@@ -17,24 +18,16 @@ defineProps({
 </script>
 
 <template>
-
     <Head :title="page.title" />
 
     <NavBar :pages="pages" />
 
-    <div class="relative isolate overflow-hidden pt-14">
-        <img :src="'/storage/' + page.header_image" :alt="page.title"
-            class="absolute inset-0 -z-10 size-full object-cover" />
-        <div class="mx-auto max-w-7xl px-6 lg:px-8">
-            <div class="mx-auto max-w-2xl py-32 sm:py-48 lg:py-56">
-            </div>
+    <main>
+        <PageTitle title="Agenda" intro="Kerkdiensten, verenigingen en andere activiteiten van onze gemeente." />
+        <div class="site-container pb-20 pt-12 lg:pb-24 lg:pt-14">
+            <AgendaCalendar />
         </div>
-    </div>
-
-    <div class="mx-auto w-full px-3 py-12 md:w-3/5 md:px-0">
-        <h1 class="mb-6 text-3xl font-bold tracking-tight text-gray-900 text-left">Agenda</h1>
-        <AgendaCalendar />
-    </div>
+    </main>
 
     <PageFooter :pages="pages" />
 </template>

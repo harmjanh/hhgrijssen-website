@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\StoreSolidarityFundAuthorization;
 use App\Http\Requests\SolidarityFundAuthorizationRequest;
 use App\Models\SolidarityFundAuthorization;
+use App\Support\Iban;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
@@ -26,7 +27,7 @@ class SolidarityFundAuthorizationController extends Controller
         ]);
     }
 
-    public function create(): Response
+    public function create(): Response|RedirectResponse
     {
         // Check if user already has an authorization
         $existingAuthorization = SolidarityFundAuthorization::where('user_id', Auth::id())->first();
@@ -78,7 +79,8 @@ class SolidarityFundAuthorizationController extends Controller
         }
 
         return Inertia::render('SolidarityFundAuthorizations/Show', [
-            'authorization' => $solidarityFundAuthorization
+            'authorization' => $solidarityFundAuthorization,
+            'maskedIban' => Iban::masked($solidarityFundAuthorization, 'iban'),
         ]);
     }
 }

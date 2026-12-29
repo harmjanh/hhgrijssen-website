@@ -2,23 +2,29 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\BulkAction;
 use App\Filament\Resources\DeclarationResource\Pages;
 use App\Models\Declaration;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Filament\Forms\Components\Select;
-use Filament\Tables\Actions\BulkAction;
 
 class DeclarationResource extends Resource
 {
     protected static ?string $model = Declaration::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-document-text';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-document-text';
 
     protected static ?string $navigationLabel = 'Declarations';
 
@@ -34,13 +40,13 @@ class DeclarationResource extends Resource
         return $user && $user->role === 'admin';
     }
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Tabs::make('Declaration Details')
+        return $schema
+            ->components([
+                Tabs::make('Declaration Details')
                     ->tabs([
-                        Forms\Components\Tabs\Tab::make('General')
+                        Tab::make('General')
                             ->schema([
                                 Forms\Components\Select::make('user_id')
                                     ->relationship('user', 'name')
@@ -84,7 +90,7 @@ class DeclarationResource extends Resource
                                     ->maxLength(65535)
                                     ->columnSpanFull(),
                             ]),
-                        Forms\Components\Tabs\Tab::make('Attachments')
+                        Tab::make('Attachments')
                             ->schema([
                                 Forms\Components\Repeater::make('attachments')
                                     ->relationship()
@@ -148,13 +154,13 @@ class DeclarationResource extends Resource
                         'rejected' => 'Rejected',
                     ]),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\ViewAction::make(),
+            ->recordActions([
+                EditAction::make(),
+                ViewAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
                 BulkAction::make('updateStatus')
                 ->label('Update Status')

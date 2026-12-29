@@ -1,81 +1,49 @@
 <template>
-    <footer class="bg-white border-t border-gray-900/10">
-        <div class="mx-auto max-w-7xl px-6 pb-8 pt-20 sm:pt-24 lg:px-8 lg:pt-32">
-            <div class="xl:grid xl:grid-cols-3 xl:gap-8">
-                <div class="grid grid-cols-2 gap-8 xl:col-span-2">
-                    <div class="md:grid md:grid-cols-2 md:gap-8">
-                        <div>
-                            <h3 class="text-sm/6 font-semibold text-gray-900">HHG Rijssen</h3>
-                            <ul role="list" class="mt-6 space-y-4">
-                                <li v-for="item in pages" :key="item.title">
-                                    <a :href="'/' + item.slug" class="text-sm/6 text-gray-600 hover:text-gray-900">{{
-                                        item.title }}</a>
-                                </li>
-                            </ul>
-                        </div>
-                        <div class="mt-10 md:mt-0">
-                            <h3 class="text-sm/6 font-semibold text-gray-900">Geschriften</h3>
-                            <ul role="list" class="mt-6 space-y-4">
-                                <li v-for="item in navigation.bible" :key="item.name">
-                                    <a :href="item.href" target="_blank"
-                                        class="text-sm/6 text-gray-600 hover:text-gray-900">{{
-                                            item.name }}</a>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="md:grid md:grid-cols-2 md:gap-8">
-                        <div>
-                            <h3 class="text-sm/6 font-semibold text-gray-900">Overige</h3>
-                            <ul role="list" class="mt-6 space-y-4">
-                                <li v-for="item in navigation.other" :key="item.name">
-                                    <a :href="item.href" target="_blank"
-                                        class="text-sm/6 text-gray-600 hover:text-gray-900">{{
-                                            item.name }}</a>
-                                </li>
-                            </ul>
-                        </div>
-                        <div class="mt-10 md:mt-0">
-                            <h3 class="text-sm/6 font-semibold text-gray-900">Adresgegevens</h3>
-                            <p class="mt-6 text-sm/6 text-gray-600">
-                                HHG Rijssen
-                                <br>
-                                Haarstraat 95
-                                <br>
-                                7462 AL Rijssen
-                                <br>
-                                Tel:<a href="tel:+31643116776">+31 6 43 11 67 76</a>
-                                <br>
-                                <a href="mailto:kerkvoogdij@hhgrijssen.nl">kerkvoogdij@hhgrijssen.nl</a>
-                                <br />
-                                <a href="/dienst-bijwonen#parkeren" target="_blank">Parkeren rondom de kerk</a>
-                            </p>
-                            <!-- <ul role="list" class="mt-6 space-y-4">
-                                <li v-for="item in navigation.legal" :key="item.name">
-                                    <a :href="item.href" class="text-sm/6 text-gray-600 hover:text-gray-900">{{
-                                        item.name }}</a>
-                                </li>
-                            </ul> -->
-                        </div>
-                    </div>
+    <footer class="bg-white text-base/normal">
+        <div class="site-container pb-8 pt-16 lg:pt-[72px]">
+            <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="flex flex-col items-start gap-3">
+                    <h2 class="text-[17px] font-bold">Westerkerk</h2>
+                    <address class="not-italic">Haarstraat 95<br>7462 AL Rijssen</address>
+                    <a href="tel:+31643116776" class="text-primary-600 underline underline-offset-4">+31 6 43 11 67 76</a>
+                    <a href="mailto:kerkvoogdij@hhgrijssen.nl"
+                        class="text-primary-600 underline underline-offset-4">kerkvoogdij@hhgrijssen.nl</a>
+                    <a href="/dienst-bijwonen#parkeren" class="text-primary-600 underline underline-offset-4">Parkeren
+                        rondom de kerk</a>
                 </div>
-                <div class="mt-10 xl:mt-0">
-                    <img src="/images/logo.png" alt="HHG Rijssen">
+                <div class="flex flex-col items-start gap-3">
+                    <h2 class="text-[17px] font-bold">Gemeente</h2>
+                    <a v-for="item in pages" :key="item.slug" :href="'/' + item.slug" class="text-primary-600 hover:underline">{{ item.title }}</a>
+                    <a :href="route('contact.show')" class="text-primary-600 hover:underline">Contact</a>
+                </div>
+                <div class="flex flex-col items-start gap-3">
+                    <h2 class="text-[17px] font-bold">Geschriften</h2>
+                    <a v-for="item in navigation.bible" :key="item.name" :href="item.href" target="_blank"
+                        rel="noopener" class="text-primary-600 hover:underline">{{ item.name }}</a>
+                </div>
+                <div class="flex flex-col items-start gap-3">
+                    <h2 class="text-[17px] font-bold">Overige</h2>
+                    <a v-for="item in navigation.other" :key="item.name" :href="item.href" target="_blank"
+                        rel="noopener" class="text-primary-600 hover:underline">{{ item.name }}</a>
                 </div>
             </div>
             <div
-                class="mt-16 border-t border-gray-900/10 pt-8 sm:mt-20 md:flex md:items-center md:justify-between lg:mt-24">
-                <div class="flex gap-x-6 md:order-2">
+                class="mt-14 flex flex-wrap items-center justify-between gap-x-7 gap-y-4 border-t border-gray-300 pt-6">
+                <div class="flex flex-wrap gap-x-7 gap-y-3">
+                    <span>&copy; {{ new Date().getFullYear() }} HHG Rijssen</span>
+                    <a href="/privacy-verklaring" class="text-primary-600 underline underline-offset-4">Privacyverklaring</a>
+                    <a href="/declaratie" class="text-primary-600 underline underline-offset-4">Declaratie preekbeurt
+                        indienen</a>
+                    <a href="mailto:webmaster@hhgrijssen.nl" class="text-primary-600 underline underline-offset-4">Contact
+                        webmaster</a>
+                </div>
+                <div class="flex gap-x-5">
                     <a v-for="item in navigation.social" :key="item.name" :href="item.href" target="_blank"
-                        class="text-gray-600 hover:text-gray-800">
+                        rel="noopener" class="text-primary-600 hover:text-primary-700">
                         <span class="sr-only">{{ item.name }}</span>
-                        <component :is="item.icon" class="size-6" aria-hidden="true" />
+                        <component :is="item.icon" class="size-7" aria-hidden="true" />
                     </a>
                 </div>
-                <p class="mt-8 text-sm/6 text-gray-600 md:order-1 md:mt-0">&copy; {{ new Date().getFullYear() }} HHG
-                    Rijssen | <a href="/privacy-verklaring">Privacyverklaring</a> | <a href="/declaratie">Declaratie
-                        preekbeurt indienen</a> | <a href="mailto:webmaster@hhgrijssen.nl">Contact webmaster</a>
-                </p>
             </div>
         </div>
     </footer>
@@ -84,10 +52,10 @@
 <script setup>
 import { defineComponent, h } from 'vue'
 
-const props = defineProps({
+defineProps({
     pages: {
         type: Array,
-        required: true,
+        default: () => [],
     },
 });
 

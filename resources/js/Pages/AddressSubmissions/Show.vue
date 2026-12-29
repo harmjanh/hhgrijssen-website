@@ -7,12 +7,10 @@ import { Link } from '@inertiajs/vue3';
 defineProps<{
     submission: {
         id: number;
-        user: {
-            name: string;
-            email: string;
-            phonenumber: string;
-            date_of_birth: string;
-        };
+        name: string;
+        email: string;
+        phone_number: string;
+        date_of_birth: string;
         new_street: string;
         new_number: string;
         new_zipcode: string;
@@ -29,101 +27,137 @@ defineProps<{
 </script>
 
 <template>
-
     <Head title="Adreswijziging Details" />
 
     <AuthenticatedLayout>
         <template #header>
-            <PageHeader 
+            <PageHeader
                 title="Adreswijziging Details"
-                description="Bekijk de details van uw ingediende adreswijziging" 
+                description="Bekijk de details van uw ingediende adreswijziging"
             />
         </template>
 
-        <div class="py-12">
-            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-                <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
-                    <div class="p-6 text-gray-900 dark:text-gray-100">
-                        <div class="flex justify-end mb-4">
-                            <Link :href="route('address-submissions.index')" class="text-primary-500 hover:text-primary-600">
-                                Terug naar overzicht
-                            </Link>
+        <div class="max-w-[860px]">
+            <div>
+                <div class="mb-4 flex justify-end">
+                    <Link
+                        :href="route('address-submissions.index')"
+                        class="site-link"
+                    >
+                        Terug naar overzicht
+                    </Link>
+                </div>
+                <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                    <!-- User Information -->
+                    <div class="border-t-2 border-primary-600 pt-5">
+                        <h3
+                            class="mb-4 text-2xl font-semibold text-primary-600"
+                        >
+                            Uw gegevens
+                        </h3>
+                        <dl class="grid grid-cols-1 gap-2">
+                            <div>
+                                <dt class="text-[17px] font-semibold">Naam</dt>
+                                <dd class="text-lg">
+                                    {{ submission.name }}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt class="text-[17px] font-semibold">Email</dt>
+                                <dd class="text-lg">
+                                    {{ submission.email }}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt class="text-[17px] font-semibold">
+                                    Telefoonnummer
+                                </dt>
+                                <dd class="text-lg">
+                                    {{ submission.phone_number }}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt class="text-[17px] font-semibold">
+                                    Geboortedatum
+                                </dt>
+                                <dd class="text-lg">
+                                    {{
+                                        new Date(
+                                            submission.date_of_birth,
+                                        ).toLocaleDateString('nl-NL')
+                                    }}
+                                </dd>
+                            </div>
+                        </dl>
+                    </div>
+
+                    <!-- Address Information -->
+                    <div class="border-t-2 border-primary-600 pt-5">
+                        <h3
+                            class="mb-4 text-2xl font-semibold text-primary-600"
+                        >
+                            Adresinformatie
+                        </h3>
+                        <div class="mb-4">
+                            <h4 class="mb-1 text-[17px] font-semibold">
+                                Oud Adres
+                            </h4>
+                            <p class="text-lg">
+                                {{ submission.old_street }}
+                                {{ submission.old_number }}<br />
+                                {{ submission.old_zipcode }}
+                                {{ submission.old_city }}
+                            </p>
                         </div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <!-- User Information -->
-                            <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
-                                <h3 class="text-lg font-medium mb-4">Gebruikersinformatie</h3>
-                                <dl class="grid grid-cols-1 gap-2">
-                                    <div>
-                                        <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Naam</dt>
-                                        <dd class="text-sm text-gray-900 dark:text-gray-100">{{ submission.user.name }}
-                                        </dd>
-                                    </div>
-                                    <div>
-                                        <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Email</dt>
-                                        <dd class="text-sm text-gray-900 dark:text-gray-100">{{ submission.user.email }}
-                                        </dd>
-                                    </div>
-                                    <div>
-                                        <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Telefoonnummer
-                                        </dt>
-                                        <dd class="text-sm text-gray-900 dark:text-gray-100">{{
-                                            submission.user.phonenumber }}
-                                        </dd>
-                                    </div>
-                                    <div>
-                                        <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Geboortedatum
-                                        </dt>
-                                        <dd class="text-sm text-gray-900 dark:text-gray-100">
-                                            {{ new Date(submission.user.date_of_birth).toLocaleDateString() }}
-                                        </dd>
-                                    </div>
-                                </dl>
-                            </div>
-
-                            <!-- Address Information -->
-                            <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
-                                <h3 class="text-lg font-medium mb-4">Adresinformatie</h3>
-                                <div class="mb-4">
-                                    <h4 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Oud Adres</h4>
-                                    <p class="text-sm text-gray-900 dark:text-gray-100">
-                                        {{ submission.old_street }} {{ submission.old_number }}<br>
-                                        {{ submission.old_zipcode }} {{ submission.old_city }}
-                                    </p>
-                                </div>
-                                <div>
-                                    <h4 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Nieuw Adres
-                                    </h4>
-                                    <p class="text-sm text-gray-900 dark:text-gray-100">
-                                        {{ submission.new_street }} {{ submission.new_number }}<br>
-                                        {{ submission.new_zipcode }} {{ submission.new_city }}
-                                    </p>
-                                </div>
-                            </div>
-
-                            <!-- Additional Information -->
-                            <div class="md:col-span-2 bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
-                                <h3 class="text-lg font-medium mb-4">Aanvullende Informatie</h3>
-                                <div class="mb-4">
-                                    <h4 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Andere
-                                        Personen</h4>
-                                    <p class="text-sm text-gray-900 dark:text-gray-100">
-                                        {{ submission.other_people || 'Geen andere personen opgegeven' }}
-                                    </p>
-                                </div>
-                                <div>
-                                    <h4 class="text-sm font-medium text-gray-500 dark:text-gray-400 mb-2">Opmerking</h4>
-                                    <p class="text-sm text-gray-900 dark:text-gray-100">
-                                        {{ submission.note || 'Geen opmerkingen' }}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="mt-6 text-sm text-gray-500 dark:text-gray-400">
-                            Aangemaakt op: {{ new Date(submission.created_at).toLocaleString() }}
+                        <div>
+                            <h4 class="mb-1 text-[17px] font-semibold">
+                                Nieuw Adres
+                            </h4>
+                            <p class="text-lg">
+                                {{ submission.new_street }}
+                                {{ submission.new_number }}<br />
+                                {{ submission.new_zipcode }}
+                                {{ submission.new_city }}
+                            </p>
                         </div>
                     </div>
+
+                    <!-- Additional Information -->
+                    <div
+                        class="border-t-2 border-primary-600 pt-5 md:col-span-2"
+                    >
+                        <h3
+                            class="mb-4 text-2xl font-semibold text-primary-600"
+                        >
+                            Aanvullende Informatie
+                        </h3>
+                        <div class="mb-4">
+                            <h4 class="mb-1 text-[17px] font-semibold">
+                                Andere Personen
+                            </h4>
+                            <p class="text-lg">
+                                {{
+                                    submission.other_people ||
+                                    'Geen andere personen opgegeven'
+                                }}
+                            </p>
+                        </div>
+                        <div>
+                            <h4 class="mb-1 text-[17px] font-semibold">
+                                Opmerking
+                            </h4>
+                            <p class="text-lg">
+                                {{ submission.note || 'Geen opmerkingen' }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 text-[17px] text-gray-500">
+                    Aangemaakt op:
+                    {{
+                        new Date(submission.created_at).toLocaleString('nl-NL')
+                    }}
                 </div>
             </div>
         </div>

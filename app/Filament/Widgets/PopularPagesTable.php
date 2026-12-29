@@ -25,6 +25,8 @@ class PopularPagesTable extends BaseWidget
                     ->groupBy('path')
             )
             ->defaultSort('views', 'desc')
+            // Sorteren op id kan niet samen met de groupBy hierboven
+            ->defaultKeySort(false)
             ->columns([
                 Tables\Columns\TextColumn::make('path')
                     ->label('Pagina')

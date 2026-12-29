@@ -1,40 +1,6 @@
-<template>
-    <div>
-        <h2 class="text-pretty text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">
-            Laatste berichten
-        </h2>
-        <div class="mt-6 divide-y divide-gray-100">
-            <article v-for="news in newsItems" :key="news.id"
-                class="group relative isolate flex gap-3 py-4 first:pt-0">
-                <div v-if="news.image" class="relative size-14 shrink-0 overflow-hidden rounded-lg">
-                    <img :src="'/storage/' + news.image" :alt="news.title"
-                        class="size-full bg-gray-50 object-cover" />
-                    <div class="absolute inset-0 rounded-lg ring-1 ring-inset ring-gray-900/10" />
-                </div>
-                <div class="min-w-0 flex-1">
-                    <time :datetime="news.updated_at" class="text-xs text-gray-500">
-                        {{ formatDate(news.updated_at) }}
-                    </time>
-                    <h3 class="mt-0.5 text-sm font-semibold leading-snug text-gray-900 group-hover:text-primary-600">
-                        <a :href="'/nieuws/' + news.slug">
-                            <span class="absolute inset-0" />
-                            {{ news.title }}
-                        </a>
-                    </h3>
-                    <p v-if="news.description" class="mt-1 line-clamp-2 text-xs leading-relaxed text-gray-600">
-                        {{ news.description }}
-                    </p>
-                </div>
-            </article>
-        </div>
-        <a href="/nieuws"
-            class="mt-6 inline-block text-sm font-semibold text-gray-900 hover:text-primary-500">
-            Alle berichten <span aria-hidden="true">→</span>
-        </a>
-    </div>
-</template>
-
 <script setup lang="ts">
+import { formatNewsDate } from '@/lib/dates';
+
 defineProps<{
     newsItems: {
         id: number;
@@ -49,13 +15,30 @@ defineProps<{
         visible_until: string;
     }[];
 }>();
-
-const formatDate = (date: string) => {
-    return new Date(date).toLocaleString('nl-NL', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-    });
-};
-
 </script>
+
+<template>
+    <section class="bg-primary-100">
+        <div class="site-container py-16 lg:py-20">
+            <div class="mb-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
+                <h2 class="site-heading">Laatste berichten</h2>
+                <a href="/nieuws" class="site-link text-lg">Alle berichten</a>
+            </div>
+            <div class="grid gap-5 grid-cols-[repeat(auto-fit,minmax(min(230px,100%),1fr))]">
+                <a v-for="news in newsItems" :key="news.id" :href="'/nieuws/' + news.slug"
+                    class="group flex flex-col gap-1.5 bg-white p-6">
+                    <time :datetime="news.updated_at" class="text-base text-gray-500">
+                        {{ formatNewsDate(news.updated_at) }}
+                    </time>
+                    <h3
+                        class="text-balance text-[22px] font-semibold leading-tight group-hover:text-primary-600 group-hover:underline">
+                        {{ news.title }}
+                    </h3>
+                    <p v-if="news.description" class="mt-1 line-clamp-3 text-base text-gray-500">
+                        {{ news.description }}
+                    </p>
+                </a>
+            </div>
+        </div>
+    </section>
+</template>

@@ -2,22 +2,25 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
 use App\Filament\Resources\CatechesisSeasonResource\Pages;
 use App\Models\CatechesisSeason;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Model;
 
 class CatechesisSeasonResource extends Resource
 {
     protected static ?string $model = CatechesisSeason::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-calendar-days';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-calendar-days';
 
-    protected static ?string $navigationGroup = 'Catechisatie';
+    protected static string | \UnitEnum | null $navigationGroup = 'Catechisatie';
 
     protected static ?string $navigationLabel = 'Seizoenen';
 
@@ -39,10 +42,16 @@ class CatechesisSeasonResource extends Resource
         return $record->registrations()->doesntExist();
     }
 
-    public static function form(Form $form): Form
+    // Filament vraagt rechten voor verwijderen op via deze methode, niet via canDelete()
+    public static function getDeleteAuthorizationResponse(Model $record): Response
     {
-        return $form
-            ->schema([
+        return static::canDelete($record) ? Response::allow() : Response::deny();
+    }
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
                 Forms\Components\TextInput::make('name')
                     ->label('Seizoen')
                     ->placeholder('2026-2027')
@@ -78,11 +87,11 @@ class CatechesisSeasonResource extends Resource
                     ->dateTime('d-m-Y H:i')
                     ->sortable(),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([]);
+            ->toolbarActions([]);
     }
 
     public static function getPages(): array

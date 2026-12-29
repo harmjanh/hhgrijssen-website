@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\StoreDeclaration;
 use App\Http\Requests\StoreDeclarationRequest;
 use App\Models\Declaration;
+use App\Support\Iban;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
@@ -83,6 +84,7 @@ class DeclarationController extends Controller
 
         return Inertia::render('Declarations/Show', [
             'declaration' => $declaration->load('attachments'),
+            'maskedIban' => Iban::masked($declaration, 'bankaccountnumber'),
         ]);
     }
 }

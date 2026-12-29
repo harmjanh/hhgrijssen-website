@@ -24,114 +24,167 @@ defineProps<{
 </script>
 
 <template>
-
     <Head title="Machtigingen De Zaaier" />
 
     <AuthenticatedLayout>
         <template #header>
-            <PageHeader title="Machtigingen De Zaaier"
-                description="Overzicht van uw ingediende machtigingen voor De Zaaier" />
+            <PageHeader
+                title="Machtigingen De Zaaier"
+                description="Overzicht van uw ingediende machtigingen voor De Zaaier"
+            />
         </template>
 
-        <div class="py-12">
-            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-                <div v-if="!hasAuthorization" class="mb-6 flex justify-end">
-                    <Link :href="route('zaaier-authorizations.create')">
+        <div>
+            <div v-if="!hasAuthorization" class="mb-6 flex justify-end">
+                <Link :href="route('zaaier-authorizations.create')">
+                    <PrimaryButton> Nieuwe Machtiging </PrimaryButton>
+                </Link>
+            </div>
+
+            <div v-if="authorizations.data.length === 0">
+                <div class="text-center">
+                    <p class="mb-4 text-gray-500">
+                        Hier kunt u een machtiging afgeven, als u nog niet
+                        eerder een machtiging hebt afgegeven'
+                    </p>
+                    <Link
+                        v-if="!hasAuthorization"
+                        :href="route('zaaier-authorizations.create')"
+                    >
                         <PrimaryButton>
-                            Nieuwe Machtiging
+                            Eerste Machtiging Indienen
                         </PrimaryButton>
                     </Link>
                 </div>
+            </div>
 
-                <div v-if="authorizations.data.length === 0"
-                    class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
-                    <div class="p-6 text-gray-900 dark:text-gray-100 text-center">
-                        <p class="text-gray-500 dark:text-gray-400 mb-4">Hier kunt u een machtiging afgeven, als u nog
-                            niet
-                            eerder een machtiging hebt afgegeven'</p>
-                        <Link v-if="!hasAuthorization" :href="route('zaaier-authorizations.create')">
-                            <PrimaryButton>
-                                Eerste Machtiging Indienen
-                            </PrimaryButton>
-                        </Link>
+            <div v-else>
+                <div>
+                    <div class="overflow-x-auto">
+                        <table class="portal-table w-full">
+                            <thead class="border-b-2 border-primary-600">
+                                <tr>
+                                    <th
+                                        scope="col"
+                                        class="py-3 pr-6 text-left text-[17px] font-semibold text-gray-900"
+                                    >
+                                        Naam
+                                    </th>
+                                    <th
+                                        scope="col"
+                                        class="py-3 pr-6 text-left text-[17px] font-semibold text-gray-900"
+                                    >
+                                        Adres
+                                    </th>
+                                    <th
+                                        scope="col"
+                                        class="py-3 pr-6 text-left text-[17px] font-semibold text-gray-900"
+                                    >
+                                        Datum Machtiging
+                                    </th>
+                                    <th
+                                        scope="col"
+                                        class="py-3 pr-6 text-left text-[17px] font-semibold text-gray-900"
+                                    >
+                                        Ingediend op
+                                    </th>
+                                    <th
+                                        scope="col"
+                                        class="py-3 pr-6 text-left text-[17px] font-semibold text-gray-900"
+                                    >
+                                        Acties
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-300">
+                                <tr
+                                    v-for="authorization in authorizations.data"
+                                    :key="authorization.id"
+                                >
+                                    <td
+                                        data-label="Naam"
+                                        class="py-4 pr-6 text-[17px]"
+                                    >
+                                        <div class="text-[17px] font-semibold">
+                                            {{ authorization.name }}
+                                        </div>
+                                        <div class="text-[17px] text-gray-500">
+                                            {{ authorization.initials }}
+                                        </div>
+                                    </td>
+                                    <td
+                                        data-label="Adres"
+                                        class="py-4 pr-6 text-[17px]"
+                                    >
+                                        <div class="text-lg">
+                                            {{ authorization.street }}
+                                        </div>
+                                        <div class="text-[17px] text-gray-500">
+                                            {{ authorization.zipcode }}
+                                            {{ authorization.city }}
+                                        </div>
+                                    </td>
+                                    <td
+                                        data-label="Datum Machtiging"
+                                        class="py-4 pr-6 text-[17px]"
+                                    >
+                                        {{
+                                            new Date(
+                                                authorization.submission_date,
+                                            ).toLocaleDateString('nl-NL')
+                                        }}
+                                    </td>
+                                    <td
+                                        data-label="Ingediend op"
+                                        class="py-4 pr-6 text-[17px]"
+                                    >
+                                        {{
+                                            new Date(
+                                                authorization.created_at,
+                                            ).toLocaleDateString('nl-NL')
+                                        }}
+                                    </td>
+                                    <td
+                                        class="py-4 text-right text-[17px] whitespace-nowrap"
+                                    >
+                                        <Link
+                                            :href="
+                                                route(
+                                                    'zaaier-authorizations.show',
+                                                    authorization.id,
+                                                )
+                                            "
+                                            class="site-link"
+                                        >
+                                            Details
+                                        </Link>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
-                </div>
 
-                <div v-else class="bg-white dark:bg-gray-800 overflow-hidden shadow-sm sm:rounded-lg">
-                    <div class="p-6 text-gray-900 dark:text-gray-100">
-                        <div class="overflow-x-auto">
-                            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                                <thead class="bg-gray-50 dark:bg-gray-700">
-                                    <tr>
-                                        <th scope="col"
-                                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                                            Naam
-                                        </th>
-                                        <th scope="col"
-                                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                                            Adres
-                                        </th>
-                                        <th scope="col"
-                                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                                            Datum Machtiging
-                                        </th>
-                                        <th scope="col"
-                                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                                            Ingediend op
-                                        </th>
-                                        <th scope="col"
-                                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                                            Acties
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                                    <tr v-for="authorization in authorizations.data" :key="authorization.id">
-                                        <td class="px-6 py-4 whitespace-nowrap">
-                                            <div class="text-sm font-medium text-gray-900 dark:text-gray-100">
-                                                {{ authorization.name }}
-                                            </div>
-                                            <div class="text-sm text-gray-500 dark:text-gray-400">
-                                                {{ authorization.initials }}
-                                            </div>
-                                        </td>
-                                        <td class="px-6 py-4 whitespace-nowrap">
-                                            <div class="text-sm text-gray-900 dark:text-gray-100">
-                                                {{ authorization.street }}
-                                            </div>
-                                            <div class="text-sm text-gray-500 dark:text-gray-400">
-                                                {{ authorization.zipcode }} {{ authorization.city }}
-                                            </div>
-                                        </td>
-                                        <td
-                                            class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                                            {{ new Date(authorization.submission_date).toLocaleDateString('nl-NL') }}
-                                        </td>
-                                        <td
-                                            class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                                            {{ new Date(authorization.created_at).toLocaleDateString('nl-NL') }}
-                                        </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                            <Link :href="route('zaaier-authorizations.show', authorization.id)"
-                                                class="text-primary-500 dark:text-primary-400 hover:text-primary-600 dark:hover:text-primary-300">
-                                                Details
-                                            </Link>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <!-- Pagination -->
-                        <div class="mt-4 flex justify-center" v-if="authorizations.last_page > 1">
-                            <Link v-for="page in authorizations.last_page" :key="page"
-                                :href="route('zaaier-authorizations.index', { page })" :class="{
-                                    'bg-gray-800 dark:bg-gray-200 text-white dark:text-gray-800': page === authorizations.current_page,
-                                    'text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700': page !== authorizations.current_page
-                                }" class="px-4 py-2 mx-1 rounded-md">
-                                {{ page }}
-                            </Link>
-                        </div>
+                    <!-- Pagination -->
+                    <div
+                        class="mt-4 flex justify-center"
+                        v-if="authorizations.last_page > 1"
+                    >
+                        <Link
+                            v-for="page in authorizations.last_page"
+                            :key="page"
+                            :href="
+                                route('zaaier-authorizations.index', { page })
+                            "
+                            :class="{
+                                'bg-primary-600 text-white':
+                                    page === authorizations.current_page,
+                                'text-primary-600 hover:bg-primary-100':
+                                    page !== authorizations.current_page,
+                            }"
+                            class="mx-1 rounded-md px-4 py-2 font-medium"
+                        >
+                            {{ page }}
+                        </Link>
                     </div>
                 </div>
             </div>

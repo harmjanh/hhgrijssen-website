@@ -8,6 +8,7 @@ import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import NavBar from '@/Components/NavBar.vue';
 import PageFooter from '@/Components/PageFooter.vue';
+import PageTitle from '@/Components/PageTitle.vue';
 
 defineProps<{
     pages: Array<{ id: number; title: string; slug: string }>;
@@ -64,20 +65,16 @@ const submit = () => {
 
     <NavBar :pages="pages" />
 
-    <div class="mx-auto w-3/5 py-12">
-        <h1 class="mb-6 text-3xl font-bold tracking-tight text-gray-900 text-left">Declaratie Indienen</h1>
+    <main>
+        <PageTitle title="Declaratie indienen"
+            intro="Vul het onderstaande formulier in om een declaratie in te dienen voor uw preekbeurt. U ontvangt een bevestigingsmail na het indienen." />
 
-        <div class="mb-6">
-            <p class="text-gray-700 text-lg/8">
-                Vul het onderstaande formulier in om een declaratie in te dienen voor uw preekbeurt.
-                U ontvangt een bevestigingsmail na het indienen.
-            </p>
-        </div>
-
-        <form @submit.prevent="submit" class="space-y-6">
+        <div class="site-container pb-20 pt-12 lg:pb-24 lg:pt-16">
+            <div class="max-w-5xl">
+                <form @submit.prevent="submit" class="space-y-10">
             <!-- Personal Information -->
             <div>
-                <h4 class="text-md font-medium text-gray-900 mb-4">Persoonlijke Gegevens</h4>
+                <h2 class="mb-4 text-[26px] font-semibold leading-tight text-primary-600">Persoonlijke Gegevens</h2>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     <div>
                         <InputLabel for="name" value="Naam *" />
@@ -126,7 +123,7 @@ const submit = () => {
 
             <!-- Service Information -->
             <div>
-                <h4 class="text-md font-medium text-gray-900 mb-4">Dienst Informatie</h4>
+                <h2 class="mb-4 text-[26px] font-semibold leading-tight text-primary-600">Dienst Informatie</h2>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                     <div>
                         <InputLabel for="date_of_service" value="Datum van dienst *" />
@@ -159,21 +156,21 @@ const submit = () => {
             </div>
 
             <!-- Calculation Summary -->
-            <div class="bg-gray-50 p-4 rounded-lg">
-                <h4 class="text-md font-medium text-gray-900 mb-4">Declaratie Overzicht</h4>
-                <div class="space-y-2">
+            <div class="rounded-md bg-primary-100 p-6">
+                <h2 class="mb-4 text-[26px] font-semibold leading-tight text-primary-600">Declaratie Overzicht</h2>
+                <div class="space-y-2 text-lg">
                     <div class="flex justify-between">
-                        <span class="text-gray-600">Aantal diensten:</span>
+                        <span class="text-gray-500">Aantal diensten:</span>
                         <span class="font-medium">{{ numberOfTimeslots }} x €{{
                             TIMESLOT_PRICE.toFixed(2)
                         }}</span>
                     </div>
                     <div class="flex justify-between">
-                        <span class="text-gray-600">Totaal diensten:</span>
+                        <span class="text-gray-500">Totaal diensten:</span>
                         <span class="font-medium">€{{ timeslotTotal.toFixed(2) }}</span>
                     </div>
                     <div class="flex justify-between">
-                        <span class="text-gray-600">Kilometers ({{ form.kilometers }} km):</span>
+                        <span class="text-gray-500">Kilometers ({{ form.kilometers }} km):</span>
                         <span class="font-medium">€{{ kilometerTotal.toFixed(2) }}</span>
                     </div>
                     <div class="flex justify-between border-t border-gray-200 pt-2">
@@ -184,13 +181,15 @@ const submit = () => {
                 </div>
             </div>
 
-            <div class="flex items-center justify-end">
-                <PrimaryButton class="ml-4" :disabled="form.processing">
+            <div class="flex items-center justify-start">
+                <PrimaryButton :disabled="form.processing">
                     Declaratie Indienen
                 </PrimaryButton>
             </div>
         </form>
-    </div>
+            </div>
+        </div>
+    </main>
 
     <PageFooter :pages="pages" />
 </template>

@@ -2,12 +2,16 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Actions\ViewAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
 use App\Enums\CatechesisGroup;
 use App\Filament\Resources\CatechesisRegistrationResource\Pages;
 use App\Models\CatechesisRegistration;
 use App\Models\CatechesisSeason;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -17,9 +21,9 @@ class CatechesisRegistrationResource extends Resource
 {
     protected static ?string $model = CatechesisRegistration::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-academic-cap';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-academic-cap';
 
-    protected static ?string $navigationGroup = 'Catechisatie';
+    protected static string | \UnitEnum | null $navigationGroup = 'Catechisatie';
 
     protected static ?string $navigationLabel = 'Inschrijvingen';
 
@@ -36,10 +40,10 @@ class CatechesisRegistrationResource extends Resource
         return $user && $user->role === 'admin';
     }
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Forms\Components\Select::make('season_id')
                     ->label('Seizoen')
                     ->relationship('season', 'name')
@@ -115,13 +119,13 @@ class CatechesisRegistrationResource extends Resource
                     ->label('Groep')
                     ->options(CatechesisGroup::options()),
             ])
-            ->actions([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                ViewAction::make(),
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ])
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('season'));

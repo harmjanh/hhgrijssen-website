@@ -1,10 +1,10 @@
+import type { PageProps } from '@/types';
 import { createInertiaApp } from '@inertiajs/vue3';
 import createServer from '@inertiajs/vue3/server';
 import { renderToString } from '@vue/server-renderer';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createSSRApp, DefineComponent, h } from 'vue';
-import { ZiggyVue } from '../../vendor/tightenco/ziggy';
-import type { PageProps } from '@/types';
+import { route as ziggyRoute, ZiggyVue } from '../../vendor/tightenco/ziggy';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -20,12 +20,24 @@ createServer((page) =>
             ),
         setup({ App, props, plugin }) {
             const ziggy = (page.props as unknown as PageProps).ziggy;
+            const config = { ...ziggy, location: new URL(ziggy.location) };
+
+            // In de browser zet @routes route() op window; hier bestaat dat niet
+            globalThis.route = ((
+                name?: string,
+                params?: any,
+                absolute?: boolean,
+            ) =>
+                ziggyRoute(
+                    name as string,
+                    params,
+                    absolute,
+                    config,
+                )) as typeof globalThis.route;
+
             return createSSRApp({ render: () => h(App, props) })
                 .use(plugin)
-                .use(ZiggyVue, {
-                    ...ziggy,
-                    location: new URL(ziggy.location),
-                });
+                .use(ZiggyVue, config);
         },
     }),
 );

@@ -35,11 +35,11 @@ const formatAmount = (amount: number) => {
 const getStatusColor = (status: Declaration['status']) => {
     switch (status) {
         case 'approved':
-            return 'bg-green-100 text-green-800';
+            return 'bg-primary-100 text-primary-700';
         case 'rejected':
-            return 'bg-red-100 text-red-800';
+            return 'bg-red-50 text-red-700';
         default:
-            return 'bg-yellow-100 text-yellow-800';
+            return 'bg-gray-100 text-gray-700';
     }
 };
 
@@ -58,69 +58,93 @@ const getStatusText = (status: Declaration['status']) => {
 <template>
     <AuthenticatedLayout>
         <template #header>
-            <PageHeader title="Mijn declaraties" description="Overzicht van al uw ingediende declaraties" />
+            <PageHeader
+                title="Mijn declaraties"
+                description="Overzicht van al uw ingediende declaraties"
+            />
         </template>
 
-        <div class="py-12">
-            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                    <div class="p-6 text-gray-900">
-                        <div class="flex justify-end mb-4">
-                            <Link :href="route('declarations.create')">
-                                <PrimaryButton>
-                                    Nieuwe declaratie
-                                </PrimaryButton>
-                            </Link>
-                        </div>
+        <div>
+            <div class="mb-4 flex justify-end">
+                <Link :href="route('declarations.create')">
+                    <PrimaryButton> Nieuwe declaratie </PrimaryButton>
+                </Link>
+            </div>
 
-                        <div v-if="declarations.length === 0" class="text-center py-8">
-                            <p class="text-gray-500">U heeft nog geen declaraties ingediend.</p>
-                        </div>
-                        <div v-else class="overflow-x-auto">
-                            <table class="min-w-full divide-y divide-gray-200">
-                                <thead class="bg-gray-50">
-                                    <tr>
-                                        <th scope="col"
-                                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                            Datum
-                                        </th>
-                                        <th scope="col"
-                                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                            Bedrag
-                                        </th>
-                                        <th scope="col"
-                                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                            Status
-                                        </th>
+            <div v-if="declarations.length === 0">
+                <p class="text-gray-500">
+                    U heeft nog geen declaraties ingediend.
+                </p>
+            </div>
+            <div v-else class="overflow-x-auto">
+                <table class="portal-table w-full">
+                    <thead class="border-b-2 border-primary-600">
+                        <tr>
+                            <th
+                                scope="col"
+                                class="py-3 pr-6 text-left text-[17px] font-semibold text-gray-900"
+                            >
+                                Datum
+                            </th>
+                            <th
+                                scope="col"
+                                class="py-3 pr-6 text-left text-[17px] font-semibold text-gray-900"
+                            >
+                                Bedrag
+                            </th>
+                            <th
+                                scope="col"
+                                class="py-3 pr-6 text-left text-[17px] font-semibold text-gray-900"
+                            >
+                                Status
+                            </th>
 
-                                        <th scope="col" class="relative px-6 py-3">
-                                            <span class="sr-only">Bekijken</span>
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody class="bg-white divide-y divide-gray-200">
-                                    <tr v-for="declaration in declarations" :key="declaration.id">
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                            {{ formatDate(declaration.created_at) }}
-                                        </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                            {{ formatAmount(declaration.amount) }}
-                                        </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                            {{ getStatusText(declaration.status) }}
-                                        </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                            <Link :href="route('declarations.show', declaration.id)"
-                                                class="text-primary-600 hover:text-primary-900">
-                                                Bekijken
-                                            </Link>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
+                            <th scope="col" class="relative py-3">
+                                <span class="sr-only">Bekijken</span>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-300">
+                        <tr
+                            v-for="declaration in declarations"
+                            :key="declaration.id"
+                        >
+                            <td
+                                data-label="Datum"
+                                class="py-4 pr-6 text-[17px]"
+                            >
+                                {{ formatDate(declaration.created_at) }}
+                            </td>
+                            <td
+                                data-label="Bedrag"
+                                class="py-4 pr-6 text-[17px]"
+                            >
+                                {{ formatAmount(declaration.amount) }}
+                            </td>
+                            <td
+                                data-label="Status"
+                                class="py-4 pr-6 text-[17px]"
+                            >
+                                {{ getStatusText(declaration.status) }}
+                            </td>
+                            <td
+                                class="py-4 text-right text-[17px] whitespace-nowrap"
+                            >
+                                <Link
+                                    :href="
+                                        route(
+                                            'declarations.show',
+                                            declaration.id,
+                                        )
+                                    "
+                                    class="site-link"
+                                >
+                                    Bekijken
+                                </Link>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </div>
     </AuthenticatedLayout>

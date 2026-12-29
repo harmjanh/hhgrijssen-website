@@ -10,6 +10,7 @@ import NumberInput from '@/Components/NumberInput.vue';
 import TextArea from '@/Components/TextArea.vue';
 import NavBar from '@/Components/NavBar.vue';
 import PageFooter from '@/Components/PageFooter.vue';
+import PageTitle from '@/Components/PageTitle.vue';
 
 const props = defineProps<{
     pages: Array<{ id: number; title: string; slug: string }>;
@@ -66,12 +67,12 @@ const submit = () => {
 
     <NavBar :pages="pages" />
 
-    <div class="mx-auto max-w-3xl px-6 py-12 lg:px-8">
-        <h1 class="mb-6 text-3xl font-bold tracking-tight text-gray-900 text-center">
-            Snoep- en stroopwafelactie
-        </h1>
+    <main>
+        <PageTitle title="Snoep- en stroopwafelactie" />
 
-        <div class="mb-10 space-y-6 text-gray-700 leading-relaxed">
+        <div class="site-container pb-20 pt-12 lg:pb-24 lg:pt-16">
+            <div class="max-w-3xl">
+                <div class="mb-10 space-y-6 text-lg leading-relaxed">
             <p>
                 Iets lekkers voor bij de koffie, voor in de auto of om uit te delen — én meteen een goede
                 aanleiding om elkaar weer te ontmoeten op de jeugd- en gemeentedag. Bestellen kan tot en met
@@ -79,30 +80,30 @@ const submit = () => {
             </p>
 
             <div>
-                <h2 class="text-xl font-semibold text-gray-900 mb-4">Dit kun je bestellen</h2>
+                <h2 class="mb-4 text-[26px] font-semibold leading-tight text-primary-600">Dit kun je bestellen</h2>
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <div class="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
-                        <h3 class="font-semibold text-gray-900">
+                    <div class="border-t-2 border-primary-600 pt-4">
+                        <h3 class="text-xl font-semibold">
                             {{ units.snoeprollen_per_order }} snoeprollen — {{ formatPrice(prices.snoeprollen) }}
                         </h3>
-                        <p class="mt-2 text-sm text-gray-600">
+                        <p class="mt-2 text-base text-gray-500">
                             Een hele zak vol. Lekker thuis, op verjaardagen of om iemand mee te verrassen.
                         </p>
                     </div>
-                    <div class="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
-                        <h3 class="font-semibold text-gray-900">
+                    <div class="border-t-2 border-primary-600 pt-4">
+                        <h3 class="text-xl font-semibold">
                             {{ units.stroopwafels_packages_per_order }} pakjes Markus stroopwafel — {{
                                 formatPrice(prices.stroopwafels) }}
                         </h3>
-                        <p class="mt-2 text-sm text-gray-600">
+                        <p class="mt-2 text-base text-gray-500">
                             Vers van Markus uit Gouda — bekende kwaliteit voor bij de koffie of thee.
                         </p>
                     </div>
                 </div>
             </div>
 
-            <div class="rounded-xl bg-amber-50 border border-amber-200 p-6">
-                <h2 class="text-xl font-semibold text-amber-900 mb-2">Wanneer haal je het op?</h2>
+            <div class="rounded-md bg-primary-100 p-6">
+                <h2 class="text-xl font-semibold text-primary-600 mb-2">Wanneer haal je het op?</h2>
                 <p>
                     Op zaterdag <strong>29 augustus</strong> tijdens de jeugd- en gemeentedag,
                     <strong>Plasdijk 18</strong> in Markelo. Een gezellige ochtend voor de hele gemeente,
@@ -110,7 +111,7 @@ const submit = () => {
                 </p>
             </div>
 
-            <p class="text-sm text-gray-600">
+            <p class="text-base text-gray-500">
                 Na het plaatsen van uw bestelling betaalt u veilig online via iDEAL of een andere betaalmethode.
             </p>
         </div>
@@ -121,7 +122,7 @@ const submit = () => {
 
         <form @submit.prevent="submit" class="space-y-8">
             <div>
-                <h2 class="text-lg font-medium text-gray-900 mb-4">Uw gegevens</h2>
+                <h2 class="mb-4 text-[26px] font-semibold leading-tight text-primary-600">Uw gegevens</h2>
                 <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
                     <div>
                         <InputLabel for="name" value="Naam *" />
@@ -142,8 +143,8 @@ const submit = () => {
             </div>
 
             <div>
-                <h2 class="text-lg font-medium text-gray-900 mb-4">Uw bestelling</h2>
-                <p class="mb-4 text-sm text-gray-600">
+                <h2 class="mb-4 text-[26px] font-semibold leading-tight text-primary-600">Uw bestelling</h2>
+                <p class="mb-4 text-base text-gray-500">
                     Geef per product aan hoeveel bestellingen u wilt (bijv. 2 = twee keer het pakket).
                 </p>
                 <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -186,16 +187,16 @@ const submit = () => {
                 <TextInput id="website" type="text" v-model="form.website" tabindex="-1" autocomplete="off" />
             </div>
 
-            <div class="rounded-lg bg-gray-50 border border-gray-200 p-4">
-                <div class="flex justify-between text-sm text-gray-600" v-if="form.snoeprollen_quantity > 0">
+            <div class="rounded-md bg-primary-100 p-6">
+                <div class="flex justify-between text-base text-gray-500" v-if="form.snoeprollen_quantity > 0">
                     <span>Snoeprollen ({{ form.snoeprollen_quantity }}×)</span>
                     <span>{{ formatPrice(snoeprollenTotal) }}</span>
                 </div>
-                <div class="flex justify-between text-sm text-gray-600 mt-1" v-if="form.stroopwafels_quantity > 0">
+                <div class="flex justify-between text-base text-gray-500 mt-1" v-if="form.stroopwafels_quantity > 0">
                     <span>Markus stroopwafel ({{ form.stroopwafels_quantity }}×)</span>
                     <span>{{ formatPrice(stroopwafelsTotal) }}</span>
                 </div>
-                <div class="flex justify-between text-sm text-gray-600 mt-1">
+                <div class="flex justify-between text-base text-gray-500 mt-1">
                     <span>Betaalkosten</span>
                     <span>{{ formatPrice(prices.payment_fee) }}</span>
                 </div>
@@ -206,13 +207,15 @@ const submit = () => {
                 </div>
             </div>
 
-            <div class="flex justify-end">
+            <div class="flex justify-start">
                 <PrimaryButton :disabled="form.processing || !canSubmit">
                     Naar betaling
                 </PrimaryButton>
             </div>
         </form>
-    </div>
+            </div>
+        </div>
+    </main>
 
     <PageFooter :pages="pages" />
 </template>

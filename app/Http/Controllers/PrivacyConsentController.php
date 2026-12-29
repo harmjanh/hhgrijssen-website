@@ -26,7 +26,7 @@ class PrivacyConsentController extends Controller
         ]);
     }
 
-    public function create(): Response
+    public function create(): Response|RedirectResponse
     {
         // Check if user already has a consent
         $existingConsent = PrivacyConsent::where('user_id', Auth::id())->first();

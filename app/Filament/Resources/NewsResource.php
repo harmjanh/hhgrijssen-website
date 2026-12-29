@@ -2,14 +2,19 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Actions\EditAction;
+use Filament\Actions\ReplicateAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
 use App\Filament\Resources\NewsResource\Pages;
 use App\Models\News;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Resources\Resource;
 use Filament\Tables;
-use Filament\Tables\Actions\ReplicateAction;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -21,7 +26,7 @@ class NewsResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'title';
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-rectangle-stack';
 
     /**
      * Check if the user can view any records.
@@ -34,13 +39,13 @@ class NewsResource extends Resource
         return $user && $user->role === 'admin';
     }
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
-                Forms\Components\Tabs::make('News Details')
+        return $schema
+            ->components([
+                Tabs::make('News Details')
                     ->tabs([
-                        Forms\Components\Tabs\Tab::make('General')
+                        Tab::make('General')
                             ->schema([
                                 Forms\Components\TextInput::make('title')
                                     ->required()
@@ -82,7 +87,7 @@ class NewsResource extends Resource
                                     ->nullable()
                                     ->maxLength(255),
                             ]),
-                        Forms\Components\Tabs\Tab::make('Content')
+                        Tab::make('Content')
                             ->schema([
                                 Forms\Components\RichEditor::make('content')
                                     ->nullable(),
@@ -120,8 +125,8 @@ class NewsResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
                 ReplicateAction::make('copy')
                     ->label('Kopieer')
                     ->excludeAttributes(['slug'])
@@ -135,9 +140,9 @@ class NewsResource extends Resource
                     })
                     ->successRedirectUrl(fn (Model $replica): string => static::getUrl('edit', ['record' => $replica])),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }

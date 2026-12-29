@@ -7,7 +7,7 @@ use Filament\Widgets\ChartWidget;
 
 class VisitsChart extends ChartWidget
 {
-    protected static ?string $heading = 'Bezoeken per dag (afgelopen 30 dagen)';
+    protected ?string $heading = 'Bezoeken per dag (afgelopen 30 dagen)';
 
     protected static ?int $sort = 1;
 

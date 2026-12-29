@@ -2,24 +2,36 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Resources\Pages\EditRecord;
+use Filament\Actions\ViewAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\Action;
+use Carbon\Carbon;
+use Closure;
 use App\Exports\ServicesExport;
 use App\Filament\Resources\ServiceResource\Pages;
 use App\Models\Service;
 use App\Models\AgendaItem;
 use Filament\Forms;
-use Filament\Forms\Form;
-use Filament\Forms\Set;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Maatwebsite\Excel\Facades\Excel;
 
 class ServiceResource extends Resource
 {
     protected static ?string $model = Service::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-calendar-days';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-calendar-days';
 
     protected static ?string $navigationLabel = 'Services';
 
@@ -49,11 +61,22 @@ class ServiceResource extends Resource
         return $user && $user->role === 'admin';
     }
 
-    public static function form(Form $form): Form
+    // Filament vraagt rechten voor verwijderen op via deze methodes, niet via canDelete()
+    public static function getDeleteAuthorizationResponse(Model $record): Response
     {
-        return $form
-            ->schema([
-                Forms\Components\Section::make('Service Details')
+        return static::canDelete($record) ? Response::allow() : Response::deny();
+    }
+
+    public static function getDeleteAnyAuthorizationResponse(): Response
+    {
+        return auth()->user()?->role === 'admin' ? Response::allow() : Response::deny();
+    }
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                Section::make('Service Details')
                     ->schema([
                         Forms\Components\Select::make('agenda_item_id')
                             ->label('Agenda Item')
@@ -101,7 +124,7 @@ class ServiceResource extends Resource
                     ])
                     ->columns(2),
 
-                Forms\Components\Section::make('Service Information')
+                Section::make('Service Information')
                     ->schema([
                         Forms\Components\RichEditor::make('liturgy')
                             ->label('Liturgy / Order of Service')
@@ -147,7 +170,7 @@ class ServiceResource extends Resource
                     ])
                     ->columns(1),
 
-                Forms\Components\Section::make('Bestanden')
+                Section::make('Bestanden')
                     ->schema([
                         Forms\Components\Repeater::make('files')
                             ->relationship()
@@ -169,7 +192,7 @@ class ServiceResource extends Resource
                             ->addActionLabel('Bestand toevoegen')
                             ->columnSpanFull(),
                     ])
-                    ->visible(fn ($livewire) => $livewire instanceof \Filament\Resources\Pages\EditRecord),
+                    ->visible(fn ($livewire) => $livewire instanceof EditRecord),
             ]);
     }
 
@@ -275,21 +298,21 @@ class ServiceResource extends Resource
                         });
                     }),
             ])
-            ->actions([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+            ->recordActions([
+                ViewAction::make(),
+                EditAction::make(),
+                DeleteAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ])
             ->headerActions([
-                Tables\Actions\Action::make('export')
+                Action::make('export')
                     ->label('Export naar Excel')
                     ->icon('heroicon-o-arrow-down-tray')
-                    ->form([
+                    ->schema([
                         Forms\Components\DatePicker::make('date_from')
                             ->label('Van datum')
                             ->required()
@@ -307,7 +330,7 @@ class ServiceResource extends Resource
                         $dateUntil = $data['date_until'];
 
                         $export = new ServicesExport($dateFrom, $dateUntil);
-                        $filename = 'diensten_' . \Carbon\Carbon::parse($dateFrom)->format('Y-m-d') . '_' . \Carbon\Carbon::parse($dateUntil)->format('Y-m-d') . '.xlsx';
+                        $filename = 'diensten_' . Carbon::parse($dateFrom)->format('Y-m-d') . '_' . Carbon::parse($dateUntil)->format('Y-m-d') . '.xlsx';
 
                         return Excel::download($export, $filename);
                     })
@@ -344,7 +367,7 @@ class ServiceResource extends Resource
             ->orderBy('agenda_items.start_date', 'desc');
     }
 
-    public static function resolveRecordRouteBinding($key): ?Service
+    public static function resolveRecordRouteBinding(int|string $key, ?Closure $modifyQuery = null): ?Service
     {
         // Don't use the join when resolving a single record to avoid ambiguous id column
         return parent::getEloquentQuery()

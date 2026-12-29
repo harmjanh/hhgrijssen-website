@@ -2,11 +2,14 @@
 
 namespace App\Filament\Resources;
 
+use Filament\Schemas\Schema;
+use Filament\Actions\EditAction;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteBulkAction;
 use App\Filament\Resources\PickupMomentResource\Pages;
 use App\Filament\Resources\PickupMomentResource\RelationManagers;
 use App\Models\PickupMoment;
 use Filament\Forms;
-use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -17,7 +20,7 @@ class PickupMomentResource extends Resource
 {
     protected static ?string $model = PickupMoment::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-calendar';
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-calendar';
     
     protected static ?string $navigationLabel = 'Afhaalmomenten';
     
@@ -35,10 +38,10 @@ class PickupMomentResource extends Resource
         return $user && in_array($user->role, ['admin', 'muntenuitgifte']);
     }
 
-    public static function form(Form $form): Form
+    public static function form(Schema $schema): Schema
     {
-        return $form
-            ->schema([
+        return $schema
+            ->components([
                 Forms\Components\DatePicker::make('date')
                     ->label('Datum')
                     ->required()
@@ -80,12 +83,12 @@ class PickupMomentResource extends Resource
                     ->trueLabel('Alleen actieve')
                     ->falseLabel('Alleen inactieve'),
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
+            ->recordActions([
+                EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make(),
                 ]),
             ]);
     }
