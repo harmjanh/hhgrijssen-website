@@ -10,8 +10,11 @@ class Service extends Model
 {
     use HasFactory;
 
-    /** Deze diensten komen nooit in het prekenarchief */
-    private const NOT_IN_ARCHIVE = ['rouwdienst', 'huwelijksdienst', 'trouwdienst', 'bezinningsuur'];
+    /** Diensten en avonden met een van deze woorden in de titel komen nooit in het prekenarchief */
+    private const NOT_IN_ARCHIVE = [
+        'rouwdienst', 'huwelijksdienst', 'trouwdienst', 'bezinningsuur',
+        'vereniging', 'catechisatie', 'catechese', 'psalmzang',
+    ];
 
     protected $fillable = [
         'agenda_item_id',

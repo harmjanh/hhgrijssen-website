@@ -471,6 +471,10 @@ class YouTubeAutomationTest extends TestCase
             'huwelijk' => ['Huwelijksdienst van Dijke - Timmerman', '', 'x'],
             'rouw' => ['ROUWDIENST mevr. Jansen', '', 'x'],
             'bezinningsuur' => ['bezinningsuur HA', 'ds. W. Kos', 'x'],
+            'vereniging' => ['Lezing vrouwenvereniging', '', 'x'],
+            'catechisatie' => ['Opening catechisatieseizoen', '', 'x'],
+            'instroomcatechese' => ['Instroomcatechese', '', 'x'],
+            'psalmzangavond' => ['Psalmzangavond PZC', '', 'x'],
             'alleen bij de voorganger' => ['Dienst', 'Rouwdienst dhr Jansen', 'x'],
             'alleen in de videotitel' => ['Avondmaalsbijeenkomst', 'ds. W. Kos', 'Bezinningsuur Heilig Avondmaal'],
         ];
