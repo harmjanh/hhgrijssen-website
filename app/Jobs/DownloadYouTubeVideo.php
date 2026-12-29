@@ -3,6 +3,9 @@
 namespace App\Jobs;
 
 use App\Models\YouTubeVideo;
+use App\Services\YouTubeService;
+use Exception;
+use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -10,6 +13,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Sleep;
 use RuntimeException;
 use Throwable;
 
@@ -56,7 +60,7 @@ class DownloadYouTubeVideo implements ShouldBeUnique, ShouldQueue
         File::ensureDirectoryExists($directory);
 
         try {
-            $path = $this->store($this->download($directory));
+            $path = $this->store($this->downloadWhileAccessible($directory));
         } finally {
             // Ook een half gedownloade video opruimen
             File::deleteDirectory($directory);
@@ -69,6 +73,60 @@ class DownloadYouTubeVideo implements ShouldBeUnique, ShouldQueue
         ]);
 
         Log::info("Audio van YouTube-video {$this->video->youtube_id} opgeslagen als {$path}");
+    }
+
+    /**
+     * yt-dlp kan niet bij een privévideo. Die zetten we alleen tijdens de download op verborgen.
+     */
+    private function downloadWhileAccessible(string $directory): string
+    {
+        if (! $this->needsUnlisting()) {
+            return $this->download($directory);
+        }
+
+        try {
+            app(YouTubeService::class)->startTemporaryUnlisting($this->video);
+
+            return $this->download($directory);
+        } finally {
+            $this->makePrivateAgain();
+        }
+    }
+
+    private function needsUnlisting(): bool
+    {
+        $youtube = app(YouTubeService::class);
+
+        // Met cookies kan yt-dlp zelf bij privévideo's
+        if (config('youtube.cookies_path') || $youtube->requiresAuthentication()) {
+            return false;
+        }
+
+        // Nog verborgen door een eerdere, afgebroken download
+        if ($this->video->unlisted_since) {
+            return true;
+        }
+
+        try {
+            return $youtube->getVisibility($this->video->youtube_id) === 'private';
+        } catch (Exception $e) {
+            // Een openbare video kunnen we ook zonder de API ophalen
+            report($e);
+
+            return false;
+        }
+    }
+
+    /**
+     * Lukt dit niet, dan probeert youtube:restore-private het elke tien minuten opnieuw.
+     */
+    private function makePrivateAgain(): void
+    {
+        try {
+            retry(3, fn () => app(YouTubeService::class)->endTemporaryUnlisting($this->video), 5000);
+        } catch (Throwable $e) {
+            report($e);
+        }
     }
 
     /**
@@ -102,6 +160,12 @@ class DownloadYouTubeVideo implements ShouldBeUnique, ShouldQueue
 
         $result = Process::timeout(self::PROCESS_TIMEOUT)->run($command);
 
+        // Het kan even duren voordat YouTube de nieuwe zichtbaarheid overal toepast
+        for ($attempt = 1; $attempt <= 4 && $this->video->unlisted_since && $this->isPrivateError($result); $attempt++) {
+            Sleep::for(15)->seconds();
+            $result = Process::timeout(self::PROCESS_TIMEOUT)->run($command);
+        }
+
         if ($result->failed()) {
             throw new RuntimeException("yt-dlp is mislukt voor {$this->video->youtube_id}: ".$result->errorOutput());
         }
@@ -113,6 +177,11 @@ class DownloadYouTubeVideo implements ShouldBeUnique, ShouldQueue
         }
 
         return $file;
+    }
+
+    private function isPrivateError(ProcessResult $result): bool
+    {
+        return $result->failed() && str_contains($result->errorOutput(), 'Private video');
     }
 
     private function store(string $file): string
@@ -140,5 +209,10 @@ class DownloadYouTubeVideo implements ShouldBeUnique, ShouldQueue
     public function failed(Throwable $exception): void
     {
         $this->video->update(['download_status' => 'failed']);
+
+        // Bijvoorbeeld als de download is afgebroken omdat hij te lang duurde
+        if ($this->video->refresh()->unlisted_since) {
+            $this->makePrivateAgain();
+        }
     }
 }

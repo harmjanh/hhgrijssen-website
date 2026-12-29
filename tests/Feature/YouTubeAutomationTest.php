@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Sleep;
 use Inertia\Testing\AssertableInertia as Assert;
 use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -332,6 +333,99 @@ class YouTubeAutomationTest extends TestCase
             ->component('Page/Archive')
             ->where('services.0.id', $service->id)
             ->where('services.0.youtube_video.has_audio', true));
+    }
+
+    private function privateVideo(array $attributes = []): YouTubeVideo
+    {
+        Storage::fake('local');
+        Storage::fake('youtube');
+        Sleep::fake();
+        config(['youtube.cookies_path' => null]);
+
+        return YouTubeVideo::create($attributes + ['youtube_id' => 'abcdefghijk', 'url' => 'x', 'title' => 'x', 'is_hidden' => true]);
+    }
+
+    /** Zichtbaarheden die naar YouTube zijn gestuurd, in volgorde */
+    private function appliedVisibilities(): array
+    {
+        return collect($this->requests)
+            ->filter(fn (array $request) => $request['request']->getMethod() === 'PUT')
+            ->map(fn (array $request) => json_decode((string) $request['request']->getBody(), true)['status']['privacyStatus'])
+            ->values()
+            ->all();
+    }
+
+    public function test_private_video_is_unlisted_only_during_the_download(): void
+    {
+        $video = $this->privateVideo();
+        $this->fakeYouTube($this->videoStatus('private'), $this->videoStatus('private'), [], $this->videoStatus('unlisted'), []);
+        $attempts = 0;
+        Process::fake(function (PendingProcess $process) use (&$attempts, $video) {
+            $this->assertSame(['unlisted'], $this->appliedVisibilities());
+            $this->assertNotNull($video->fresh()->unlisted_since);
+
+            // De eerste keer ziet yt-dlp de wijziging nog niet
+            if (++$attempts === 1) {
+                return Process::result(errorOutput: 'ERROR: Private video.', exitCode: 1);
+            }
+
+            $output = $process->command[array_search('--output', $process->command) + 1];
+            file_put_contents(str_replace('%(ext)s', 'mp3', $output), 'mp3-inhoud');
+
+            return Process::result();
+        });
+
+        (new DownloadYouTubeVideo($video))->handle();
+
+        $this->assertSame(2, $attempts);
+        $this->assertSame(['unlisted', 'private'], $this->appliedVisibilities());
+        $this->assertTrue($video->refresh()->hasAudio());
+        $this->assertNull($video->unlisted_since);
+    }
+
+    public function test_private_video_becomes_private_again_when_the_download_fails(): void
+    {
+        $video = $this->privateVideo();
+        $this->fakeYouTube($this->videoStatus('private'), $this->videoStatus('private'), [], $this->videoStatus('unlisted'), []);
+        Process::fake(fn () => Process::result(errorOutput: 'ERROR: kapot', exitCode: 1));
+
+        try {
+            (new DownloadYouTubeVideo($video))->handle();
+            $this->fail('Er had een fout moeten komen.');
+        } catch (RuntimeException $e) {
+            $this->assertStringContainsString('kapot', $e->getMessage());
+        }
+
+        $this->assertSame(['unlisted', 'private'], $this->appliedVisibilities());
+        $this->assertNull($video->refresh()->unlisted_since);
+    }
+
+    public function test_visibility_of_a_public_video_is_not_changed_for_a_download(): void
+    {
+        $video = $this->privateVideo(['is_hidden' => false]);
+        $this->fakeYouTube($this->videoStatus('public'));
+        Process::fake(fn () => Process::result(errorOutput: 'ERROR: kapot', exitCode: 1));
+
+        rescue(fn () => (new DownloadYouTubeVideo($video))->handle(), report: false);
+
+        $this->assertSame([], $this->appliedVisibilities());
+        $this->assertCount(1, $this->requests);
+    }
+
+    public function test_video_of_an_interrupted_download_becomes_private_again(): void
+    {
+        $video = $this->privateVideo(['download_status' => 'processing', 'unlisted_since' => now()->subMinutes(30)]);
+        $this->fakeYouTube($this->videoStatus('unlisted'), []);
+
+        // De download kan nog lopen
+        $this->artisan('youtube:restore-private')->assertSuccessful();
+        $this->assertSame([], $this->appliedVisibilities());
+
+        $this->travel(1)->hours();
+        $this->artisan('youtube:restore-private')->assertSuccessful();
+
+        $this->assertSame(['private'], $this->appliedVisibilities());
+        $this->assertNull($video->refresh()->unlisted_since);
     }
 
     public function test_recording_that_is_not_ready_is_not_marked_as_completed(): void

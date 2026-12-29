@@ -28,6 +28,12 @@ Schedule::command('youtube:update-visibility')
     ->withoutOverlapping()
     ->runInBackground();
 
+// Altijd aan: ook een handmatige download zet een privévideo tijdelijk op verborgen
+Schedule::command('youtube:restore-private')
+    ->everyTenMinutes()
+    ->withoutOverlapping()
+    ->runInBackground();
+
 // hourly sync agenda items
 Schedule::command('import:ical-feeds')
     ->hourlyAt(5)

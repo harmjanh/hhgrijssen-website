@@ -14,6 +14,7 @@ class YouTubeVideo extends Model
     protected $casts = [
         'published_at' => 'datetime',
         'downloaded_at' => 'datetime',
+        'unlisted_since' => 'datetime',
     ];
 
     public function scopePublished($query)

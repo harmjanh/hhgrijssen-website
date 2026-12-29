@@ -76,6 +76,10 @@ Set `YOUTUBE_AUTOMATION_ENABLED=true` to run these commands automatically. The s
 
 The last three accept `--dry-run`, which only shows what would change, and `--service=<id>` to process a single service.
 
+### Audio of private videos
+
+Private videos cannot be downloaded. When the audio of a private video is requested, the video is made unlisted, downloaded, and made private again, also when the download fails. `youtube:restore-private` runs every 10 minutes, even when the automation is off, to repair videos that stayed unlisted because a download was interrupted. Videos are not made unlisted when `YT_DLP_COOKIES_PATH` is set.
+
 ### Restoring lost services
 
 `php artisan youtube:restore-services` recreates past services that are missing from the agenda, based on the date, time and `Voorganger:` line of the synced videos. It only adds services: it shows a list and asks for confirmation first. Run `youtube:sync` and `app:create-services-command` before it. Use `--from=YYYY-MM-DD` to change the start date (default 2026-01-01) and `--dry-run` to only show the list.

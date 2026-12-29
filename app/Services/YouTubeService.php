@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\YouTubeVideo;
 use Carbon\CarbonInterface;
 use Google\Service\YouTube\LiveBroadcast;
 use Google\Service\YouTube\LiveBroadcastContentDetails;
@@ -193,6 +194,22 @@ class YouTubeService
         $video->setStatus($status);
 
         $this->oauthService->getAuthenticatedYouTubeService()->videos->update('status', $video);
+    }
+
+    /**
+     * Zet een privévideo op verborgen, zodat yt-dlp erbij kan. We leggen dit eerst vast,
+     * zodat de video ook na een crash weer op privé komt.
+     */
+    public function startTemporaryUnlisting(YouTubeVideo $video): void
+    {
+        $video->update(['unlisted_since' => now()]);
+        $this->setVisibility($video->youtube_id, 'unlisted');
+    }
+
+    public function endTemporaryUnlisting(YouTubeVideo $video): void
+    {
+        $this->setVisibility($video->youtube_id, 'private');
+        $video->update(['unlisted_since' => null, 'is_published' => false, 'is_hidden' => true]);
     }
 
     private function getVideoStatus(string $videoId): VideoStatus
