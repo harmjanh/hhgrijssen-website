@@ -32,11 +32,11 @@
     --color-primary-200: #d3e0e1;
     --color-primary-300: #a9c2c6;
     --color-primary-400: #5f8e98;
-    --color-primary-500: #164e5a;
-    --color-primary-600: #164e5a;
-    --color-primary-700: #0d343d;
-    --color-primary-800: #0d343d;
-    --color-primary-900: #08252c;
+    --color-primary-500: #004b58;
+    --color-primary-600: #004b58;
+    --color-primary-700: #00323b;
+    --color-primary-800: #00323b;
+    --color-primary-900: #002229;
 
     --color-gray-50: #f6f8f8;
     --color-gray-100: #edf3f3;
@@ -185,7 +185,7 @@
     .prose h2 {
         font-size: 1.875rem;
         font-weight: 600;
-        color: #164e5a;
+        color: var(--color-primary-600);
         margin-top: 3rem;
         margin-bottom: 0.75rem;
         line-height: 1.25;
@@ -195,7 +195,7 @@
     .prose h3 {
         font-size: 1.375rem;
         font-weight: 600;
-        color: #164e5a;
+        color: var(--color-primary-600);
         margin-top: 2rem;
         margin-bottom: 0.5rem;
         line-height: 1.35;
@@ -215,14 +215,14 @@
     }
 
     .prose a {
-        color: #164e5a;
+        color: var(--color-primary-600);
         text-decoration: underline;
         text-underline-offset: 0.2em;
         overflow-wrap: break-word;
     }
 
     .prose a:hover {
-        color: #0d343d;
+        color: var(--color-primary-700);
     }
 
     .prose table {
