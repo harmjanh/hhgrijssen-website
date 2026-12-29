@@ -21,6 +21,12 @@ class ListServices extends ListRecords
             Actions\Action::make('history')
                 ->label('Historie')
                 ->url(ServiceResource::getUrl('history')),
+            Actions\Action::make('youtube')
+                ->label('YouTube koppelen')
+                ->icon('heroicon-o-link')
+                ->color('gray')
+                ->visible(fn () => auth()->user()?->role === 'admin')
+                ->url(route('youtube.oauth.redirect')),
         ];
     }
 

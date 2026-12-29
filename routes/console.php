@@ -2,11 +2,31 @@
 
 use Illuminate\Support\Facades\Schedule;
 
-// Schedule::command('youtube:sync')
-//     ->hourly()
-//     ->between('06:00', '23:00')
-//     ->withoutOverlapping()
-//     ->runInBackground();
+// YouTube: video's ophalen, uitzendingen aanmaken en zichtbaarheid aanpassen
+Schedule::command('youtube:sync')
+    ->hourlyAt(10)
+    ->between('06:00', '23:00')
+    ->when(fn () => config('youtube.automation.enabled'))
+    ->withoutOverlapping()
+    ->runInBackground();
+
+Schedule::command('youtube:create-broadcasts')
+    ->hourlyAt(30)
+    ->when(fn () => config('youtube.automation.enabled'))
+    ->withoutOverlapping()
+    ->runInBackground();
+
+Schedule::command('youtube:download-audio')
+    ->everyTenMinutes()
+    ->when(fn () => config('youtube.automation.enabled'))
+    ->withoutOverlapping()
+    ->runInBackground();
+
+Schedule::command('youtube:update-visibility')
+    ->everyTenMinutes()
+    ->when(fn () => config('youtube.automation.enabled'))
+    ->withoutOverlapping()
+    ->runInBackground();
 
 // hourly sync agenda items
 Schedule::command('import:ical-feeds')

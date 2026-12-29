@@ -72,6 +72,16 @@ return [
             'after_commit' => false,
         ],
 
+        // Lange downloads; retry_after moet hoger zijn dan de timeout van DownloadYouTubeVideo
+        'media' => [
+            'driver' => 'redis',
+            'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
+            'queue' => 'media',
+            'retry_after' => 4200,
+            'block_for' => null,
+            'after_commit' => false,
+        ],
+
     ],
 
     /*

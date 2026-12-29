@@ -16,7 +16,85 @@ class Service extends Model
         'liturgy',
         'vragen',
         'youtube_url',
+        'youtube_visibility',
+        'youtube_visibility_applied',
     ];
+
+    protected static function booted(): void
+    {
+        // Een andere video moet opnieuw de juiste zichtbaarheid krijgen
+        static::updating(function (Service $service) {
+            if ($service->isDirty('youtube_url') && ! $service->isDirty('youtube_visibility_applied')) {
+                $service->youtube_visibility_applied = null;
+            }
+        });
+    }
+
+    /**
+     * Video-id uit de YouTube-link (watch, live, embed, shorts of youtu.be).
+     */
+    public function youtubeIdFromUrl(): ?string
+    {
+        return preg_match(
+            '~(?:youtu\.be/|youtube\.com/(?:live/|embed/|shorts/|watch\?(?:[^#]*&)?v=))([\w-]{11})(?![\w-])~',
+            (string) $this->youtube_url,
+            $matches,
+        ) === 1 ? $matches[1] : null;
+    }
+
+    /**
+     * Als youtubeIdFromUrl(), maar null als dezelfde link ook bij een andere dienst staat.
+     */
+    public function uniqueYoutubeIdFromUrl(): ?string
+    {
+        $youtubeId = $this->youtubeIdFromUrl();
+
+        if (! $youtubeId) {
+            return null;
+        }
+
+        $shared = static::whereKeyNot($this->getKey())
+            ->where('youtube_url', 'like', "%{$youtubeId}%")
+            ->exists();
+
+        return $shared ? null : $youtubeId;
+    }
+
+    /**
+     * Of we voor het prekenarchief nog op de audio wachten. Rouw- en huwelijksdiensten en
+     * diensten die verborgen of privé moeten zijn, komen niet automatisch in het archief.
+     */
+    public function awaitsAudio(): bool
+    {
+        if (in_array($this->youtube_visibility, ['private', 'unlisted'], true)
+            || ! $this->agendaItem?->isChurchService()
+            || $this->youtubeVideo?->hasAudio()) {
+            return false;
+        }
+
+        $automation = config('youtube.automation');
+
+        return now()->lessThan($this->agendaItem->endsAt()
+            ->addHours($automation['hours_public_after'] + $automation['audio_wait_hours']));
+    }
+
+    /**
+     * Zichtbaarheid die de video nu hoort te hebben, of null als we er vanaf blijven.
+     */
+    public function desiredYoutubeVisibility(): ?string
+    {
+        if ($this->youtube_visibility) {
+            return $this->youtube_visibility;
+        }
+
+        if (! $this->agendaItem?->isChurchService()) {
+            return null;
+        }
+
+        $publicUntil = $this->agendaItem->endsAt()->addHours(config('youtube.automation.hours_public_after'));
+
+        return now()->lessThan($publicUntil) ? 'public' : config('youtube.automation.visibility_after');
+    }
 
     public function agendaItem()
     {

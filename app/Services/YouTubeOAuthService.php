@@ -27,14 +27,16 @@ class YouTubeOAuthService
         $this->client->setRedirectUri($this->config['oauth']['redirect_uri']);
         $this->client->setScopes($this->config['oauth']['scopes']);
         $this->client->setAccessType($this->config['oauth']['access_type']);
-        $this->client->setApprovalPrompt($this->config['oauth']['approval_prompt']);
+        $this->client->setPrompt($this->config['oauth']['prompt']);
     }
 
     /**
      * Get the authorization URL for OAuth 2.0 flow
      */
-    public function getAuthorizationUrl(): string
+    public function getAuthorizationUrl(string $state): string
     {
+        $this->client->setState($state);
+
         return $this->client->createAuthUrl();
     }
 
@@ -50,7 +52,12 @@ class YouTubeOAuthService
                 throw new \Exception('Error fetching access token: ' . $token['error']);
             }
 
+            if (empty($token['refresh_token'])) {
+                throw new \Exception('Google gaf geen refresh-token terug; de koppeling zou na een uur verlopen.');
+            }
+
             $this->client->setAccessToken($token);
+            $this->ensureConfiguredChannel();
             $this->storeToken($token);
 
             return $token;
@@ -58,6 +65,28 @@ class YouTubeOAuthService
             Log::error('Error exchanging code for token: ' . $e->getMessage());
             throw $e;
         }
+    }
+
+    /**
+     * Only accept an account that manages the configured channel
+     */
+    private function ensureConfiguredChannel(): void
+    {
+        $channelId = $this->config['channel_id'];
+
+        if (! $channelId) {
+            return;
+        }
+
+        $channels = (new YouTube($this->client))->channels->listChannels('id', ['mine' => true]);
+
+        foreach ($channels->getItems() as $channel) {
+            if ($channel->getId() === $channelId) {
+                return;
+            }
+        }
+
+        throw new \Exception('Dit account beheert niet het ingestelde YouTube-kanaal.');
     }
 
     /**
@@ -94,7 +123,20 @@ class YouTubeOAuthService
 
         $this->client->setAccessToken($token);
 
-        return !$this->client->isAccessTokenExpired();
+        if (! $this->client->isAccessTokenExpired()) {
+            return true;
+        }
+
+        // Access tokens are only valid for an hour, so an expired one is normal
+        try {
+            $this->refreshToken();
+
+            return true;
+        } catch (\Exception $e) {
+            Log::error('YouTube token could not be refreshed: ' . $e->getMessage());
+
+            return false;
+        }
     }
 
     /**

@@ -166,7 +166,17 @@ class ServiceResource extends Resource
                             ->nullable()
                             ->maxLength(255)
                             ->placeholder('https://www.youtube.com/watch?v=...')
-                            ->helperText('Enter the full YouTube URL for the service recording'),
+                            ->helperText('Laat leeg om '.config('youtube.automation.days_before').' dagen voor de dienst automatisch een uitzending aan te maken'),
+
+                        Forms\Components\Select::make('youtube_visibility')
+                            ->label('Zichtbaarheid op YouTube')
+                            ->options([
+                                'public' => 'Altijd openbaar',
+                                'unlisted' => 'Altijd verborgen (alleen met link)',
+                                'private' => 'Altijd privé',
+                            ])
+                            ->placeholder('Automatisch')
+                            ->helperText('Automatisch: openbaar tot '.config('youtube.automation.hours_public_after').' uur na de dienst, daarna '.(config('youtube.automation.visibility_after') === 'unlisted' ? 'verborgen' : 'privé').'. Rouw- en huwelijksdiensten worden verborgen aangemaakt en daarna niet meer aangepast.'),
                     ])
                     ->columns(1),
 
