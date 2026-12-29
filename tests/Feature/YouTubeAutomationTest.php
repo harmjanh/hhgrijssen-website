@@ -188,6 +188,31 @@ class YouTubeAutomationTest extends TestCase
         ];
     }
 
+    #[DataProvider('pastors')]
+    public function test_description_names_the_pastor_of_the_service(string $title, ?string $pastor, string $expected): void
+    {
+        $this->service($title, '2027-01-10 10:00', ['pastor' => $pastor]);
+        $this->fakeYouTube(
+            ['items' => [$this->broadcast('oldoldoldol', '2027-01-17T09:00:00Z')]],
+            $this->broadcast('newnewnewne', '2027-01-10T09:00:00Z', null),
+            [],
+        );
+
+        $this->artisan('youtube:create-broadcasts')->assertSuccessful();
+
+        $this->assertSame($expected."Collecten:\nVia de app", $this->body(1)['snippet']['description']);
+    }
+
+    public static function pastors(): array
+    {
+        return [
+            'van de dienst' => ['ds. W. Kos - Biddag', 'ds. H. Oussoren', "Voorganger: Ds. H. Oussoren\n\n"],
+            'nog leeg bij de dienst' => ['kand. H. Pool - Reguliere dienst', '', "Voorganger: Kand. H. Pool\n\n"],
+            'leesdienst' => ['Leesdienst - Reguliere dienst', 'Leesdienst', "Voorganger: Leesdienst\n\n"],
+            'nog niet bekend' => ['Nog niet bekend - Reguliere dienst', 'Nog niet bekend', ''],
+        ];
+    }
+
     public function test_funeral_broadcast_is_created_unlisted(): void
     {
         $this->service('Rouwdienst mevr. Jansen', '2027-01-08 11:00', ['pastor' => 'Rouwdienst mevr. Jansen'], 'Erediensten');

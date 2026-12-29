@@ -64,7 +64,7 @@ class CreateYouTubeBroadcastsCommand extends Command
                 if ($this->option('dry-run')) {
                     $this->line($broadcast
                         ? "{$title}: bestaande uitzending {$broadcast->getId()} wordt gekoppeld"
-                        : "{$title}: uitzending wordt aangemaakt ({$this->visibility($service)})");
+                        : "{$title}: uitzending wordt aangemaakt ({$this->visibility($service)}), voorganger: ".($this->pastor($service) ?? 'onbekend'));
 
                     continue;
                 }
@@ -154,13 +154,21 @@ class CreateYouTubeBroadcastsCommand extends Command
         $description = (string) $template?->getSnippet()->getDescription();
         $description = trim((string) preg_replace('/^\h*Voorganger:.*\R*/mu', '', $description));
 
-        $pastor = trim((string) $service->pastor);
+        $pastor = $this->pastor($service);
 
-        if (preg_match('/^(ds|dr|drs|prof|kand|kandidaat|eerw|eerwaarde)\b/i', $pastor) === 1) {
-            $description = trim('Voorganger: '.Str::ucfirst($pastor)."\n\n".$description);
-        }
+        return $pastor ? trim("Voorganger: {$pastor}\n\n{$description}") : $description;
+    }
 
-        return $description;
+    /**
+     * Voorganger van de dienst, of van het agendapunt zolang die bij de dienst nog leeg is.
+     */
+    private function pastor(Service $service): ?string
+    {
+        $pastor = trim((string) $service->pastor) ?: trim(Str::before($service->agendaItem->title, ' - '));
+
+        return preg_match('/^(ds|dr|drs|prof|kand|kandidaat|eerw|eerwaarde|leesdienst)\b/i', $pastor) === 1
+            ? Str::ucfirst($pastor)
+            : null;
     }
 
     private function link(Service $service, LiveBroadcast $broadcast): void
