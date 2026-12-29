@@ -26,7 +26,7 @@ class ZaaierAuthorizationController extends Controller
         ]);
     }
 
-    public function create(): Response
+    public function create(): Response|RedirectResponse
     {
         // Check if user already has an authorization
         $existingAuthorization = ZaaierAuthorization::where('user_id', Auth::id())->first();

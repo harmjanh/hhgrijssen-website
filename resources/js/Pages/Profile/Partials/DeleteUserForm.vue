@@ -43,34 +43,51 @@ const closeModal = () => {
 <template>
     <section class="space-y-6">
         <header>
-            <h2 class="text-xl font-semibold text-primary-600 dark:text-gray-100">
+            <h2 class="text-2xl font-semibold text-primary-600">
                 Account Verwijderen
             </h2>
 
-            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                Zodra uw account is verwijderd, worden alle bijbehorende resources en gegevens permanent verwijderd.
-                Download voordat u uw account verwijdert alle gegevens of informatie die u wilt behouden.
+            <p class="mt-1 text-[17px] text-gray-900">
+                Zodra uw account is verwijderd, worden alle bijbehorende
+                resources en gegevens permanent verwijderd. Download voordat u
+                uw account verwijdert alle gegevens of informatie die u wilt
+                behouden.
             </p>
         </header>
 
-        <DangerButton @click="confirmUserDeletion">Account Verwijderen</DangerButton>
+        <DangerButton @click="confirmUserDeletion"
+            >Account Verwijderen</DangerButton
+        >
 
         <Modal :show="confirmingUserDeletion" @close="closeModal">
-            <div class="p-6">
-                <h2 class="text-xl font-semibold text-primary-600 dark:text-gray-100">
+            <div>
+                <h2 class="text-2xl font-semibold text-primary-600">
                     Weet u zeker dat u uw account wilt verwijderen?
                 </h2>
 
-                <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
-                    Zodra uw account is verwijderd, worden alle bijbehorende resources en gegevens permanent verwijderd.
-                    Voer uw wachtwoord in om te bevestigen dat u uw account permanent wilt verwijderen.
+                <p class="mt-1 text-[17px] text-gray-900">
+                    Zodra uw account is verwijderd, worden alle bijbehorende
+                    resources en gegevens permanent verwijderd. Voer uw
+                    wachtwoord in om te bevestigen dat u uw account permanent
+                    wilt verwijderen.
                 </p>
 
                 <div class="mt-6">
-                    <InputLabel for="password" value="Wachtwoord" class="sr-only" />
+                    <InputLabel
+                        for="password"
+                        value="Wachtwoord"
+                        class="sr-only"
+                    />
 
-                    <TextInput id="password" ref="passwordInput" v-model="form.password" type="password"
-                        class="mt-1 block w-3/4" placeholder="Wachtwoord" @keyup.enter="deleteUser" />
+                    <TextInput
+                        id="password"
+                        ref="passwordInput"
+                        v-model="form.password"
+                        type="password"
+                        class="mt-1 block w-3/4"
+                        placeholder="Wachtwoord"
+                        @keyup.enter="deleteUser"
+                    />
 
                     <InputError :message="form.errors.password" class="mt-2" />
                 </div>
@@ -80,8 +97,12 @@ const closeModal = () => {
                         Annuleren
                     </SecondaryButton>
 
-                    <DangerButton class="ms-3" :class="{ 'opacity-25': form.processing }" :disabled="form.processing"
-                        @click="deleteUser">
+                    <DangerButton
+                        class="ms-3"
+                        :class="{ 'opacity-25': form.processing }"
+                        :disabled="form.processing"
+                        @click="deleteUser"
+                    >
                         Account Verwijderen
                     </DangerButton>
                 </div>

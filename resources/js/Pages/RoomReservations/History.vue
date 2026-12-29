@@ -53,60 +53,85 @@ const formatTimeRange = (startTime: string, endTime: string) => {
 
     <AuthenticatedLayout>
         <template #header>
-            <PageHeader title="Historische Zaalreserveringen" description="Overzicht van je oude zaalreserveringen" />
+            <PageHeader
+                title="Historische Zaalreserveringen"
+                description="Overzicht van je oude zaalreserveringen"
+            />
         </template>
 
-        <div class="py-12">
-            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                    <div class="p-6 text-gray-900">
-                        <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-                            <h2 class="text-xl font-semibold text-primary-600">Historische Zaalreserveringen</h2>
-                            <Link :href="route('room-reservations.index')"
-                                class="btn btn-outline">
-                                Terug naar Komende Reserveringen
-                            </Link>
-                        </div>
+        <div>
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+                <h2 class="text-2xl font-semibold text-primary-600">
+                    Historische Zaalreserveringen
+                </h2>
+                <Link
+                    :href="route('room-reservations.index')"
+                    class="btn btn-outline"
+                >
+                    Terug naar Komende Reserveringen
+                </Link>
+            </div>
 
-                        <div v-if="reservations.length === 0" class="text-center py-8">
-                            <p class="text-gray-500 mb-4">Je hebt geen historische zaalreserveringen.</p>
-                            <Link :href="route('room-reservations.index')"
-                                class="btn btn-primary">
-                                Terug naar Komende Reserveringen
-                            </Link>
-                        </div>
+            <div v-if="reservations.length === 0">
+                <p class="mb-4 text-gray-500">
+                    Je hebt geen historische zaalreserveringen.
+                </p>
+                <Link
+                    :href="route('room-reservations.index')"
+                    class="btn btn-primary"
+                >
+                    Terug naar Komende Reserveringen
+                </Link>
+            </div>
 
-                        <div v-else class="space-y-4">
-                            <div v-for="reservation in reservations" :key="reservation.id"
-                                class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 opacity-75">
-                                <div class="flex justify-between items-start">
-                                    <div class="flex-1">
-                                        <h3 class="text-xl font-semibold text-primary-600">
-                                            {{ reservation.subject }}
-                                        </h3>
-                                        <p class="text-sm text-gray-600 mt-1">
-                                            {{ reservation.room.name }}
-                                        </p>
-                                        <p class="text-sm text-gray-500 mt-1">
-                                            {{ formatDate(reservation.start_time) }}
-                                        </p>
-                                        <p class="text-sm text-gray-500">
-                                            {{ formatTimeRange(reservation.start_time, reservation.end_time) }}
-                                        </p>
-                                        <p class="text-sm text-gray-500">
-                                            {{ reservation.number_of_people }} {{ reservation.number_of_people === 1 ?
-                                                'persoon'
-                                                : 'personen' }}
-                                        </p>
-                                    </div>
-                                    <div class="flex space-x-2 ml-4">
-                                        <Link :href="route('room-reservations.show', reservation.id)"
-                                            class="text-primary-600 hover:text-primary-800 text-sm font-medium">
-                                            Bekijken
-                                        </Link>
-                                    </div>
-                                </div>
-                            </div>
+            <div v-else class="space-y-4">
+                <div
+                    v-for="reservation in reservations"
+                    :key="reservation.id"
+                    class="border-t-2 border-gray-300 py-5"
+                >
+                    <div
+                        class="flex flex-wrap items-start justify-between gap-x-8 gap-y-3"
+                    >
+                        <div class="flex-1">
+                            <h3 class="text-2xl font-semibold text-primary-600">
+                                {{ reservation.subject }}
+                            </h3>
+                            <p class="mt-1 text-[17px] text-gray-900">
+                                {{ reservation.room.name }}
+                            </p>
+                            <p class="mt-1 text-[17px] text-gray-500">
+                                {{ formatDate(reservation.start_time) }}
+                            </p>
+                            <p class="text-[17px] text-gray-500">
+                                {{
+                                    formatTimeRange(
+                                        reservation.start_time,
+                                        reservation.end_time,
+                                    )
+                                }}
+                            </p>
+                            <p class="text-[17px] text-gray-500">
+                                {{ reservation.number_of_people }}
+                                {{
+                                    reservation.number_of_people === 1
+                                        ? 'persoon'
+                                        : 'personen'
+                                }}
+                            </p>
+                        </div>
+                        <div class="ml-4 flex space-x-2">
+                            <Link
+                                :href="
+                                    route(
+                                        'room-reservations.show',
+                                        reservation.id,
+                                    )
+                                "
+                                class="site-link"
+                            >
+                                Bekijken
+                            </Link>
                         </div>
                     </div>
                 </div>

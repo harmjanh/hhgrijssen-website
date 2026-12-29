@@ -13,7 +13,6 @@ defineProps<{
 </script>
 
 <template>
-
     <Head title="Profiel" />
 
     <AuthenticatedLayout>
@@ -21,20 +20,21 @@ defineProps<{
             <PageHeader title="Profiel" />
         </template>
 
-        <div class="py-12">
-            <div class="mx-auto max-w-7xl space-y-6 sm:px-6 lg:px-8">
-                <div class="bg-white p-4 shadow sm:rounded-lg sm:p-8 dark:bg-gray-800">
-                    <UpdateProfileInformationForm :must-verify-email="mustVerifyEmail" :status="status"
-                        class="max-w-xl" />
-                </div>
+        <div class="space-y-12">
+            <div class="border-t-2 border-primary-600 pt-6">
+                <UpdateProfileInformationForm
+                    :must-verify-email="mustVerifyEmail"
+                    :status="status"
+                    class="max-w-xl"
+                />
+            </div>
 
-                <div class="bg-white p-4 shadow sm:rounded-lg sm:p-8 dark:bg-gray-800">
-                    <UpdatePasswordForm class="max-w-xl" />
-                </div>
+            <div class="border-t-2 border-primary-600 pt-6">
+                <UpdatePasswordForm class="max-w-xl" />
+            </div>
 
-                <div class="bg-white p-4 shadow sm:rounded-lg sm:p-8 dark:bg-gray-800">
-                    <DeleteUserForm class="max-w-xl" />
-                </div>
+            <div class="border-t-2 border-primary-600 pt-6">
+                <DeleteUserForm class="max-w-xl" />
             </div>
         </div>
     </AuthenticatedLayout>

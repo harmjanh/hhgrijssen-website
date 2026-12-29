@@ -7,8 +7,8 @@ import PageHeader from '@/Components/PageHeader.vue';
 defineProps({
     page: {
         type: Object,
-        required: true
-    }
+        required: true,
+    },
 });
 </script>
 
@@ -21,19 +21,20 @@ defineProps({
         </template>
 
         <div class="py-6">
-            <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
-                <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg">
-                    <div class="p-6 text-gray-900">
-                        <div v-if="page.header_image" class="mb-6">
-                            <img :src="'/storage/' + page.header_image" :alt="page.title"
-                                class="w-full h-64 object-cover rounded-lg" />
-                        </div>
-                        <div class="prose max-w-none text-gray-700" v-html="page.content"></div>
-                        <PageFiles :files="page.files ?? []" />
-                    </div>
+            <div>
+                <div v-if="page.header_image" class="mb-6">
+                    <img
+                        :src="'/storage/' + page.header_image"
+                        :alt="page.title"
+                        class="h-64 w-full rounded-md object-cover"
+                    />
                 </div>
+                <div
+                    class="prose max-w-none text-gray-900"
+                    v-html="page.content"
+                ></div>
+                <PageFiles :files="page.files ?? []" />
             </div>
         </div>
     </AuthenticatedLayout>
 </template>
-

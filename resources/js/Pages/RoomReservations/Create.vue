@@ -96,30 +96,41 @@ const validateExtraFields = () => {
 };
 
 // Watch for changes in start_time and end_time to fetch available rooms
-watch([() => form.start_time, () => form.end_time], async ([newStartTime, newEndTime]) => {
-    if (newStartTime && newEndTime) {
-        loading.value = true;
-        try {
-            const response = await axios.get(route('room-reservations.available-rooms'), {
-                params: {
-                    start_time: newStartTime,
-                    end_time: newEndTime
+watch(
+    [() => form.start_time, () => form.end_time],
+    async ([newStartTime, newEndTime]) => {
+        if (newStartTime && newEndTime) {
+            loading.value = true;
+            try {
+                const response = await axios.get(
+                    route('room-reservations.available-rooms'),
+                    {
+                        params: {
+                            start_time: newStartTime,
+                            end_time: newEndTime,
+                        },
+                    },
+                );
+                availableRooms.value = response.data.available_rooms;
+                // Reset room selection if the selected room is no longer available
+                if (
+                    form.room_id &&
+                    !availableRooms.value.find(
+                        (room) => room.id === Number(form.room_id),
+                    )
+                ) {
+                    form.room_id = '';
                 }
-            });
-            availableRooms.value = response.data.available_rooms;
-            // Reset room selection if the selected room is no longer available
-            if (form.room_id && !availableRooms.value.find(room => room.id === Number(form.room_id))) {
-                form.room_id = '';
+            } catch (error) {
+                console.error('Error fetching available rooms:', error);
+            } finally {
+                loading.value = false;
             }
-        } catch (error) {
-            console.error('Error fetching available rooms:', error);
-        } finally {
-            loading.value = false;
+        } else {
+            availableRooms.value = props.rooms;
         }
-    } else {
-        availableRooms.value = props.rooms;
-    }
-});
+    },
+);
 
 const submit = () => {
     if (!validateExtraFields()) {
@@ -139,186 +150,298 @@ const getMinDateTime = () => {
 </script>
 
 <template>
-
     <Head title="Nieuwe Zaalreservering" />
 
     <AuthenticatedLayout>
         <template #header>
-            <PageHeader title="Nieuwe Zaalreservering" description="Reserveer een zaal in de kerk" />
+            <PageHeader
+                title="Nieuwe Zaalreservering"
+                description="Reserveer een zaal in de kerk"
+            />
         </template>
 
-        <div class="py-12">
-            <div class="max-w-2xl mx-auto sm:px-6 lg:px-8">
-                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                    <div class="p-6 text-gray-900">
-                        <form @submit.prevent="submit" class="space-y-6">
-                            <!-- Start Time -->
-                            <div>
-                                <InputLabel for="start_time" value="Starttijd" />
-                                <TextInput id="start_time" v-model="form.start_time" type="datetime-local"
-                                    :min="getMinDateTime()" class="mt-1 block w-full" required />
-                                <InputError class="mt-2" :message="form.errors.start_time" />
-                            </div>
-
-                            <!-- End Time -->
-                            <div>
-                                <InputLabel for="end_time" value="Eindtijd" />
-                                <TextInput id="end_time" v-model="form.end_time" type="datetime-local"
-                                    :min="form.start_time || getMinDateTime()" class="mt-1 block w-full" required />
-                                <InputError class="mt-2" :message="form.errors.end_time" />
-                            </div>
-
-                            <!-- Room Selection -->
-                            <div>
-                                <InputLabel for="room_id" value="Zaal" />
-                                <select id="room_id" v-model="form.room_id"
-                                    class="mt-1 block w-full border-gray-300 focus:border-primary-500 focus:ring-primary-500 rounded-md shadow-sm"
-                                    :disabled="loading || availableRooms.length === 0" required>
-                                    <option value="">Selecteer een zaal</option>
-                                    <option v-for="room in availableRooms" :key="room.id" :value="room.id">
-                                        {{ room.name }}
-                                    </option>
-                                </select>
-                                <div v-if="loading" class="mt-1 text-sm text-gray-500">
-                                    Beschikbare zalen worden geladen...
-                                </div>
-                                <div v-else-if="availableRooms.length === 0 && form.start_time && form.end_time"
-                                    class="mt-1 text-sm text-red-500">
-                                    Geen zalen beschikbaar in de geselecteerde tijdsperiode.
-                                </div>
-                                <InputError class="mt-2" :message="form.errors.room_id" />
-                            </div>
-
-                            <!-- Subject -->
-                            <div>
-                                <InputLabel for="subject" value="Onderwerp" />
-                                <TextInput id="subject" v-model="form.subject" type="text" class="mt-1 block w-full"
-                                    required />
-                                <InputError class="mt-2" :message="form.errors.subject" />
-                            </div>
-
-                            <!-- Number of People -->
-                            <div>
-                                <InputLabel for="number_of_people" value="Aantal personen" />
-                                <NumberInput id="number_of_people" v-model="form.number_of_people"
-                                    class="mt-1 block w-full" :min="1" :max="100" required />
-                                <InputError class="mt-2" :message="form.errors.number_of_people" />
-                            </div>
-
-                            <!-- Coffee -->
-                            <div>
-                                <InputLabel value="Moet er koffie geregeld worden?" />
-                                <div class="mt-2 flex gap-6">
-                                    <label class="inline-flex items-center">
-                                        <input type="radio" v-model="form.coffee_needed" :value="true"
-                                            class="border-gray-300 text-primary-600 focus:ring-primary-500">
-                                        <span class="ml-2 text-sm text-gray-700">Ja</span>
-                                    </label>
-                                    <label class="inline-flex items-center">
-                                        <input type="radio" v-model="form.coffee_needed" :value="false"
-                                            class="border-gray-300 text-primary-600 focus:ring-primary-500">
-                                        <span class="ml-2 text-sm text-gray-700">Nee</span>
-                                    </label>
-                                </div>
-                                <InputError class="mt-2" :message="form.errors.coffee_needed" />
-                            </div>
-
-                            <!-- Break -->
-                            <div>
-                                <InputLabel value="Is er pauze?" />
-                                <div class="mt-2 flex gap-6">
-                                    <label class="inline-flex items-center">
-                                        <input type="radio" v-model="form.has_break" :value="true"
-                                            class="border-gray-300 text-primary-600 focus:ring-primary-500">
-                                        <span class="ml-2 text-sm text-gray-700">Ja</span>
-                                    </label>
-                                    <label class="inline-flex items-center">
-                                        <input type="radio" v-model="form.has_break" :value="false"
-                                            class="border-gray-300 text-primary-600 focus:ring-primary-500">
-                                        <span class="ml-2 text-sm text-gray-700">Nee</span>
-                                    </label>
-                                </div>
-                                <InputError class="mt-2" :message="form.errors.has_break" />
-                            </div>
-
-                            <!-- Beamer -->
-                            <div>
-                                <InputLabel value="Is de beamer nodig?" />
-                                <div class="mt-2 flex gap-6">
-                                    <label class="inline-flex items-center">
-                                        <input type="radio" v-model="form.beamer_needed" :value="true"
-                                            class="border-gray-300 text-primary-600 focus:ring-primary-500">
-                                        <span class="ml-2 text-sm text-gray-700">Ja</span>
-                                    </label>
-                                    <label class="inline-flex items-center">
-                                        <input type="radio" v-model="form.beamer_needed" :value="false"
-                                            class="border-gray-300 text-primary-600 focus:ring-primary-500">
-                                        <span class="ml-2 text-sm text-gray-700">Nee</span>
-                                    </label>
-                                </div>
-                                <InputError class="mt-2" :message="form.errors.beamer_needed" />
-                            </div>
-
-                            <!-- Guest speaker -->
-                            <div>
-                                <InputLabel value="Is er een gastspreker?" />
-                                <div class="mt-2 flex gap-6">
-                                    <label class="inline-flex items-center">
-                                        <input type="radio" v-model="form.guest_speaker" :value="true"
-                                            class="border-gray-300 text-primary-600 focus:ring-primary-500">
-                                        <span class="ml-2 text-sm text-gray-700">Ja</span>
-                                    </label>
-                                    <label class="inline-flex items-center">
-                                        <input type="radio" v-model="form.guest_speaker" :value="false"
-                                            class="border-gray-300 text-primary-600 focus:ring-primary-500">
-                                        <span class="ml-2 text-sm text-gray-700">Nee</span>
-                                    </label>
-                                </div>
-                                <InputError class="mt-2" :message="form.errors.guest_speaker" />
-                            </div>
-
-                            <!-- Broadcast -->
-                            <div>
-                                <InputLabel value="Moet er een uitzending zijn?" />
-                                <div class="mt-2 flex gap-6">
-                                    <label class="inline-flex items-center">
-                                        <input type="radio" v-model="form.broadcast_needed" :value="true"
-                                            class="border-gray-300 text-primary-600 focus:ring-primary-500">
-                                        <span class="ml-2 text-sm text-gray-700">Ja</span>
-                                    </label>
-                                    <label class="inline-flex items-center">
-                                        <input type="radio" v-model="form.broadcast_needed" :value="false"
-                                            class="border-gray-300 text-primary-600 focus:ring-primary-500">
-                                        <span class="ml-2 text-sm text-gray-700">Nee</span>
-                                    </label>
-                                </div>
-                                <InputError class="mt-2" :message="form.errors.broadcast_needed" />
-                            </div>
-
-                            <!-- Other remarks -->
-                            <div>
-                                <InputLabel for="other_remarks" value="Overige opmerkingen" />
-                                <textarea id="other_remarks" v-model="form.other_remarks" rows="4"
-                                    class="mt-1 block w-full border-gray-300 focus:border-primary-500 focus:ring-primary-500 rounded-md shadow-sm"
-                                    required></textarea>
-                                <InputError class="mt-2" :message="form.errors.other_remarks" />
-                            </div>
-
-                            <!-- Submit Button -->
-                            <div class="flex items-center justify-end space-x-4">
-                                <Link :href="route('room-reservations.index')"
-                                    class="text-gray-600 hover:text-gray-800">
-                                Annuleren
-                                </Link>
-                                <PrimaryButton :class="{ 'opacity-25': form.processing }"
-                                    :disabled="form.processing || loading || availableRooms.length === 0">
-                                    Reservering Aanmaken
-                                </PrimaryButton>
-                            </div>
-                        </form>
-                    </div>
+        <div class="max-w-[860px]">
+            <form @submit.prevent="submit" class="space-y-6">
+                <!-- Start Time -->
+                <div>
+                    <InputLabel for="start_time" value="Starttijd" />
+                    <TextInput
+                        id="start_time"
+                        v-model="form.start_time"
+                        type="datetime-local"
+                        :min="getMinDateTime()"
+                        class="mt-1 block w-full"
+                        required
+                    />
+                    <InputError
+                        class="mt-2"
+                        :message="form.errors.start_time"
+                    />
                 </div>
-            </div>
+
+                <!-- End Time -->
+                <div>
+                    <InputLabel for="end_time" value="Eindtijd" />
+                    <TextInput
+                        id="end_time"
+                        v-model="form.end_time"
+                        type="datetime-local"
+                        :min="form.start_time || getMinDateTime()"
+                        class="mt-1 block w-full"
+                        required
+                    />
+                    <InputError class="mt-2" :message="form.errors.end_time" />
+                </div>
+
+                <!-- Room Selection -->
+                <div>
+                    <InputLabel for="room_id" value="Zaal" />
+                    <select
+                        id="room_id"
+                        v-model="form.room_id"
+                        class="mt-1 block w-full field"
+                        :disabled="loading || availableRooms.length === 0"
+                        required
+                    >
+                        <option value="">Selecteer een zaal</option>
+                        <option
+                            v-for="room in availableRooms"
+                            :key="room.id"
+                            :value="room.id"
+                        >
+                            {{ room.name }}
+                        </option>
+                    </select>
+                    <div v-if="loading" class="mt-1 text-[17px] text-gray-500">
+                        Beschikbare zalen worden geladen...
+                    </div>
+                    <div
+                        v-else-if="
+                            availableRooms.length === 0 &&
+                            form.start_time &&
+                            form.end_time
+                        "
+                        class="mt-2 text-base font-medium text-red-700"
+                    >
+                        Geen zalen beschikbaar in de geselecteerde tijdsperiode.
+                    </div>
+                    <InputError class="mt-2" :message="form.errors.room_id" />
+                </div>
+
+                <!-- Subject -->
+                <div>
+                    <InputLabel for="subject" value="Onderwerp" />
+                    <TextInput
+                        id="subject"
+                        v-model="form.subject"
+                        type="text"
+                        class="mt-1 block w-full"
+                        required
+                    />
+                    <InputError class="mt-2" :message="form.errors.subject" />
+                </div>
+
+                <!-- Number of People -->
+                <div>
+                    <InputLabel
+                        for="number_of_people"
+                        value="Aantal personen"
+                    />
+                    <NumberInput
+                        id="number_of_people"
+                        v-model="form.number_of_people"
+                        class="mt-1 block w-full"
+                        :min="1"
+                        :max="100"
+                        required
+                    />
+                    <InputError
+                        class="mt-2"
+                        :message="form.errors.number_of_people"
+                    />
+                </div>
+
+                <!-- Coffee -->
+                <div>
+                    <InputLabel value="Moet er koffie geregeld worden?" />
+                    <div class="mt-2 flex gap-8">
+                        <label class="inline-flex items-center">
+                            <input
+                                type="radio"
+                                v-model="form.coffee_needed"
+                                :value="true"
+                                class="size-5 border-gray-400 text-primary-600 focus:ring-primary-600"
+                            />
+                            <span class="ml-2.5 text-lg">Ja</span>
+                        </label>
+                        <label class="inline-flex items-center">
+                            <input
+                                type="radio"
+                                v-model="form.coffee_needed"
+                                :value="false"
+                                class="size-5 border-gray-400 text-primary-600 focus:ring-primary-600"
+                            />
+                            <span class="ml-2.5 text-lg">Nee</span>
+                        </label>
+                    </div>
+                    <InputError
+                        class="mt-2"
+                        :message="form.errors.coffee_needed"
+                    />
+                </div>
+
+                <!-- Break -->
+                <div>
+                    <InputLabel value="Is er pauze?" />
+                    <div class="mt-2 flex gap-8">
+                        <label class="inline-flex items-center">
+                            <input
+                                type="radio"
+                                v-model="form.has_break"
+                                :value="true"
+                                class="size-5 border-gray-400 text-primary-600 focus:ring-primary-600"
+                            />
+                            <span class="ml-2.5 text-lg">Ja</span>
+                        </label>
+                        <label class="inline-flex items-center">
+                            <input
+                                type="radio"
+                                v-model="form.has_break"
+                                :value="false"
+                                class="size-5 border-gray-400 text-primary-600 focus:ring-primary-600"
+                            />
+                            <span class="ml-2.5 text-lg">Nee</span>
+                        </label>
+                    </div>
+                    <InputError class="mt-2" :message="form.errors.has_break" />
+                </div>
+
+                <!-- Beamer -->
+                <div>
+                    <InputLabel value="Is de beamer nodig?" />
+                    <div class="mt-2 flex gap-8">
+                        <label class="inline-flex items-center">
+                            <input
+                                type="radio"
+                                v-model="form.beamer_needed"
+                                :value="true"
+                                class="size-5 border-gray-400 text-primary-600 focus:ring-primary-600"
+                            />
+                            <span class="ml-2.5 text-lg">Ja</span>
+                        </label>
+                        <label class="inline-flex items-center">
+                            <input
+                                type="radio"
+                                v-model="form.beamer_needed"
+                                :value="false"
+                                class="size-5 border-gray-400 text-primary-600 focus:ring-primary-600"
+                            />
+                            <span class="ml-2.5 text-lg">Nee</span>
+                        </label>
+                    </div>
+                    <InputError
+                        class="mt-2"
+                        :message="form.errors.beamer_needed"
+                    />
+                </div>
+
+                <!-- Guest speaker -->
+                <div>
+                    <InputLabel value="Is er een gastspreker?" />
+                    <div class="mt-2 flex gap-8">
+                        <label class="inline-flex items-center">
+                            <input
+                                type="radio"
+                                v-model="form.guest_speaker"
+                                :value="true"
+                                class="size-5 border-gray-400 text-primary-600 focus:ring-primary-600"
+                            />
+                            <span class="ml-2.5 text-lg">Ja</span>
+                        </label>
+                        <label class="inline-flex items-center">
+                            <input
+                                type="radio"
+                                v-model="form.guest_speaker"
+                                :value="false"
+                                class="size-5 border-gray-400 text-primary-600 focus:ring-primary-600"
+                            />
+                            <span class="ml-2.5 text-lg">Nee</span>
+                        </label>
+                    </div>
+                    <InputError
+                        class="mt-2"
+                        :message="form.errors.guest_speaker"
+                    />
+                </div>
+
+                <!-- Broadcast -->
+                <div>
+                    <InputLabel value="Moet er een uitzending zijn?" />
+                    <div class="mt-2 flex gap-8">
+                        <label class="inline-flex items-center">
+                            <input
+                                type="radio"
+                                v-model="form.broadcast_needed"
+                                :value="true"
+                                class="size-5 border-gray-400 text-primary-600 focus:ring-primary-600"
+                            />
+                            <span class="ml-2.5 text-lg">Ja</span>
+                        </label>
+                        <label class="inline-flex items-center">
+                            <input
+                                type="radio"
+                                v-model="form.broadcast_needed"
+                                :value="false"
+                                class="size-5 border-gray-400 text-primary-600 focus:ring-primary-600"
+                            />
+                            <span class="ml-2.5 text-lg">Nee</span>
+                        </label>
+                    </div>
+                    <InputError
+                        class="mt-2"
+                        :message="form.errors.broadcast_needed"
+                    />
+                </div>
+
+                <!-- Other remarks -->
+                <div>
+                    <InputLabel
+                        for="other_remarks"
+                        value="Overige opmerkingen"
+                    />
+                    <textarea
+                        id="other_remarks"
+                        v-model="form.other_remarks"
+                        rows="4"
+                        class="mt-1 block w-full field"
+                        required
+                    ></textarea>
+                    <InputError
+                        class="mt-2"
+                        :message="form.errors.other_remarks"
+                    />
+                </div>
+
+                <!-- Submit Button -->
+                <div class="flex items-center justify-end space-x-4">
+                    <Link
+                        :href="route('room-reservations.index')"
+                        class="site-link"
+                    >
+                        Annuleren
+                    </Link>
+                    <PrimaryButton
+                        :class="{ 'opacity-25': form.processing }"
+                        :disabled="
+                            form.processing ||
+                            loading ||
+                            availableRooms.length === 0
+                        "
+                    >
+                        Reservering Aanmaken
+                    </PrimaryButton>
+                </div>
+            </form>
         </div>
     </AuthenticatedLayout>
 </template>

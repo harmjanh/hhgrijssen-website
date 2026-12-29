@@ -62,17 +62,17 @@
 }
 
 @utility site-container {
-    @apply max-w-site mx-auto w-full;
+    @apply mx-auto w-full max-w-site;
     padding-left: clamp(20px, 5vw, 80px);
     padding-right: clamp(20px, 5vw, 80px);
 }
 
 @utility site-heading {
-    @apply text-primary-600 text-[30px] leading-tight font-semibold sm:text-[38px];
+    @apply text-[30px] leading-tight font-semibold text-primary-600 sm:text-[38px];
 }
 
 @utility site-link {
-    @apply text-primary-600 hover:text-primary-700 font-semibold underline underline-offset-4;
+    @apply font-semibold text-primary-600 underline underline-offset-4 hover:text-primary-700;
 }
 
 @utility btn {
@@ -84,19 +84,19 @@
 }
 
 @utility btn-primary {
-    @apply border-primary-600 bg-primary-600 hover:border-primary-700 hover:bg-primary-700 text-white;
+    @apply border-primary-600 bg-primary-600 text-white hover:border-primary-700 hover:bg-primary-700;
 }
 
 @utility btn-outline {
-    @apply border-primary-600 text-primary-600 hover:bg-primary-100 bg-white;
+    @apply border-primary-600 bg-white text-primary-600 hover:bg-primary-100;
 }
 
 @utility btn-white {
-    @apply text-primary-600 hover:border-primary-100 hover:bg-primary-100 border-white bg-white focus-visible:outline-white;
+    @apply border-white bg-white text-primary-600 hover:border-primary-100 hover:bg-primary-100 focus-visible:outline-white;
 }
 
 @utility field {
-    @apply focus:border-primary-600 focus:ring-primary-600 rounded-md border-gray-400 px-3.5 py-3 text-lg leading-snug text-gray-900;
+    @apply rounded-md border-gray-400 px-3.5 py-3 text-lg leading-snug text-gray-900 focus:border-primary-600 focus:ring-primary-600;
 
     /* Ruimte voor het pijltje van @tailwindcss/forms */
     &:is(select) {
@@ -125,7 +125,7 @@
     }
 
     :focus-visible {
-        @apply outline-primary-600 outline-2 outline-offset-2 outline-solid;
+        @apply outline-2 outline-offset-2 outline-primary-600 outline-solid;
     }
 }
 
@@ -265,5 +265,35 @@
     ul.compact:not(footer ul) li,
     ol.compact:not(footer ol) li {
         margin-bottom: 0.125rem;
+    }
+}
+
+/* Tabellen in het ledenportaal: op telefoons staat elke rij onder elkaar.
+   Buiten een layer, zodat dit voorgaat op de klassen van de cellen zelf. */
+@media (width < 640px) {
+    .portal-table,
+    .portal-table :is(tbody, tr, td) {
+        display: block;
+    }
+
+    .portal-table thead {
+        @apply sr-only;
+    }
+
+    .portal-table tr {
+        @apply py-4;
+    }
+
+    .portal-table td {
+        @apply px-0 py-1 text-left whitespace-normal;
+    }
+
+    .portal-table td[data-label] {
+        @apply grid grid-cols-[130px_1fr] gap-x-3;
+    }
+
+    .portal-table td[data-label]::before {
+        @apply row-span-2 font-semibold;
+        content: attr(data-label);
     }
 }

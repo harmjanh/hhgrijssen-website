@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PageHeader from '@/Components/PageHeader.vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import { Link } from '@inertiajs/vue3';
 
@@ -20,16 +21,22 @@ interface Props {
 
 defineProps<Props>();
 
+const statusLabels: Record<string, string> = {
+    paid: 'Betaald',
+    pending: 'In behandeling',
+    failed: 'Mislukt',
+};
+
 const formatPickupMoment = (pickupMoment: Props['order']['pickup_moment']) => {
     if (!pickupMoment) return '';
-    
+
     const date = new Date(pickupMoment.date).toLocaleDateString('nl-NL', {
         weekday: 'long',
         day: 'numeric',
         month: 'long',
-        year: 'numeric'
+        year: 'numeric',
     });
-    
+
     return `${date} om 10:00`;
 };
 </script>
@@ -37,88 +44,106 @@ const formatPickupMoment = (pickupMoment: Props['order']['pickup_moment']) => {
 <template>
     <AuthenticatedLayout>
         <template #header>
-            <!-- <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                Bestelling Bevestigd
-            </h2> -->
+            <PageHeader
+                title="Bedankt voor uw bestelling"
+                description="Uw bestelling is ontvangen en wordt verwerkt."
+            />
         </template>
 
-        <div class="py-12">
-            <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                    <div class="p-6 text-gray-900">
-                        <div class="text-center">
-                            <svg class="mx-auto h-12 w-12 text-green-500" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M5 13l4 4L19 7" />
-                            </svg>
-                            <h3 class="mt-4 text-xl font-semibold text-primary-600">Bedankt voor je bestelling!</h3>
-                            <p class="mt-2 text-sm text-gray-500">
-                                Je bestelling is succesvol ontvangen en wordt verwerkt.
-                            </p>
+        <div class="max-w-[860px]">
+            <div>
+                <div>
+                    <h4 class="text-2xl font-semibold text-primary-600">
+                        Bestelling Details
+                    </h4>
+                    <dl class="mt-4 space-y-4">
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div>
+                                <dt class="text-[17px] font-semibold">
+                                    Bestelling Nummer
+                                </dt>
+                                <dd class="mt-0.5 text-lg">#{{ order.id }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-[17px] font-semibold">
+                                    Status
+                                </dt>
+                                <dd class="mt-0.5 text-lg">
+                                    {{
+                                        statusLabels[order.status] ??
+                                        order.status
+                                    }}
+                                </dd>
+                            </div>
                         </div>
 
-                        <div class="mt-8">
-                            <h4 class="text-xl font-semibold text-primary-600">Bestelling Details</h4>
-                            <dl class="mt-4 space-y-4">
-                                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                                    <div>
-                                        <dt class="text-sm font-medium text-gray-500">Bestelling Nummer</dt>
-                                        <dd class="mt-1 text-sm text-gray-900">#{{ order.id }}</dd>
-                                    </div>
-                                    <div>
-                                        <dt class="text-sm font-medium text-gray-500">Status</dt>
-                                        <dd class="mt-1 text-sm text-gray-900">{{ order.status }}</dd>
-                                    </div>
-                                </div>
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div>
+                                <dt class="text-[17px] font-semibold">Naam</dt>
+                                <dd class="mt-0.5 text-lg">{{ order.name }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-[17px] font-semibold">
+                                    E-mailadres
+                                </dt>
+                                <dd class="mt-0.5 text-lg">
+                                    {{ order.email }}
+                                </dd>
+                            </div>
+                        </div>
 
-                                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                                    <div>
-                                        <dt class="text-sm font-medium text-gray-500">Naam</dt>
-                                        <dd class="mt-1 text-sm text-gray-900">{{ order.name }}</dd>
-                                    </div>
-                                    <div>
-                                        <dt class="text-sm font-medium text-gray-500">E-mailadres</dt>
-                                        <dd class="mt-1 text-sm text-gray-900">{{ order.email }}</dd>
-                                    </div>
+                        <div class="border-t border-gray-300 pt-4">
+                            <h5 class="text-[17px] font-semibold">
+                                Bestelde Munten
+                            </h5>
+                            <dl class="mt-2 space-y-2">
+                                <div class="flex justify-between">
+                                    <dt class="text-[17px] text-gray-900">
+                                        Zilveren Munten
+                                    </dt>
+                                    <dd class="text-lg">
+                                        {{ order.silver_coins }} x €0.75
+                                    </dd>
                                 </div>
-
-                                <div class="border-t border-gray-200 pt-4">
-                                    <h5 class="text-sm font-medium text-gray-500">Bestelde Munten</h5>
-                                    <dl class="mt-2 space-y-2">
-                                        <div class="flex justify-between">
-                                            <dt class="text-sm text-gray-600">Zilveren Munten</dt>
-                                            <dd class="text-sm text-gray-900">{{ order.silver_coins }} x €0.75</dd>
-                                        </div>
-                                        <div class="flex justify-between">
-                                            <dt class="text-sm text-gray-600">Gouden Munten</dt>
-                                            <dd class="text-sm text-gray-900">{{ order.gold_coins }} x €1.25</dd>
-                                        </div>
-                                        <div class="flex justify-between border-t border-gray-200 pt-2">
-                                            <dt class="text-sm font-medium text-gray-900">Totaal</dt>
-                                            <dd class="text-sm font-medium text-gray-900">€{{
-                                                order.total_amount.toFixed(2) }}
-                                            </dd>
-                                        </div>
-                                    </dl>
+                                <div class="flex justify-between">
+                                    <dt class="text-[17px] text-gray-900">
+                                        Gouden Munten
+                                    </dt>
+                                    <dd class="text-lg">
+                                        {{ order.gold_coins }} x €1.25
+                                    </dd>
                                 </div>
-                                
-                                <div v-if="order.pickup_moment" class="border-t border-gray-200 pt-4">
-                                    <h5 class="text-sm font-medium text-gray-500">Afhaalmoment</h5>
-                                    <p class="mt-2 text-sm text-gray-900">
-                                        {{ formatPickupMoment(order.pickup_moment) }}
-                                    </p>
+                                <div
+                                    class="flex justify-between border-t border-gray-300 pt-2"
+                                >
+                                    <dt class="text-[17px] font-semibold">
+                                        Totaal
+                                    </dt>
+                                    <dd class="text-[17px] font-semibold">
+                                        €{{ order.total_amount.toFixed(2) }}
+                                    </dd>
                                 </div>
                             </dl>
                         </div>
 
-                        <div class="mt-8 flex justify-center">
-                            <Link :href="route('dashboard')"
-                                class="btn btn-primary">
-                            Terug naar Dashboard
-                            </Link>
+                        <div
+                            v-if="order.pickup_moment"
+                            class="border-t border-gray-300 pt-4"
+                        >
+                            <h5 class="text-[17px] font-semibold">
+                                Afhaalmoment
+                            </h5>
+                            <p class="mt-2 text-[17px] text-gray-900">
+                                {{ formatPickupMoment(order.pickup_moment) }}
+                            </p>
                         </div>
-                    </div>
+                    </dl>
+                </div>
+
+                <div class="mt-8">
+                    <Link :href="route('dashboard')" class="btn btn-primary">
+                        Terug naar het dashboard
+                    </Link>
                 </div>
             </div>
         </div>

@@ -26,7 +26,7 @@ class SolidarityFundAuthorizationController extends Controller
         ]);
     }
 
-    public function create(): Response
+    public function create(): Response|RedirectResponse
     {
         // Check if user already has an authorization
         $existingAuthorization = SolidarityFundAuthorization::where('user_id', Auth::id())->first();
