@@ -72,11 +72,10 @@ const communityLinks = [
             <div class="flex min-w-0 flex-[1.1_1_min(480px,100%)] flex-col gap-7 self-center pb-14 pt-10 lg:pb-[72px] lg:pt-14">
                 <h1
                     class="text-balance text-[clamp(42px,5.4vw,76px)] font-semibold leading-[1.06] tracking-[-0.02em] text-primary-600">
-                    Want nu heeft ons de HEERE ruimte gemaakt
+                    Van harte welkom
                 </h1>
                 <p class="max-w-[500px] text-xl/relaxed">
-                    Genesis 26:22. Daar komt onze naam vandaan: Rehobôth, ‘ruimten’. U bent van harte welkom in onze
-                    kerkdiensten, ook al komt u anders nooit in een kerk.
+                    Kom gerust naar een van onze kerkdiensten, ook al komt u anders nooit in een kerk.
                 </p>
                 <div class="flex flex-wrap gap-4">
                     <a href="/dienst-bijwonen" class="btn btn-primary">Bezoek een dienst</a>
