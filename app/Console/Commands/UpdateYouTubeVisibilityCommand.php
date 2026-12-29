@@ -97,6 +97,7 @@ class UpdateYouTubeVisibilityCommand extends Command
     {
         $missing = $services->contains(fn (Service $service) => ! $service->youtube_visibility
             && $service->agendaItem->isChurchService()
+            && ! $service->isExcludedFromArchive()
             && ! $service->youtubeVideo?->hasAudio());
 
         if ($visibility === 'private' && $missing) {

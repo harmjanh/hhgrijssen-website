@@ -333,6 +333,19 @@ class YouTubeAutomationTest extends TestCase
         $this->assertCount(3, $this->requests);
     }
 
+    public function test_service_outside_the_archive_becomes_private_without_audio(): void
+    {
+        Exceptions::fake();
+        $this->service('Bezinningsuur', '2027-01-07 04:00', ['youtube_url' => 'https://youtu.be/abcdefghijk']);
+        $this->fakeYouTube($this->videoStatus('public'), $this->videoStatus('public'), []);
+
+        Carbon::setTestNow('2027-01-07 07:31:00');
+        $this->artisan('youtube:update-visibility')->assertSuccessful();
+
+        $this->assertSame('private', $this->body(2)['status']['privacyStatus']);
+        Exceptions::assertNothingReported();
+    }
+
     public function test_video_becomes_private_without_audio_after_the_deadline(): void
     {
         Exceptions::fake();
