@@ -22,11 +22,9 @@ const props = defineProps({
 });
 
 // Een leeggemaakt tekstveld uit het beheer bevat nog lege opmaak, zoals '<p></p>'
-const hasQuestions = (service) => {
-    const html = service.vragen ?? '';
+const hasContent = (html) => /<img\b/i.test(html ?? '') || (html ?? '').replace(/<[^>]*>|&nbsp;|\s/g, '') !== '';
 
-    return /<img\b/i.test(html) || html.replace(/<[^>]*>|&nbsp;|\s/g, '') !== '';
-};
+const hasQuestions = (service) => hasContent(service.vragen);
 
 // Alleen de vragen worden afgedrukt; zonder vragen is er geen afdrukknop
 const printService = (service) => {
@@ -134,11 +132,11 @@ const isServiceActive = (service) => {
 
             <section v-if="upcomingServices.length > 0" id="liturgie" class="flex scroll-mt-6 flex-col gap-8">
                 <h2 class="site-heading">Komende diensten</h2>
-                <div class="grid gap-12 md:grid-cols-2">
+                <div class="flex flex-col gap-10">
                     <article v-for="service in upcomingServices" :key="service.id"
-                        class="flex min-w-0 flex-col gap-4 border-t-2 border-primary-600 pt-5">
-                        <div class="flex flex-wrap items-start justify-between gap-3">
-                            <div class="min-w-0">
+                        class="grid gap-x-12 gap-y-6 border-t-2 border-primary-600 pt-5 md:grid-cols-2 lg:grid-cols-[270px_minmax(0,3fr)_minmax(0,2fr)]">
+                        <div class="flex min-w-0 flex-col items-start gap-4 md:col-span-2 lg:col-span-1">
+                            <div>
                                 <p class="text-lg">{{ formatServiceDate(service.start_date) }}</p>
                                 <h3 class="flex flex-wrap items-baseline gap-x-5">
                                     <span class="text-[38px] font-semibold leading-snug tabular-nums text-primary-600">{{
@@ -149,34 +147,63 @@ const isServiceActive = (service) => {
                                     {{ serviceOccasion(service.title, service.pastor) }}
                                 </p>
                             </div>
+                            <a v-if="service.youtube_url && isServiceActive(service)" :href="service.youtube_url"
+                                target="_blank" rel="noopener" class="btn btn-primary">
+                                Bekijk live
+                            </a>
                             <button v-if="service.liturgy && hasQuestions(service)" type="button" class="btn btn-outline btn-sm"
                                 @click="printService(service)">
                                 Afdrukken
                             </button>
-                        </div>
-
-                        <div v-if="service.liturgy">
-                            <div class="prose max-w-none text-[19px]/relaxed" v-html="service.liturgy"></div>
-                            <div v-if="hasQuestions(service)" class="mt-6">
-                                <h4 class="mb-2 text-[22px] font-semibold text-primary-600">Vragen bij de dienst</h4>
-                                <div class="prose max-w-none text-[19px]/relaxed" v-html="service.vragen"></div>
+                            <div v-if="service.files && service.files.length" class="flex flex-col items-start gap-2">
+                                <a v-for="file in service.files" :key="file.id" :href="'/storage/' + file.file_path"
+                                    target="_blank" rel="noopener noreferrer"
+                                    class="site-link inline-flex items-center gap-2 text-lg">
+                                    <DocumentArrowDownIcon class="size-5 shrink-0" aria-hidden="true" />
+                                    {{ file.name }}
+                                </a>
                             </div>
                         </div>
-                        <p v-else class="text-lg text-gray-500">Nog geen liturgie beschikbaar</p>
 
-                        <div v-if="service.files && service.files.length" class="flex flex-col items-start gap-2">
-                            <a v-for="file in service.files" :key="file.id" :href="'/storage/' + file.file_path"
-                                target="_blank" rel="noopener noreferrer"
-                                class="site-link inline-flex items-center gap-2 text-lg">
-                                <DocumentArrowDownIcon class="size-5 shrink-0" aria-hidden="true" />
-                                {{ file.name }}
-                            </a>
+                        <template v-if="service.outline">
+                            <div v-if="service.outline.sermon" class="min-w-0 wrap-break-word text-[19px]/normal">
+                                <h4 class="mb-1.5 text-lg text-gray-500">Preek</h4>
+                                <p class="text-[26px] font-semibold leading-tight text-primary-600">
+                                    {{ service.outline.sermon.title }}
+                                </p>
+                                <p v-for="(line, index) in service.outline.sermon.lines" :key="index" class="mt-1.5">
+                                    {{ line }}
+                                </p>
+                                <ol v-if="service.outline.sermon.points.length" class="mt-3.5 ml-6">
+                                    <li v-for="(point, index) in service.outline.sermon.points" :key="index"
+                                        class="mb-0 pl-1 leading-normal">
+                                        {{ point }}
+                                    </li>
+                                </ol>
+                            </div>
+                            <div v-if="service.outline.order.length" class="min-w-0 wrap-break-word text-[19px]/normal">
+                                <h4 class="mb-1.5 text-lg text-gray-500">Liturgie</h4>
+                                <ul class="m-0 list-none">
+                                    <li v-for="(line, index) in service.outline.order" :key="index"
+                                        class="mb-0 leading-normal" :class="{ 'font-semibold': line.reading }">
+                                        <template v-for="(part, partIndex) in line.parts" :key="partIndex"><a
+                                            v-if="part.url" :href="part.url" target="_blank" rel="noopener"
+                                            class="site-link">{{ part.text }}</a><template v-else>{{ part.text }}</template></template>
+                                    </li>
+                                </ul>
+                            </div>
+                        </template>
+                        <!-- Liturgie met bijzondere opmaak tonen we zoals die is ingevoerd -->
+                        <div v-else-if="hasContent(service.liturgy)" class="min-w-0 md:col-span-2">
+                            <h4 class="mb-1.5 text-lg text-gray-500">Liturgie</h4>
+                            <div class="prose liturgy max-w-none text-[19px]/relaxed" v-html="service.liturgy"></div>
                         </div>
+                        <p v-else class="text-lg text-gray-500 md:col-span-2 lg:pt-1">Nog geen liturgie beschikbaar</p>
 
-                        <div v-if="service.youtube_url && isServiceActive(service)">
-                            <a :href="service.youtube_url" target="_blank" rel="noopener" class="btn btn-primary">
-                                Bekijk live
-                            </a>
+                        <div v-if="service.liturgy && hasQuestions(service)"
+                            class="min-w-0 md:col-span-2 lg:col-start-2">
+                            <h4 class="mb-2 text-[22px] font-semibold text-primary-600">Vragen bij de dienst</h4>
+                            <div class="prose max-w-none text-[19px]/relaxed" v-html="service.vragen"></div>
                         </div>
                     </article>
                 </div>

@@ -240,6 +240,11 @@
         margin-bottom: 1rem;
     }
 
+    /* Een witregel uit het beheer is een lege alinea, die anders geen hoogte krijgt */
+    .liturgy p:empty {
+        height: 1lh;
+    }
+
     /* Lists within prose content */
     .prose ul:not(footer ul),
     .prose ol:not(footer ol) {
