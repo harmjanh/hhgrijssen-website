@@ -53,12 +53,19 @@ class ServicesExport implements FromCollection, WithHeadings, WithMapping, WithC
             ->orderBy('agenda_items.start_date', 'asc')
             ->get();
 
-        return $query;
+        // Empty row between two months
+        return $query
+            ->groupBy(fn ($service) => $service->agendaItem->start_date->format('Y-m'))
+            ->flatMap(fn ($services, $month) => $month === $query->first()->agendaItem->start_date->format('Y-m')
+                ? $services->all()
+                : [null, ...$services->all()])
+            ->values();
     }
 
     public function headings(): array
     {
         return [
+            'Bijzonderheid',
             'Datum',
             'Aanvangstijd',
         ];
@@ -66,19 +73,42 @@ class ServicesExport implements FromCollection, WithHeadings, WithMapping, WithC
 
     public function map($service): array
     {
+        if ($service === null) {
+            return [null, null, null];
+        }
+
         $startDate = $service->agendaItem?->start_date;
 
         return [
+            $this->particularity((string) $service->agendaItem?->title),
             $startDate ? $startDate->format('d-m-Y') : '',
             $startDate ? $startDate->format('H:i') : '',
         ];
     }
 
+    /**
+     * What makes the service special, or an empty string for a regular service.
+     *
+     * Titles look like "ds. W. Kos - Heilige Doop", "ds. W. Kos", "Heilige Doop" or
+     * "Huwelijksdienst - Jansen - Pietersen". Only the name of the pastor is left out.
+     */
+    private function particularity(string $title): string
+    {
+        $title = trim($title);
+
+        if (preg_match('/^(ds|dr|drs|prof|kand|kandidaat|eerw|eerwaarde|evangelist|stud|dhr|nog niet bekend|onbekend|no title)\b/i', $title)) {
+            $title = preg_match('/\s-\s+(.+)$|\(([^)]+)\)$/U', $title, $matches) ? trim(end($matches)) : '';
+        }
+
+        return strcasecmp($title, 'Reguliere dienst') === 0 ? '' : ucfirst($title);
+    }
+
     public function columnWidths(): array
     {
         return [
-            'A' => 15, // Datum
-            'B' => 15, // Aanvangstijd
+            'A' => 45, // Bijzonderheid
+            'B' => 15, // Datum
+            'C' => 15, // Aanvangstijd
         ];
     }
 
