@@ -36,6 +36,14 @@ class Service extends Model
         return $query->whereHas('youtubeVideo', fn ($query) => $query->whereNotNull('url')->where('url', '!=', ''));
     }
 
+    /**
+     * Only real services, so no society evenings or pickup moments.
+     */
+    public function scopeChurchServices($query)
+    {
+        return $query->whereHas('agendaItem', fn ($query) => $query->forServices());
+    }
+
     public function files()
     {
         return $this->hasMany(ServiceFile::class)->orderBy('sort_order');

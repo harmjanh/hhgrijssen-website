@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -21,6 +22,14 @@ class AgendaItem extends Model
 {
     use HasFactory;
 
+    /** Alleen in deze agenda's staan kerkdiensten */
+    public const SERVICE_AGENDAS = ['Erediensten', 'Kerktijden'];
+
+    /** Agendapunten met een van deze woorden in de titel zijn geen dienst, ook niet in de agenda 'Erediensten' */
+    private const NOT_A_SERVICE = [
+        'vereniging', 'collectemunten', 'kibi', 'catechisatie', 'catechese', 'psalmzang', 'stemming',
+    ];
+
     protected $guarded = [];
 
     protected $casts = [
@@ -38,6 +47,19 @@ class AgendaItem extends Model
     public function service()
     {
         return $this->hasOne(Service::class);
+    }
+
+    /**
+     * Agendapunten die in het beheer als dienst getoond worden. Ruimer dan isChurchService():
+     * ook rouw- en huwelijksdiensten en bezinningsuren horen erbij.
+     */
+    public function scopeForServices(Builder $query): void
+    {
+        $query->whereHas('agenda', fn (Builder $query) => $query->whereIn('title', self::SERVICE_AGENDAS));
+
+        foreach (self::NOT_A_SERVICE as $word) {
+            $query->where('agenda_items.title', 'not like', "%{$word}%");
+        }
     }
 
     /**

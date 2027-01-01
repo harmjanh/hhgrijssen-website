@@ -117,7 +117,8 @@ class CreateServicesCommand extends Command
             'Kinderappel Lunteren',
         ];
 
-        $agendaItems = AgendaItem::all();
+        // Other agendas contain society evenings, meetings and pickup moments
+        $agendaItems = AgendaItem::whereHas('agenda', fn ($query) => $query->whereIn('title', AgendaItem::SERVICE_AGENDAS))->get();
         $totalItems = $agendaItems->count();
         $processed = 0;
         $linked = 0;

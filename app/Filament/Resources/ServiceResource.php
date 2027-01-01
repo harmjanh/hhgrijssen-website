@@ -86,7 +86,7 @@ class ServiceResource extends Resource
                                 // Exclude agenda items that already have a service
                                 // But include the current service's agenda item when editing
                                 $query->where(function ($q) use ($record) {
-                                    $q->whereDoesntHave('service');
+                                    $q->where(fn ($q) => $q->forServices()->whereDoesntHave('service'));
 
                                     // Include the current service's agenda item when editing
                                     if ($record && $record->agenda_item_id) {
@@ -260,7 +260,7 @@ class ServiceResource extends Resource
                     ->toggle(),
 
                 Tables\Filters\SelectFilter::make('pastor')
-                    ->options(fn () => Service::distinct()->pluck('pastor', 'pastor')->toArray())
+                    ->options(fn () => Service::churchServices()->distinct()->pluck('pastor', 'pastor')->toArray())
                     ->searchable()
                     ->preload(),
 
@@ -361,6 +361,7 @@ class ServiceResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
+            ->churchServices()
             ->with('agendaItem')
             ->join('agenda_items', 'services.agenda_item_id', '=', 'agenda_items.id')
             ->select('services.*')
