@@ -7,6 +7,7 @@ use App\Jobs\DownloadYouTubeVideo;
 use App\Models\Page;
 use App\Models\Service;
 use App\Models\YouTubeVideo;
+use App\Support\LiturgyOutline;
 use App\Support\LiturgySearch;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Cache;
@@ -96,6 +97,7 @@ class PageController extends Controller
                     'id' => $service->id,
                     'pastor' => $service->pastor,
                     'liturgy' => $service->liturgy,
+                    'outline' => LiturgyOutline::parse($service->liturgy),
                     'vragen' => $service->vragen,
                     'start_date' => $service->agendaItem->start_date->format('d-m-Y'),
                     'start_time' => $service->agendaItem->start_date->format('H:i'),

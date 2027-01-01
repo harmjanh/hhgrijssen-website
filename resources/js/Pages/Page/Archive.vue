@@ -315,7 +315,7 @@ const servicesByYear = computed(() => {
                             <tr v-if="service.liturgy && openServiceIds.includes(service.id)" :id="`liturgie-${service.id}`">
                                 <td colspan="4" class="bg-primary-100 px-6 py-5">
                                     <h3 class="mb-2 text-[22px] font-semibold text-primary-600">Liturgie</h3>
-                                    <div class="prose max-w-none text-[19px]/relaxed" v-html="service.liturgy"></div>
+                                    <div class="prose liturgy max-w-none text-[19px]/relaxed" v-html="service.liturgy"></div>
                                 </td>
                             </tr>
                             </template>

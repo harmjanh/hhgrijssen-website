@@ -74,6 +74,8 @@ class LiturgySearch
         'openbaring' => ['openbaringen', 'openbaring', 'openb', 'op'],
     ];
 
+    private const SINGLE_CHAPTER = ['obadja', 'filemon', '2 johannes', '3 johannes', 'judas'];
+
     /** Regel met het gedeelte waaruit gelezen of gepreekt wordt */
     private const READING = '/lezing|lezen|gedeelte|tekst|thema/';
 
@@ -161,6 +163,50 @@ class LiturgySearch
         }
 
         return $references;
+    }
+
+    /**
+     * Bijbelgedeelten in een regel, met de plaats in de oorspronkelijke tekst. 'Genesis 7: 1-16'
+     * geeft boek 'genesis', hoofdstuk 7 en vers 1.
+     *
+     * @return list<array{start: int, length: int, book: string, chapter: int, verse: int}>
+     */
+    public static function passages(string $line): array
+    {
+        // Teken voor teken, zodat de plaatsen gelijk blijven aan die in de oorspronkelijke tekst
+        $text = implode('', array_map(function (string $char) {
+            $normalized = self::normalize($char);
+
+            return strlen($normalized) === 1 ? $normalized : '?';
+        }, mb_str_split($line)));
+
+        // Vervolg zoals '-16', ', 20' of '- 4: 6', maar niet de '2' van 'en 2 Korinthe 3'
+        $numbered = implode('|', array_merge(...array_values(self::NUMBERED)));
+        $more = '(?:\h*(?:-|,|en)\h*(?![123]e?\h*(?:'.$numbered.')(?![a-z]))\d{1,3}[a-z]?(?![a-z\d])(?:\h*:\h*\d{1,3}[a-z]?(?![a-z\d]))?)*';
+        $pattern = '/'.self::bookPattern().'\h*:?\h*(?<chapter>\d{1,3})(?!\d)(?:\h*:\h*(?<verse>\d{1,3})[a-z]?(?![a-z\d]))?'.$more.'/';
+
+        preg_match_all($pattern, $text, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE | PREG_UNMATCHED_AS_NULL);
+
+        $passages = [];
+
+        foreach ($matches as $match) {
+            [$found, $start] = $match[0];
+            $match = array_map(fn (array $group) => $group[0], $match);
+            $book = self::bookKey($match);
+            $chapter = (int) $match['chapter'];
+            $verse = $match['verse'] === null ? null : (int) $match['verse'];
+
+            // 'Judas 5' is vers 5, want Judas heeft maar één hoofdstuk
+            if ($verse === null && in_array($book, self::SINGLE_CHAPTER, true)) {
+                [$chapter, $verse] = [1, $chapter];
+            }
+
+            if ($book && $chapter > 0) {
+                $passages[] = ['start' => $start, 'length' => strlen($found), 'book' => $book, 'chapter' => $chapter, 'verse' => $verse ?: 1];
+            }
+        }
+
+        return $passages;
     }
 
     private static function bookPattern(): string
