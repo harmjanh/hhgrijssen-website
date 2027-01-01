@@ -27,7 +27,8 @@ class ServicesExport implements FromCollection, WithHeadings, WithMapping, WithC
         $dateFrom = $this->dateFrom;
         $dateUntil = $this->dateUntil;
 
-        $query = Service::with('agendaItem')
+        $query = Service::churchServices()
+            ->with('agendaItem')
             ->whereHas('agendaItem', function ($q) use ($dateFrom, $dateUntil) {
                 if ($dateFrom && $dateUntil) {
                     // Services that overlap with the date range
