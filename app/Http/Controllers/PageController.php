@@ -8,7 +8,10 @@ use App\Models\Page;
 use App\Models\Service;
 use App\Models\YouTubeVideo;
 use App\Support\LiturgyOutline;
+use App\Support\LiturgySearch;
 use Illuminate\Foundation\Application;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -143,30 +146,31 @@ class PageController extends Controller
         $pastorFilter = request()->get('pastor');
         $dateFilter = request()->get('date');
         $yearFilter = request()->get('year');
+        $search = trim((string) request()->string('zoek')->limit(100, ''));
 
         // Get available years from services
         // Only include years from services that started at least 3 hours ago
         $availableYears = Service::join('agenda_items', 'services.agenda_item_id', '=', 'agenda_items.id')
             ->whereRaw('DATE_ADD(agenda_items.start_date, INTERVAL 3 HOUR) <= ?', [now()])
-            ->hasYoutubeUrl()
+            ->inArchive()
             ->selectRaw('YEAR(agenda_items.start_date) as year')
             ->distinct()
             ->orderBy('year', 'desc')
             ->pluck('year')
             ->toArray();
 
-        // If no year is specified, use the most recent year
-        if (! $yearFilter && ! empty($availableYears)) {
+        // If no year is specified, use the most recent year. A search covers all years
+        if (! $yearFilter && $search === '' && ! empty($availableYears)) {
             $yearFilter = $availableYears[0];
         }
 
         // Build query for services
         // Only show services that started at least 3 hours ago
-        $servicesQuery = Service::with('agendaItem')
+        $servicesQuery = Service::with(['agendaItem.agenda', 'youtubeVideo'])
             ->join('agenda_items', 'services.agenda_item_id', '=', 'agenda_items.id')
             ->select('services.*')
             ->whereRaw('DATE_ADD(agenda_items.start_date, INTERVAL 3 HOUR) <= ?', [now()])
-            ->hasYoutubeUrl()
+            ->inArchive()
             ->orderBy('agenda_items.start_date', 'desc');
 
         // Apply year filter if provided
@@ -184,10 +188,16 @@ class PageController extends Controller
             $servicesQuery->whereDate('agenda_items.start_date', $dateFilter);
         }
 
-        // Get all services matching the filters
-        $services = $servicesQuery->get()->map(function ($service) {
-            // Find matching YouTube video by date and time in title
+        if ($search !== '') {
+            $servicesQuery->whereNotNull('services.liturgy');
+        }
 
+        // Get all services matching the filters
+        $isAdmin = (bool) auth()->user()?->hasRole('admin');
+        $liturgySearch = new LiturgySearch($search);
+        $services = $servicesQuery->get()->filter(
+            fn (Service $service) => $search === '' || $liturgySearch->matches($service->liturgy),
+        )->values()->map(function ($service) use ($isAdmin) {
             $serviceData = [
                 'id' => $service->id,
                 'pastor' => $service->pastor,
@@ -195,14 +205,16 @@ class PageController extends Controller
                 'time' => $service->agendaItem->start_date->format('H:i'),
                 'start_date' => $service->agendaItem->start_date->format('Y-m-d'),
                 'year' => $service->agendaItem->start_date->format('Y'),
+                // Een leeg tekstveld wordt opgeslagen als <p></p>
+                'liturgy' => trim(strip_tags((string) $service->liturgy)) !== '' ? $service->liturgy : null,
+                'can_request_audio' => $service->canRequestAudio($isAdmin),
             ];
             if ($service->youtube_video_id) {
 
                 $serviceData['youtube_video'] = [
-                    'id' => $service->youtubeVideo->id,
-                    'url' => $service->youtubeVideo->url,
+                    // Zonder link: tijdens een download is een privévideo daarmee te bekijken
                     'has_audio' => ! empty($service->youtubeVideo->audio_file_path),
-                    'download_status' => $service->youtubeVideo->download_status,
+                    'is_downloading' => $service->youtubeVideo->isDownloading(),
                 ];
             }
 
@@ -214,7 +226,7 @@ class PageController extends Controller
         // Filter by year if year filter is applied
         $pastorsQuery = Service::join('agenda_items', 'services.agenda_item_id', '=', 'agenda_items.id')
             ->whereRaw('DATE_ADD(agenda_items.start_date, INTERVAL 3 HOUR) <= ?', [now()])
-            ->hasYoutubeUrl()
+            ->inArchive()
             ->whereNotNull('services.pastor');
 
         if ($yearFilter) {
@@ -232,11 +244,11 @@ class PageController extends Controller
             'services' => $services,
             'pastors' => $pastors,
             'availableYears' => $availableYears,
-            'isAdmin' => auth()->check() && auth()->user()->hasRole('admin'),
             'filters' => [
                 'pastor' => $pastorFilter,
                 'date' => $dateFilter,
                 'year' => $yearFilter,
+                'search' => $search,
             ],
         ]);
     }
@@ -278,32 +290,29 @@ class PageController extends Controller
     }
 
     /**
-     * Trigger download of YouTube video for a service
+     * Haal de audio van een dienst op. Alle bezoekers van het archief kunnen dit starten.
      */
-    public function downloadVideo(Service $service)
+    public function requestAudio(Service $service)
     {
-        // Check if user is admin
-        if (! auth()->check() || ! auth()->user()->hasRole('admin')) {
-            abort(403, 'Alleen beheerders kunnen video\'s downloaden.');
+        $isAdmin = (bool) auth()->user()?->hasRole('admin');
+        $video = $service->youtubeVideo;
+
+        abort_unless($video && $service->canRequestAudio($isAdmin), 404);
+
+        if ($video->isDownloading()) {
+            return response()->json(['message' => 'De audio wordt al opgehaald.']);
         }
 
-        // Check if service has a YouTube video
-        if (! $service->youtube_video_id) {
-            abort(404, 'Geen YouTube video gevonden voor deze dienst.');
+        if (! $isAdmin) {
+            // Een privévideo staat tijdens de download even op verborgen, dus niet steeds opnieuw proberen
+            abort_unless(Cache::add("audio-requested:{$service->id}", true, now()->addMinutes(15)), 429);
+            abort_unless(RateLimiter::attempt('audio-requests', 20, fn () => true, 3600), 429);
         }
 
-        $youtubeVideo = YouTubeVideo::find($service->youtube_video_id);
+        $video->update(['download_status' => 'processing']);
+        DownloadYouTubeVideo::dispatch($video);
 
-        if (! $youtubeVideo) {
-            abort(404, 'YouTube video niet gevonden.');
-        }
-
-        // Dispatch the download job
-        DownloadYouTubeVideo::dispatch($youtubeVideo);
-
-        return response()->json([
-            'message' => 'Download gestart. Het audio bestand zal binnenkort beschikbaar zijn.',
-        ]);
+        return response()->json(['message' => 'De audio wordt opgehaald.']);
     }
 
     /**
@@ -311,6 +320,8 @@ class PageController extends Controller
      */
     public function streamAudio(Service $service)
     {
+        abort_if($service->isExcludedFromArchive(), 404, 'Audio niet gevonden');
+
         // First check if service has a direct youtube_video_id
         if ($service->youtube_video_id) {
             $youtubeVideo = YouTubeVideo::find($service->youtube_video_id);
@@ -346,38 +357,20 @@ class PageController extends Controller
             abort(404, 'Audio bestand niet gevonden');
         }
 
-        // If using S3, stream directly from S3
-        if (config('filesystems.disks.youtube.driver') === 's3') {
-            return response()->streamDownload(function () use ($disk, $audioPath) {
-                $stream = $disk->readStream($audioPath);
-                while (! feof($stream)) {
-                    echo fread($stream, 8192);
-                    flush();
-                }
-                fclose($stream);
-            }, basename($audioPath), [
-                'Content-Type' => 'audio/mpeg',
-                'Content-Disposition' => 'inline; filename="'.basename($audioPath).'"',
-            ]);
-        }
-
-        // Local storage fallback
-        $localPath = $disk->path($audioPath);
-        if (! file_exists($localPath)) {
-            abort(404, 'Audio bestand niet gevonden');
-        }
-
-        return response()->streamDownload(function () use ($localPath) {
-            $stream = fopen($localPath, 'rb');
-            while (! feof($stream)) {
-                echo fread($stream, 8192);
-                flush();
-            }
-            fclose($stream);
-        }, basename($audioPath), [
+        $headers = [
             'Content-Type' => 'audio/mpeg',
             'Content-Disposition' => 'inline; filename="'.basename($audioPath).'"',
-        ]);
+        ];
+
+        // Beide manieren ondersteunen doorspoelen; zonder dat speelt een iPhone de audio niet af
+        if (config('filesystems.disks.youtube.driver') === 's3') {
+            return redirect()->away($disk->temporaryUrl($audioPath, now()->addHours(6), [
+                'ResponseContentType' => $headers['Content-Type'],
+                'ResponseContentDisposition' => $headers['Content-Disposition'],
+            ]));
+        }
+
+        return response()->file($disk->path($audioPath), $headers);
     }
 
     public function home(LoadNewsItemsAction $loadNewsItemsAction)

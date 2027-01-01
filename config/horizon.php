@@ -85,6 +85,7 @@ return [
 
     'waits' => [
         'redis:default' => 60,
+        'media:media' => 3600,
     ],
 
     /*
@@ -166,7 +167,7 @@ return [
     |
     */
 
-    'memory_limit' => 64,
+    'memory_limit' => 128,
 
     /*
     |--------------------------------------------------------------------------
@@ -193,6 +194,18 @@ return [
             'timeout' => 60,
             'nice' => 0,
         ],
+        'supervisor-media' => [
+            'connection' => 'media',
+            'queue' => ['media'],
+            'balance' => false,
+            'maxProcesses' => 1,
+            'maxTime' => 0,
+            'maxJobs' => 0,
+            'memory' => 256,
+            'tries' => 1,
+            'timeout' => 4000,
+            'nice' => 0,
+        ],
     ],
 
     'environments' => [
@@ -202,11 +215,17 @@ return [
                 'balanceMaxShift' => 1,
                 'balanceCooldown' => 3,
             ],
+            'supervisor-media' => [
+                'maxProcesses' => 1,
+            ],
         ],
 
         'local' => [
             'supervisor-1' => [
                 'maxProcesses' => 3,
+            ],
+            'supervisor-media' => [
+                'maxProcesses' => 1,
             ],
         ],
     ],

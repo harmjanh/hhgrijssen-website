@@ -55,41 +55,45 @@ YOUTUBE_OAUTH_REDIRECT_URI=http://localhost:8080/youtube/oauth/callback
 2. The channel ID is in the URL: `https://www.youtube.com/channel/YOUR_CHANNEL_ID`
 3. Or use the YouTube Data API to find it programmatically
 
-## Step 5: Authenticate and Sync Videos
+## Step 5: Connect the channel
 
-### Option 1: Command Line Authentication
+1. Log in to the website as an admin and open **Services** > **YouTube koppelen** (`/youtube/oauth/redirect`).
+2. Choose the Google account (or brand account) that manages the channel in `YOUTUBE_CHANNEL_ID`. Other channels are refused.
+3. Grant the permissions. The token is saved automatically and refreshed when needed.
 
-1. Run the authentication command:
-   ```bash
-   php artisan youtube:sync --auth
-   ```
+The OAuth consent screen must have publishing status **In production**. With status **Testing** the connection expires after 7 days.
 
-2. The command will display an authorization URL. Copy and paste it into your browser.
+## Automation
 
-3. Complete the OAuth flow in your browser:
-   - Sign in to your Google account
-   - Grant permissions to your application
-   - Copy the authorization code from the redirect page
+Set `YOUTUBE_AUTOMATION_ENABLED=true` to run these commands automatically. The scheduler must be running.
 
-4. Paste the authorization code back into the command line.
+| Command | Purpose |
+| --- | --- |
+| `youtube:sync` | Fetches the videos of the channel |
+| `youtube:create-broadcasts` | Creates a broadcast for services that have no YouTube link 3 days in advance |
+| `youtube:update-pastors` | Updates the `Voorganger:` line in the description of upcoming broadcasts when the pastor changes |
+| `youtube:download-audio` | Saves the audio of a finished service as mp3 for the sermon archive; the video is not kept |
+| `youtube:update-visibility` | Makes videos public before the service and private 2 hours after it (checked every 10 minutes) |
 
-5. Once authenticated, you can sync videos:
-   ```bash
-   php artisan youtube:sync
-   ```
+All except `youtube:sync` accept `--dry-run`, which only shows what would change, and `--service=<id>` to process a single service.
 
-### Option 2: Web-based Authentication
+### Audio of private videos
 
-1. Start your Laravel development server:
-   ```bash
-   php artisan serve
-   ```
+Private videos cannot be downloaded. When the audio of a private video is requested, the video is made unlisted, downloaded, and made private again, also when the download fails. `youtube:restore-private` runs every 10 minutes, even when the automation is off, to repair videos that stayed unlisted because a download was interrupted. Videos are not made unlisted when `YT_DLP_COOKIES_PATH` is set.
 
-2. Visit the authorization URL (you can get this by running `php artisan youtube:sync --auth`)
+### Restoring lost services
 
-3. Complete the OAuth flow in your browser
+`php artisan youtube:restore-services` recreates past services that are missing from the agenda, based on the date, time and `Voorganger:` line of the synced videos. It only adds services: it shows a list and asks for confirmation first. Run `youtube:sync` and `app:create-services-command` before it. Use `--from=YYYY-MM-DD` to change the start date (default 2026-01-01) and `--dry-run` to only show the list.
 
-4. The token will be automatically saved
+- Services are all items in the agenda 'Kerktijden', and items in 'Erediensten' with a pastor in the title. Titles with 'vereniging' or 'collectemunten' are never services.
+- Funerals and weddings ('Rouwdienst', 'Huwelijksdienst') get an unlisted broadcast. Their visibility is not changed afterwards.
+- A broadcast that already exists at the same start time is linked instead of duplicated.
+- New broadcasts copy the stream, settings and description of the latest broadcast. Set `YOUTUBE_STREAM_ID` to use a fixed stream.
+- A video becomes private only after its audio is saved. If that keeps failing, it becomes private `YOUTUBE_AUDIO_WAIT_HOURS` (4) hours later anyway and the error is reported.
+- Audio is fetched for regular services only, not for funerals, weddings or services set to unlisted or private.
+- Downloads run on the queue connection `media`; Horizon must be restarted after a deploy. The server needs `yt-dlp` (up to date) and `ffmpeg`.
+- Each change is applied once, so a later change in YouTube Studio is kept. Services that ended more than about a week ago are left alone.
+- 'Zichtbaarheid op YouTube' on a service overrides the automatic visibility.
 
 ## Step 6: Sync Private Videos
 
@@ -116,7 +120,6 @@ php artisan youtube:sync --channel-id=YOUR_CHANNEL_ID --max-results=500 --queue
 
 - `--channel-id`: Specify a different YouTube channel ID
 - `--max-results`: Set the maximum number of videos to sync (default: 700)
-- `--auth`: Start the OAuth 2.0 authentication flow
 - `--queue`: Dispatch jobs to queue instead of processing immediately
 
 ## Processing Modes
@@ -147,7 +150,7 @@ The system uses PHP generators to process videos efficiently:
 ### Common Issues
 
 1. **"OAuth 2.0 authentication is required"**
-   - Run `php artisan youtube:sync --auth` to authenticate
+   - Connect again via **Services** > **YouTube koppelen**
 
 2. **"Channel not found"**
    - Verify your channel ID is correct
@@ -158,7 +161,7 @@ The system uses PHP generators to process videos efficiently:
    - Ensure the URI is added to authorized redirect URIs in Google Cloud Console
 
 4. **"Access token expired"**
-   - The system will automatically refresh tokens, but if it fails, re-authenticate with `--auth`
+   - The system will automatically refresh tokens, but if it fails, connect again via **Services** > **YouTube koppelen**
 
 5. **"Insufficient permissions"**
    - Ensure you've granted the necessary scopes during OAuth flow
@@ -166,7 +169,7 @@ The system uses PHP generators to process videos efficiently:
 
 ### Token Storage
 
-Tokens are stored securely in `storage/app/youtube-tokens.json`. This file contains:
+Tokens are stored securely in `storage/app/private/youtube-tokens.json`. This file contains:
 - Access token
 - Refresh token
 - Token expiration time

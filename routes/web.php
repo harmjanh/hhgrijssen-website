@@ -19,9 +19,9 @@ use App\Http\Controllers\RoomReservationController;
 use App\Http\Controllers\SolidarityFundAuthorizationController;
 use App\Http\Controllers\TreatOrderController;
 use App\Http\Controllers\VoluntaryContributionController;
+use App\Http\Controllers\YouTubeOAuthController;
 use App\Http\Controllers\ZaaierAuthorizationController;
 use App\Models\News;
-use App\Services\YouTubeService;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 
@@ -58,11 +58,7 @@ Route::post('nieuws/{news:slug}/contact', [NewsController::class, 'storeContact'
 Route::get('agenda', [PageController::class, 'agenda'])->name('agenda');
 Route::get('live', [PageController::class, 'live'])->name('live');
 Route::get('audio/{service}', [PageController::class, 'streamAudio'])->name('audio.stream');
-
-// Download YouTube video (admin only)
-Route::middleware(['auth', 'user.not.blocked'])->group(function () {
-    Route::post('services/{service}/download-video', [PageController::class, 'downloadVideo'])->name('services.download-video');
-});
+Route::post('audio/{service}/opvragen', [PageController::class, 'requestAudio'])->middleware('throttle:5,1')->name('audio.request');
 
 // Public Declaration Routes
 Route::get('declaratie', [PublicDeclarationController::class, 'create'])->name('public-declarations.create');
@@ -94,31 +90,12 @@ Route::post('bestellen/webhook', [TreatOrderController::class, 'webhook'])
     ->name('treat-orders.webhook')
     ->withoutMiddleware([PreventRequestForgery::class]);
 
-// YouTube OAuth callback route
-Route::get('youtube/oauth/callback', function () {
-    $code = request('code');
-    $error = request('error');
+// YouTube koppelen (alleen beheerders)
+Route::middleware(['auth', 'user.not.blocked'])->group(function () {
+    Route::get('youtube/oauth/redirect', [YouTubeOAuthController::class, 'redirect'])->name('youtube.oauth.redirect');
+    Route::get('youtube/oauth/callback', [YouTubeOAuthController::class, 'callback'])->name('youtube.oauth.callback');
+});
 
-    if ($error) {
-        return response()->json(['error' => 'OAuth authorization failed: '.$error], 400);
-    }
-
-    if (! $code) {
-        return response()->json(['error' => 'No authorization code provided'], 400);
-    }
-
-    try {
-        $youtubeService = app(YouTubeService::class);
-        $token = $youtubeService->completeOAuthFlow($code);
-
-        return response()->json([
-            'message' => 'YouTube OAuth authentication successful!',
-            'token_saved' => true,
-        ]);
-    } catch (\Exception $e) {
-        return response()->json(['error' => 'Authentication failed: '.$e->getMessage()], 500);
-    }
-})->name('youtube.oauth.callback');
 // Agenda routes
 Route::get('api/agenda/items', [AgendaController::class, 'getItems'])->name('agenda.items');
 

@@ -3,268 +3,220 @@
 namespace App\Jobs;
 
 use App\Models\YouTubeVideo;
-use App\Services\YouTubeOAuthService;
+use App\Services\YouTubeService;
+use Exception;
+use Illuminate\Contracts\Process\ProcessResult;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
-use Symfony\Component\Process\Process;
-use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Sleep;
+use Illuminate\Support\Str;
+use RuntimeException;
+use Throwable;
 
-
-class DownloadYouTubeVideo implements ShouldQueue
+/**
+ * Haalt de audio van een YouTube-video op en bewaart die als mp3 voor het prekenarchief.
+ * De video zelf bewaren we niet; die blijft op YouTube staan.
+ */
+class DownloadYouTubeVideo implements ShouldBeUnique, ShouldQueue
 {
-    use Queueable, InteractsWithQueue, SerializesModels;
+    use Queueable;
 
-    public YouTubeVideo $video;
-    public string $downloadPath;
-    public string $audioPath;
+    private const PROCESS_TIMEOUT = 3600;
 
-    public $timeout = 300; // 5 minutes
-    public $tries = 3;
+    public int $tries = 1;
 
-    /**
-     * Create a new job instance.
-     */
-    public function __construct(YouTubeVideo $video)
+    // Hoger dan PROCESS_TIMEOUT en lager dan retry_after van de verbinding 'media'
+    public int $timeout = 3900;
+
+    public int $uniqueFor = 4200;
+
+    public function __construct(public YouTubeVideo $video)
     {
-        $this->video = $video;
-        $this->downloadPath = 'videos';
-        $this->audioPath = 'audio';
+        $this->onConnection('media');
+        $this->onQueue('media');
     }
 
-    /**
-     * Execute the job.
-     */
+    public function uniqueId(): string
+    {
+        return (string) $this->video->id;
+    }
+
     public function handle(): void
     {
-        try {
-            Log::info("Starting download for video: {$this->video->youtube_id}");
+        $this->video->refresh();
 
-            // Create local temp directories if they don't exist (for downloading and processing)
-            $this->ensureLocalDirectoriesExist();
-
-            // Download video to local temp directory
-            $localVideoFile = $this->downloadVideo();
-
-            // Extract audio from video (local temp)
-            $localAudioFile = $this->extractAudio($localVideoFile);
-
-            // Upload video to S3
-            $s3VideoPath = $this->uploadToS3($localVideoFile, $this->downloadPath);
-
-            // Upload audio to S3
-            $s3AudioPath = $this->uploadToS3($localAudioFile, $this->audioPath);
-
-            // Clean up local files
-            $this->cleanupLocalFiles($localVideoFile, $localAudioFile);
-
-            // Update video model with S3 file paths
-            $this->updateVideoModel($s3VideoPath, $s3AudioPath);
-
-            Log::info("Successfully downloaded and uploaded video to S3: {$this->video->youtube_id}");
-
-        } catch (\Exception $e) {
-            Log::error("Failed to download video {$this->video->youtube_id}: " . $e->getMessage());
-            $this->updateVideoModel(null, null, 'failed');
-            throw $e;
-        }
-    }
-
-    /**
-     * Ensure local temp directories exist for downloading and processing
-     */
-    private function ensureLocalDirectoriesExist(): void
-    {
-        $localDisk = Storage::disk('local');
-        $localDisk->makeDirectory('youtube-temp/' . $this->downloadPath);
-        $localDisk->makeDirectory('youtube-temp/' . $this->audioPath);
-    }
-
-
-    /**
-     * Download the video using yt-dlp to local temp directory
-     */
-    private function downloadVideo(): string
-    {
-        $filename = $this->video->youtube_id . '.%(ext)s';
-        $outputPath = Storage::disk('local')->path('youtube-temp/' . $this->downloadPath . '/' . $filename);
-
-        $ytDlpPath = config('youtube.yt_dlp_path');
-        $command = [
-            $ytDlpPath,
-            '--output', $outputPath,
-            '--format', 'best[height<=1080]', // Download best quality up to 1080p
-            '--no-playlist',
-        ];
-
-        // Add OAuth authentication
-        $this->addOAuthAuthentication($command);
-
-        $command[] = $this->video->url;
-
-        $process = new Process($command);
-        $process->setTimeout(3600); // 1 hour timeout
-        $process->run();
-
-        if (!$process->isSuccessful()) {
-            $errorOutput = $process->getErrorOutput();
-
-            // Check for specific authentication errors
-            if (str_contains($errorOutput, 'Private video') || str_contains($errorOutput, 'Sign in')) {
-                throw new \Exception("Authentication required for private video. Please ensure OAuth is configured and you have access to this video.");
-            }
-
-            throw new \Exception("Failed to download video: " . $errorOutput);
+        if ($this->video->hasAudio()) {
+            return;
         }
 
-        // Find the actual downloaded file (since we used %(ext)s placeholder)
-        $files = glob(Storage::disk('local')->path('youtube-temp/' . $this->downloadPath . '/' . $this->video->youtube_id . '.*'));
+        $this->video->update(['download_status' => 'processing']);
 
-        if (empty($files)) {
-            throw new \Exception("Downloaded file not found for video: {$this->video->youtube_id}");
-        }
-
-        return basename($files[0]);
-    }
-
-    /**
-     * Extract audio from video using ffmpeg (local temp)
-     */
-    private function extractAudio(string $videoFile): string
-    {
-        $videoPath = Storage::disk('local')->path('youtube-temp/' . $this->downloadPath . '/' . $videoFile);
-        $audioFilename = $this->video->youtube_id . '.mp3';
-        $audioPath = Storage::disk('local')->path('youtube-temp/' . $this->audioPath . '/' . $audioFilename);
-
-        $command = [
-            'ffmpeg',
-            '-i', $videoPath,
-            '-vn', // No video
-            '-acodec', 'mp3',
-            '-ab', '192k', // Audio bitrate
-            '-ar', '44100', // Sample rate
-            '-y', // Overwrite output file
-            $audioPath
-        ];
-
-        $process = new Process($command);
-        $process->setTimeout(1800); // 30 minutes timeout
-        $process->run();
-
-        if (!$process->isSuccessful()) {
-            throw new \Exception("Failed to extract audio: " . $process->getErrorOutput());
-        }
-
-        return $audioFilename;
-    }
-
-    /**
-     * Upload file to S3
-     */
-    private function uploadToS3(string $localFilename, string $s3Directory): string
-    {
-        $localDisk = Storage::disk('local');
-        $s3Disk = Storage::disk('youtube');
-
-        // Determine the local path based on directory
-        $localPath = 'youtube-temp/' . ($s3Directory === $this->downloadPath ? $this->downloadPath : $this->audioPath) . '/' . $localFilename;
-
-        // Check if file exists locally
-        if (!$localDisk->exists($localPath)) {
-            throw new \Exception("Local file not found: {$localPath}");
-        }
-
-        // S3 path (same structure as local)
-        $s3Path = $s3Directory . '/' . $localFilename;
-
-        // Read local file and upload to S3
-        $fileContents = $localDisk->get($localPath);
-        $s3Disk->put($s3Path, $fileContents);
-
-        Log::info("Uploaded {$localFilename} to S3: {$s3Path}");
-
-        return $s3Path;
-    }
-
-    /**
-     * Clean up local temporary files
-     */
-    private function cleanupLocalFiles(string $videoFile, string $audioFile): void
-    {
-        $localDisk = Storage::disk('local');
+        $directory = Storage::disk('local')->path('youtube-temp/'.$this->video->id);
+        File::deleteDirectory($directory);
+        File::ensureDirectoryExists($directory);
 
         try {
-            // Delete video file
-            $videoPath = 'youtube-temp/' . $this->downloadPath . '/' . $videoFile;
-            if ($localDisk->exists($videoPath)) {
-                $localDisk->delete($videoPath);
-                Log::info("Deleted local video file: {$videoPath}");
-            }
-
-            // Delete audio file
-            $audioPath = 'youtube-temp/' . $this->audioPath . '/' . $audioFile;
-            if ($localDisk->exists($audioPath)) {
-                $localDisk->delete($audioPath);
-                Log::info("Deleted local audio file: {$audioPath}");
-            }
-        } catch (\Exception $e) {
-            Log::warning("Failed to cleanup local files: " . $e->getMessage());
-            // Don't throw - cleanup failure shouldn't fail the job
+            $path = $this->store($this->downloadWhileAccessible($directory));
+        } finally {
+            // Ook een half gedownloade video opruimen
+            File::deleteDirectory($directory);
         }
-    }
 
-    /**
-     * Add OAuth authentication to yt-dlp command
-     */
-    private function addOAuthAuthentication(array &$command): void
-    {
-        try {
-            $oauthService = app(YouTubeOAuthService::class);
-            $token = $oauthService->getStoredToken();
-
-            if ($token && isset($token['access_token'])) {
-                // Use the access token for authentication
-                $command[] = '--add-header';
-                $command[] = 'Authorization: Bearer ' . $token['access_token'];
-                Log::info("Using OAuth access token for authentication");
-            } else {
-                throw new \Exception("No valid OAuth token found");
-            }
-        } catch (\Exception $e) {
-            Log::warning("OAuth authentication failed: " . $e->getMessage());
-            throw new \Exception("OAuth authentication failed: " . $e->getMessage());
-        }
-    }
-
-    /**
-     * Update the video model with file paths and status
-     */
-    private function updateVideoModel(?string $videoFile, ?string $audioFile, string $status = 'completed'): void
-    {
-        $updateData = [
-            'download_status' => $status,
+        $this->video->update([
+            'download_status' => 'completed',
+            'audio_file_path' => $path,
             'downloaded_at' => now(),
-        ];
+        ]);
 
-        if ($videoFile) {
-            $updateData['video_file_path'] = $this->downloadPath . '/' . $videoFile;
-        }
-
-        if ($audioFile) {
-            $updateData['audio_file_path'] = $this->audioPath . '/' . $audioFile;
-        }
-
-        $this->video->update($updateData);
+        Log::info("Audio van YouTube-video {$this->video->youtube_id} opgeslagen als {$path}");
     }
 
     /**
-     * Handle job failure
+     * yt-dlp kan niet bij een privévideo. Die zetten we alleen tijdens de download op verborgen.
      */
-    public function failed(\Throwable $exception): void
+    private function downloadWhileAccessible(string $directory): string
     {
-        Log::error("Download job failed for video {$this->video->youtube_id}: " . $exception->getMessage());
-        $this->updateVideoModel(null, null, 'failed');
+        if (! $this->needsUnlisting()) {
+            return $this->download($directory);
+        }
+
+        try {
+            app(YouTubeService::class)->startTemporaryUnlisting($this->video);
+
+            return $this->download($directory);
+        } finally {
+            $this->makePrivateAgain();
+        }
+    }
+
+    private function needsUnlisting(): bool
+    {
+        $youtube = app(YouTubeService::class);
+
+        // Met cookies kan yt-dlp zelf bij privévideo's
+        if (config('youtube.cookies_path') || $youtube->requiresAuthentication()) {
+            return false;
+        }
+
+        // Nog verborgen door een eerdere, afgebroken download
+        if ($this->video->unlisted_since) {
+            return true;
+        }
+
+        try {
+            return $youtube->getVisibility($this->video->youtube_id) === 'private';
+        } catch (Exception $e) {
+            // Een openbare video kunnen we ook zonder de API ophalen
+            report($e);
+
+            return false;
+        }
+    }
+
+    /**
+     * Lukt dit niet, dan probeert youtube:restore-private het elke tien minuten opnieuw.
+     */
+    private function makePrivateAgain(): void
+    {
+        try {
+            retry(3, fn () => app(YouTubeService::class)->endTemporaryUnlisting($this->video), 5000);
+        } catch (Throwable $e) {
+            report($e);
+        }
+    }
+
+    /**
+     * yt-dlp verwijdert het gedownloade bestand zelf nadat de mp3 is gemaakt.
+     */
+    private function download(string $directory): string
+    {
+        $command = [
+            config('youtube.yt_dlp_path'),
+            '--no-playlist',
+            '--no-progress',
+            // Tijdens de uitzending en de verwerking door YouTube is de opname niet compleet
+            '--match-filters', 'live_status!=?is_live & live_status!=?post_live & live_status!=?is_upcoming',
+            '--format', 'bestaudio/best',
+            '--extract-audio',
+            '--audio-format', 'mp3',
+            '--audio-quality', '192K',
+            '--output', $directory.'/audio.%(ext)s',
+        ];
+
+        if ($ffmpeg = config('youtube.ffmpeg_path')) {
+            array_push($command, '--ffmpeg-location', $ffmpeg);
+        }
+
+        if ($cookies = config('youtube.cookies_path')) {
+            array_push($command, '--cookies', $cookies);
+        }
+
+        // '--' omdat een video-id met een streepje kan beginnen
+        array_push($command, '--', $this->video->url);
+
+        $result = Process::timeout(self::PROCESS_TIMEOUT)->run($command);
+
+        // Het kan even duren voordat YouTube de nieuwe zichtbaarheid overal toepast
+        for ($attempt = 1; $attempt <= 4 && $this->video->unlisted_since && $this->isAccessError($result); $attempt++) {
+            Sleep::for(15)->seconds();
+            $result = Process::timeout(self::PROCESS_TIMEOUT)->run($command);
+        }
+
+        if ($result->failed()) {
+            throw new RuntimeException("yt-dlp is mislukt voor {$this->video->youtube_id}: ".$result->errorOutput());
+        }
+
+        $file = $directory.'/audio.mp3';
+
+        if (! is_file($file) || filesize($file) === 0) {
+            throw new RuntimeException("De opname van {$this->video->youtube_id} is nog niet beschikbaar.");
+        }
+
+        return $file;
+    }
+
+    /**
+     * YouTube gebruikt beide meldingen voor een video die (nog) privé is.
+     */
+    private function isAccessError(ProcessResult $result): bool
+    {
+        return $result->failed() && Str::contains($result->errorOutput(), ['Private video', 'This video is not available']);
+    }
+
+    private function store(string $file): string
+    {
+        $path = $this->video->newAudioPath();
+        $disk = Storage::disk('youtube');
+        $stream = fopen($file, 'rb');
+
+        try {
+            $stored = $disk->writeStream($path, $stream);
+        } finally {
+            if (is_resource($stream)) {
+                fclose($stream);
+            }
+        }
+
+        // De schijf geeft geen exceptions, en hierna gaat de video op privé
+        if (! $stored || $disk->size($path) !== filesize($file)) {
+            throw new RuntimeException("De audio van {$this->video->youtube_id} is niet goed opgeslagen.");
+        }
+
+        return $path;
+    }
+
+    public function failed(Throwable $exception): void
+    {
+        $this->video->update(['download_status' => 'failed']);
+
+        // Bijvoorbeeld als de download is afgebroken omdat hij te lang duurde
+        if ($this->video->refresh()->unlisted_since) {
+            $this->makePrivateAgain();
+        }
     }
 }

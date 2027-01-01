@@ -3,7 +3,10 @@ import { Head, router } from '@inertiajs/vue3';
 import NavBar from '@/Components/NavBar.vue';
 import PageFooter from '@/Components/PageFooter.vue';
 import PageTitle from '@/Components/PageTitle.vue';
-import { ref, computed } from 'vue';
+import AudioPlayer from '@/Components/AudioPlayer.vue';
+import Toast from '@/Components/Toast.vue';
+import { ref, computed, onBeforeUnmount } from 'vue';
+import { ChevronDownIcon } from '@heroicons/vue/24/outline';
 import axios from 'axios';
 
 const props = defineProps({
@@ -35,16 +38,17 @@ const props = defineProps({
             year: null,
         }),
     },
-    isAdmin: {
-        type: Boolean,
-        default: false,
-    },
 });
 
 const selectedPastor = ref(props.filters.pastor || '');
 const selectedDate = ref(props.filters.date || '');
 const selectedYear = ref(props.filters.year || '');
-const downloadingServiceId = ref(null);
+const searchTerm = ref(props.filters.search || '');
+const requestingServiceId = ref(null);
+// Bij een zoekopdracht staat de liturgie van de resultaten meteen open
+const openServiceIds = ref(props.filters.search ? props.services.map((service) => service.id) : []);
+const toast = ref(null);
+const playingService = ref(null);
 
 const applyFilters = () => {
     const params = {};
@@ -61,45 +65,80 @@ const applyFilters = () => {
         params.date = selectedDate.value;
     }
 
+    if (searchTerm.value.trim()) {
+        params.zoek = searchTerm.value.trim();
+    }
+
     router.get(window.location.pathname, params, {
         preserveState: true,
         preserveScroll: true,
+        onSuccess: () => {
+            selectedYear.value = props.filters.year || '';
+            openServiceIds.value = props.filters.search ? props.services.map((service) => service.id) : [];
+        },
     });
+};
+
+// Zoek in alle jaren; daarna kan de bezoeker alsnog een jaar kiezen
+const searchLiturgy = () => {
+    selectedYear.value = '';
+    applyFilters();
 };
 
 const clearFilters = () => {
     selectedPastor.value = '';
     selectedDate.value = '';
     selectedYear.value = '';
+    searchTerm.value = '';
     router.get(window.location.pathname, {}, {
         preserveState: true,
         preserveScroll: true,
+        onSuccess: () => {
+            selectedYear.value = props.filters.year || '';
+            openServiceIds.value = [];
+        },
     });
 };
 
-const downloadVideo = async (service) => {
-    if (!service.youtube_video) {
-        return;
-    }
-
-    downloadingServiceId.value = service.id;
+const requestAudio = async (service) => {
+    requestingServiceId.value = service.id;
 
     try {
-        await axios.post(`/services/${service.id}/download-video`);
+        await axios.post(`/audio/${service.id}/opvragen`);
 
-        // Show success message
-        alert('Download gestart. Het audio bestand zal binnenkort beschikbaar zijn.');
-
-        // Reload the page after a short delay to update the status
-        setTimeout(() => {
-            router.reload({ only: ['services'] });
-        }, 2000);
+        toast.value = {
+            type: 'success',
+            title: 'De audio wordt opgehaald',
+            message: `Dit duurt enkele minuten. Daarna kunt u de dienst van ${service.date} om ${service.time} hier beluisteren.`,
+        };
+        router.reload({ only: ['services'] });
     } catch (error) {
-        console.error('Download error:', error);
-        alert(error.response?.data?.message || 'Er is een fout opgetreden bij het starten van de download.');
+        console.error('Audio request error:', error);
+        toast.value = {
+            type: 'error',
+            title: 'De audio kan nu niet worden opgehaald',
+            message: error.response?.status === 429
+                ? 'Er zijn net te veel aanvragen gedaan. Probeer het over een kwartier opnieuw.'
+                : 'Er ging iets mis. Probeer het later opnieuw.',
+        };
     } finally {
-        downloadingServiceId.value = null;
+        requestingServiceId.value = null;
     }
+};
+
+// Ververs de lijst zolang er audio wordt opgehaald, zodat 'Luisteren' vanzelf verschijnt
+const refreshTimer = setInterval(() => {
+    if (!document.hidden && props.services.some((service) => service.youtube_video?.is_downloading)) {
+        router.reload({ only: ['services'] });
+    }
+}, 15000);
+
+onBeforeUnmount(() => clearInterval(refreshTimer));
+
+const toggleLiturgy = (service) => {
+    openServiceIds.value = openServiceIds.value.includes(service.id)
+        ? openServiceIds.value.filter((id) => id !== service.id)
+        : [...openServiceIds.value, service.id];
 };
 
 // Group services by year
@@ -142,6 +181,16 @@ const servicesByYear = computed(() => {
         <!-- Filters Section -->
         <div class="mb-12 rounded-md bg-primary-100 p-6 sm:p-8">
             <h2 class="mb-4 text-[26px] font-semibold leading-tight text-primary-600">Filter diensten</h2>
+            <form role="search" class="mb-4 md:mb-6" @submit.prevent="searchLiturgy">
+                <label for="liturgy-search" class="mb-2 block text-[17px] font-semibold">
+                    Zoeken in de liturgie
+                </label>
+                <div class="flex flex-col gap-3 sm:flex-row">
+                    <input id="liturgy-search" v-model="searchTerm" type="search" maxlength="100"
+                        placeholder="Bijbelboek, hoofdstuk of thema, bijvoorbeeld Lukas 2" class="field w-full" />
+                    <button type="submit" class="btn btn-primary shrink-0">Zoeken</button>
+                </div>
+            </form>
             <div class="grid grid-cols-1 gap-4 md:grid-cols-4 md:gap-6">
                 <!-- Year Filter -->
                 <div>
@@ -220,9 +269,18 @@ const servicesByYear = computed(() => {
                             </tr>
                         </thead>
                         <tbody class="bg-white divide-y divide-gray-300">
-                            <tr v-for="service in yearServices" :key="service.id" class="hover:bg-gray-50">
+                            <template v-for="service in yearServices" :key="service.id">
+                            <tr class="hover:bg-gray-50">
                                 <td class="whitespace-nowrap py-3.5 pr-6 text-lg">
-                                    {{ service.pastor || '-' }}
+                                    <button v-if="service.liturgy" type="button" @click="toggleLiturgy(service)"
+                                        :aria-expanded="openServiceIds.includes(service.id)"
+                                        :aria-controls="`liturgie-${service.id}`" title="Liturgie bekijken"
+                                        class="inline-flex items-center gap-2 text-left transition-colors hover:text-primary-700">
+                                        {{ service.pastor || '-' }}
+                                        <ChevronDownIcon class="size-5 shrink-0 text-primary-600 transition-transform"
+                                            :class="{ 'rotate-180': openServiceIds.includes(service.id) }" aria-hidden="true" />
+                                    </button>
+                                    <template v-else>{{ service.pastor || '-' }}</template>
                                 </td>
                                 <td class="whitespace-nowrap py-3.5 pr-6 text-lg">
                                     {{ service.date }}
@@ -232,51 +290,35 @@ const servicesByYear = computed(() => {
                                 </td>
                                 <td class="whitespace-nowrap py-3.5 pr-6 text-lg">
                                     <div class="flex items-center gap-2">
-                                        <!-- YouTube icon (only for admin users) -->
-                                        <a v-if="isAdmin && service.youtube_video" :href="service.youtube_video.url"
-                                            target="_blank" rel="noopener noreferrer"
-                                            class="text-red-600 hover:text-red-800 transition-colors"
-                                            title="Bekijk op YouTube">
-                                            <svg class="size-6" fill="currentColor" viewBox="0 0 24 24">
-                                                <path
-                                                    d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-                                            </svg>
-                                        </a>
-                                        <!-- Download button (only for admin users) -->
-                                        <button
-                                            v-if="isAdmin && service.youtube_video && service.youtube_video.download_status !== 'completed'"
-                                            @click="downloadVideo(service)"
-                                            :disabled="downloadingServiceId === service.id"
-                                            class="text-primary-600 hover:text-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                                            :title="downloadingServiceId === service.id ? 'Download wordt verwerkt...' : 'Download audio'">
-                                            <svg v-if="downloadingServiceId !== service.id" class="size-6"
-                                                fill="currentColor" viewBox="0 0 24 24">
-                                                <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
-                                            </svg>
-                                            <svg v-else class="size-6 animate-spin" fill="none" viewBox="0 0 24 24">
-                                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
-                                                    stroke-width="4"></circle>
-                                                <path class="opacity-75" fill="currentColor"
-                                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
-                                                </path>
-                                            </svg>
-                                        </button>
-                                        <!-- Audio icon (for all users if audio exists) -->
-                                        <a v-if="service.youtube_video && service.youtube_video.has_audio"
-                                            :href="`/audio/${service.id}`"
-                                            class="text-primary-600 hover:text-primary-800 transition-colors"
-                                            title="Luister naar audio">
-                                            <svg class="size-6" fill="currentColor" viewBox="0 0 24 24">
+                                        <!-- Audio link (for all users if audio exists) -->
+                                        <button type="button" v-if="service.youtube_video && service.youtube_video.has_audio"
+                                            @click="playingService = service"
+                                            class="inline-flex items-center gap-1.5 text-base font-semibold text-primary-600 underline-offset-4 transition-colors hover:text-primary-800 hover:underline"
+                                            :aria-label="`Luisteren naar de dienst van ${service.date} om ${service.time}`">
+                                            <svg class="size-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                                 <path
                                                     d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
                                             </svg>
-                                        </a>
-                                        <span v-else class="text-base text-gray-500">
-                                            Audio volgt
-                                        </span>
+                                            Luisteren
+                                        </button>
+                                        <span v-else-if="service.youtube_video?.is_downloading"
+                                            class="text-base text-gray-500">Audio wordt opgehaald…</span>
+                                        <button type="button" v-else-if="service.can_request_audio"
+                                            @click="requestAudio(service)" :disabled="requestingServiceId === service.id"
+                                            class="text-base text-gray-600 underline underline-offset-4 transition-colors hover:text-primary-700 disabled:cursor-wait disabled:opacity-50"
+                                            :aria-label="`Audio opvragen van de dienst van ${service.date} om ${service.time}`">
+                                            Audio opvragen
+                                        </button>
                                     </div>
                                 </td>
                             </tr>
+                            <tr v-if="service.liturgy && openServiceIds.includes(service.id)" :id="`liturgie-${service.id}`">
+                                <td colspan="4" class="bg-primary-100 px-6 py-5">
+                                    <h3 class="mb-2 text-[22px] font-semibold text-primary-600">Liturgie</h3>
+                                    <div class="prose liturgy max-w-none text-[19px]/relaxed" v-html="service.liturgy"></div>
+                                </td>
+                            </tr>
+                            </template>
                         </tbody>
                     </table>
                 </div>
@@ -286,6 +328,9 @@ const servicesByYear = computed(() => {
         <!-- No Services Message -->
         <div v-else class="border-t-2 border-primary-600 pt-6">
             <p class="text-lg">Geen diensten gevonden met de geselecteerde filters.</p>
+            <p v-if="filters.search" class="mt-2 text-lg text-gray-600">
+                Niet bij elke dienst is een liturgie ingevuld. Die diensten kunt u wel op datum of predikant vinden.
+            </p>
         </div>
 
         <!-- Page Content -->
@@ -296,4 +341,8 @@ const servicesByYear = computed(() => {
     </main>
 
     <PageFooter :pages="pages" />
+
+    <AudioPlayer :service="playingService" @close="playingService = null" />
+
+    <Toast :toast="toast" @close="toast = null" />
 </template>

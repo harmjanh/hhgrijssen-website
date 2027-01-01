@@ -117,7 +117,7 @@ class CreateServicesCommand extends Command
             'Kinderappel Lunteren',
         ];
 
-        $agendaItems = AgendaItem::all();
+        $agendaItems = AgendaItem::with('service')->get();
         $totalItems = $agendaItems->count();
         $processed = 0;
         $linked = 0;
@@ -136,7 +136,10 @@ class CreateServicesCommand extends Command
             $pastor = $this->extractPastorFromTitle($agendaItem->title);
 
             // Find matching YouTube video by date and time in title
-            $youtubeVideo = $this->findYouTubeVideoByServiceDate($agendaItem);
+            // The link wins, unless it was accidentally entered for several services
+            $youtubeVideo = $this->findYouTubeVideoById($agendaItem->service?->uniqueYoutubeIdFromUrl())
+                ?? $this->findYouTubeVideoByServiceDate($agendaItem)
+                ?? $this->findYouTubeVideoById($agendaItem->service?->youtubeIdFromUrl());
 
             $serviceData = [
                 'pastor' => $pastor,
@@ -181,6 +184,14 @@ class CreateServicesCommand extends Command
         $title = trim($title);
 
         return $title ?: null;
+    }
+
+    /**
+     * Find the YouTube video by its id on YouTube
+     */
+    private function findYouTubeVideoById(?string $youtubeId): ?YouTubeVideo
+    {
+        return $youtubeId ? YouTubeVideo::where('youtube_id', $youtubeId)->first() : null;
     }
 
     /**

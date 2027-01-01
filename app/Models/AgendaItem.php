@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -48,6 +49,11 @@ class AgendaItem extends Model
      */
     public function isChurchService(): bool
     {
+        // Ook als zo'n agendapunt per ongeluk in de verkeerde agenda staat
+        if (preg_match('/vereniging|collectemunten/i', (string) $this->title) === 1) {
+            return false;
+        }
+
         return match ($this->agenda?->title) {
             'Kerktijden' => true,
             'Erediensten' => preg_match(
@@ -56,5 +62,25 @@ class AgendaItem extends Model
             ) === 1,
             default => false,
         };
+    }
+
+    /**
+     * Of dit agendapunt een rouw- of huwelijksdienst is. Die staan in de agenda
+     * 'Erediensten' zonder voorganger in de titel.
+     */
+    public function isFamilyService(): bool
+    {
+        return $this->agenda?->title === 'Erediensten'
+            && preg_match('/^\s*(rouw|huwelijks|trouw)dienst\b/i', (string) $this->title) === 1;
+    }
+
+    /**
+     * Eindtijd, of anderhalf uur na de start als die ontbreekt.
+     */
+    public function endsAt(): Carbon
+    {
+        return $this->end_date?->greaterThan($this->start_date)
+            ? $this->end_date->copy()
+            : $this->start_date->copy()->addMinutes(90);
     }
 }
